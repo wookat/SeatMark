@@ -15,9 +15,9 @@ export const ICP_BEIAN = '湘ICP备2026009844号-2'
 export const ICP_BEIAN_URL = 'https://beian.miit.gov.cn'
 
 /** 公安联网备案号（未办理时留空，页脚自动隐藏） */
-export const POLICE_BEIAN = ''
+export const POLICE_BEIAN = '湘公网安备43042102000165号'
 /** 公安备案号纯数字编码（用于备案查询链接） */
-export const POLICE_BEIAN_CODE = ''
+export const POLICE_BEIAN_CODE = '43042102000165'
 
 /** 法务文书生效/更新日期 */
 export const LEGAL_UPDATED_AT = '2026-08-04'
