@@ -17,10 +17,16 @@ export interface ChangelogDay {
   entries: ChangelogEntry[]
 }
 
-export const CHANGELOG_GENERATED_AT = '2026-11-08'
-export const CHANGELOG_ENTRY_COUNT = 64
+export const CHANGELOG_GENERATED_AT = '2026-11-16'
+export const CHANGELOG_ENTRY_COUNT = 65
 
 export const changelogDays: ChangelogDay[] = [
+  {
+    date: '2026-11-16',
+    entries: [
+      { hash: '38f966a', kind: 'feature', text: "页脚展示公安联网备案号湘公网安备43042102000165号" },
+    ],
+  },
   {
     date: '2026-11-08',
     entries: [

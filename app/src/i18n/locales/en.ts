@@ -408,6 +408,8 @@ export const en: Record<string, string> = {
   '关闭菜单': 'Close menu',
   '站点导航': 'Site navigation',
   '资源': 'Resources',
+  '场景专题': 'Scenarios',
+  '教程与支持': 'Guides & support',
   '跟随中文字体': 'Follow Chinese font',
   '输出尺寸': 'Output size',
   '还没有名单数据': 'No list data yet',

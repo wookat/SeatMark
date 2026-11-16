@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import gonganIcon from '@/assets/gongan.png'
 import { ICP_BEIAN, ICP_BEIAN_URL, POLICE_BEIAN, POLICE_BEIAN_CODE } from '@/data/site'
 
 const policeUrl = POLICE_BEIAN_CODE
@@ -26,20 +27,7 @@ const policeUrl = POLICE_BEIAN_CODE
       class="inline-flex items-center gap-1 transition-colors hover:text-slate-600"
       lang="zh"
     >
-      <svg
-        class="size-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" />
-        <path d="M12 8v4" />
-        <path d="M12 15h.01" />
-      </svg>
+      <img :src="gonganIcon" alt="" class="size-3.5" aria-hidden="true" />
       {{ POLICE_BEIAN }}
     </a>
   </span>

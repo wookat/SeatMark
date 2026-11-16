@@ -15,33 +15,40 @@ const GROUPS = computed(() => [
     links: [
       { label: t('标签工坊'), to: localePath('/studio') },
       { label: t('模板库'), to: localePath('/templates') },
+      { label: t('模板设计器'), to: localePath('/studio?design=new') },
       {
         label: auth.serviceUnavailable ? t('定价') : t('定价（注册送 7 天专业版）'),
         to: localePath('/pricing'),
       },
-      { label: t('教室座位表打印'), to: localePath('/seating') },
-      { label: t('宴会座位表生成器'), to: localePath('/banquet') },
-      { label: t('不干胶纸型库'), to: localePath('/papers') },
-      { label: t('模板设计器'), to: localePath('/studio?design=new') },
       { label: t('演示数据体验'), to: localePath('/studio?demo=1') },
-      { label: t('产品介绍'), to: localePath('/about') },
     ],
   },
   {
-    title: t('教程'),
-    links: [{ label: t('教程中心'), to: localePath('/guides') }],
-  },
-  {
-    title: t('资源'),
+    title: t('场景专题'),
     links: [
-      { label: t('工具对比选型'), to: localePath('/vs') },
+      { label: t('教室座位表打印'), to: localePath('/seating') },
+      { label: t('宴会座位表生成器'), to: localePath('/banquet') },
+      { label: t('不干胶纸型库'), to: localePath('/papers') },
       // 专题落地页仅有中文正文，不预渲染 /en 版本：直指中文路径，首屏 HTML 即为 200 页
       { label: t('桌牌在线生成'), to: '/desk-card-generator' },
       { label: t('姓名卡片批量生成'), to: '/name-card-batch' },
+      { label: t('工具对比选型'), to: localePath('/vs') },
+    ],
+  },
+  {
+    title: t('教程与支持'),
+    links: [
+      { label: t('教程中心'), to: localePath('/guides') },
       { label: t('使用流程'), to: localePath('/#how') },
       { label: t('功能特性'), to: localePath('/#features') },
       { label: t('常见问题'), to: localePath('/#faq') },
       { label: t('更新记录'), to: localePath('/updates') },
+    ],
+  },
+  {
+    title: t('关于'),
+    links: [
+      { label: t('产品介绍'), to: localePath('/about') },
       { label: t('用户协议'), to: localePath('/terms') },
       { label: t('隐私政策'), to: localePath('/privacy') },
       { label: t('退款政策'), to: localePath('/refund') },
@@ -54,8 +61,8 @@ const GROUPS = computed(() => [
   <!-- 页面带常驻底部操作条（html.has-next-step-bar，/seating /banquet）时补条高留白，版权行不被遮住 -->
   <footer class="no-print border-t border-slate-200 bg-white [.has-next-step-bar_&]:pb-12 [.has-sticky-actions_&]:pb-12">
     <div class="mx-auto w-full max-w-6xl px-4 py-10">
-      <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
+      <div class="grid grid-cols-2 gap-8 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
+        <div class="col-span-2 lg:col-span-1">
           <div class="flex items-center gap-2.5">
             <BrandMark class="size-8 shrink-0 text-brand-600" />
             <span class="brand-wordmark text-base font-bold tracking-tight text-slate-900">

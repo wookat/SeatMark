@@ -24,3 +24,6 @@ chatcontinue/
 /.alipay-sandbox.json
 .edgeone/
 .playwright-mcp/
+
+# witness sessions
+.witness/
