@@ -385,10 +385,10 @@ onMounted(() => {
         v-for="step in STUDIO_STEPS"
         :key="step.key"
         type="button"
-        class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors duration-75"
+        class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors"
         :class="
           mobileTab === step.key
-            ? 'bg-[#111319] text-white shadow-xs'
+            ? 'bg-brand-50 text-brand-700'
             : 'text-slate-600 hover:bg-slate-100'
         "
         :aria-current="mobileTab === step.key ? 'page' : undefined"
@@ -402,13 +402,12 @@ onMounted(() => {
         ></span>
         <span
           v-else-if="step.key === 'data' && step.badge"
-          class="rounded px-1 text-[10px] font-semibold tabular-nums"
-          :class="mobileTab === step.key ? 'bg-white/20 text-white' : 'bg-slate-900/[0.06] text-slate-600'"
+          class="rounded bg-slate-900/[0.06] px-1 text-[10px] font-semibold tabular-nums text-slate-600"
         >{{ step.badge }}</span>
       </button>
         <button
           type="button"
-          class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors duration-75"
+          class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors"
           :class="
             mobileTab === 'preview'
               ? 'bg-brand-600 text-white shadow-xs'
@@ -422,9 +421,9 @@ onMounted(() => {
         </button>
     </nav>
 
-    <!-- 桌面端左侧步骤轨（68px，Figma/Linear 级曜墨激活态图标栏） -->
+    <!-- 桌面端左侧步骤轨（68px，Figma/Canva 级轻盈图标栏） -->
     <nav
-      class="no-print hidden w-[68px] shrink-0 flex-col items-center gap-1.5 border-r border-slate-900/[0.08] bg-[#f8f7f4] py-3 md:flex"
+      class="no-print hidden w-[68px] shrink-0 flex-col items-center gap-1 border-r border-slate-900/[0.07] bg-white py-3 md:flex"
       :aria-label="t('工坊步骤')"
       data-testid="studio-step-rail"
     >
@@ -432,11 +431,11 @@ onMounted(() => {
         v-for="step in STUDIO_STEPS"
         :key="step.key"
         type="button"
-        class="group relative flex w-13 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-all duration-150"
+        class="group relative flex w-13 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-colors"
         :class="
           activeStep === step.key
-            ? 'bg-[#111319] font-semibold text-white shadow-card'
-            : 'text-slate-500 hover:bg-slate-900/[0.05] hover:text-[#111319]'
+            ? 'bg-brand-50 font-semibold text-brand-700'
+            : 'text-slate-500 hover:bg-slate-900/[0.04] hover:text-slate-900'
         "
         :aria-current="activeStep === step.key ? 'step' : undefined"
         :data-testid="`studio-step-${step.key}`"
@@ -461,13 +460,11 @@ onMounted(() => {
         >{{ step.badge || '!' }}</span>
         <span
           v-else-if="step.key === 'data' && step.badge"
-          class="absolute top-1 right-1 rounded-full px-1 text-[9px] leading-3.5 font-semibold tabular-nums"
-          :class="activeStep === step.key ? 'bg-white text-[#111319]' : 'bg-[#111319] text-white'"
+          class="absolute top-1 right-1 rounded-full bg-slate-800 px-1 text-[9px] leading-3.5 font-semibold tabular-nums text-white"
         >{{ step.badge }}</span>
         <span
           v-else-if="step.tone === 'ok' && step.key !== 'template'"
-          class="absolute top-1.5 right-2 size-2 rounded-full bg-emerald-500 ring-2"
-          :class="activeStep === step.key ? 'ring-[#111319]' : 'ring-[#f8f7f4]'"
+          class="absolute top-1.5 right-2 size-2 rounded-full bg-emerald-500 ring-2 ring-white"
           aria-hidden="true"
         ></span>
       </button>

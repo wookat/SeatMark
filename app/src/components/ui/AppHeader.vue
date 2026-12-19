@@ -145,8 +145,7 @@ async function onLogout() {
 
 <template>
   <header
-    class="no-print sticky top-0 z-40 border-b border-slate-900/[0.08] backdrop-blur-xl"
-    :class="routeName === 'studio' ? 'bg-white/95' : 'bg-[#f8f7f4]/88'"
+    class="no-print sticky top-0 z-40 border-b border-slate-900/[0.07] bg-white/92 backdrop-blur-md"
   >
     <div
       class="mx-auto flex h-[var(--sm-header-h)] w-full items-center gap-2 sm:gap-3"
@@ -169,7 +168,7 @@ async function onLogout() {
         <RouterLink
           :to="localePath('/')"
           class="btn btn-ghost btn-sm hidden sm:inline-flex"
-          :class="{ 'bg-slate-900/[0.07] font-semibold text-[#111319]': routeName === 'home' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'home' }"
         >
           {{ t('首页') }}
         </RouterLink>
@@ -177,7 +176,7 @@ async function onLogout() {
           :to="localePath('/templates')"
           class="btn btn-ghost btn-sm max-md:min-h-11 max-md:min-w-11 max-sm:px-1.5"
           :class="{
-            'bg-slate-900/[0.07] font-semibold text-[#111319]':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'templates' || routeName === 'template-detail',
           }"
         >
@@ -187,7 +186,7 @@ async function onLogout() {
           :to="localePath('/papers')"
           class="btn btn-ghost btn-sm hidden md:inline-flex"
           :class="{
-            'bg-slate-900/[0.07] font-semibold text-[#111319]':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'papers' || routeName === 'paper-detail',
           }"
         >
@@ -203,7 +202,7 @@ async function onLogout() {
           <button
             type="button"
             class="btn btn-ghost btn-sm whitespace-nowrap"
-            :class="{ 'bg-slate-900/[0.07] font-semibold text-[#111319]': seatingActive || seatingOpen }"
+            :class="{ 'bg-slate-900/[0.05] text-brand-600': seatingActive || seatingOpen }"
             :aria-expanded="seatingOpen"
             aria-haspopup="true"
             @click.stop="onSeatingClick"
@@ -221,7 +220,7 @@ async function onLogout() {
                 :key="link.to"
                 :to="localePath(link.to)"
                 class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.04]"
-                :class="{ 'bg-paper font-semibold text-[#111319]': routeName === link.name }"
+                :class="{ 'bg-brand-50/70 text-brand-600': routeName === link.name }"
                 role="menuitem"
                 @click="seatingOpen = false"
               >
@@ -234,7 +233,7 @@ async function onLogout() {
           :to="localePath('/guides')"
           class="btn btn-ghost btn-sm hidden max-md:min-h-11 max-md:min-w-11 sm:inline-flex"
           :class="{
-            'bg-slate-900/[0.07] font-semibold text-[#111319]':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'guides' || routeName === 'guide-article',
           }"
         >
@@ -243,21 +242,21 @@ async function onLogout() {
         <RouterLink
           :to="localePath('/pricing')"
           class="btn btn-ghost btn-sm hidden sm:inline-flex"
-          :class="{ 'bg-slate-900/[0.07] font-semibold text-[#111319]': routeName === 'pricing' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'pricing' }"
         >
           {{ t('定价') }}
         </RouterLink>
         <RouterLink
           :to="localePath('/about')"
           class="btn btn-ghost btn-sm hidden lg:inline-flex"
-          :class="{ 'bg-slate-900/[0.07] font-semibold text-[#111319]': routeName === 'about' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'about' }"
         >
           {{ t('关于') }}
         </RouterLink>
         <!-- 工坊页内：CTA 变为当前页标识（非链接，aria-current=page），避免自链自己 -->
         <span
           v-if="routeName === 'studio'"
-          class="btn btn-sm btn-secondary pointer-events-none ml-1 rounded-full border-slate-900/15 bg-paper px-3 text-[#111319] max-sm:px-2"
+          class="btn btn-sm btn-secondary pointer-events-none ml-1 text-brand-600 max-sm:px-2"
           aria-current="page"
           data-testid="header-studio-current"
         >
@@ -266,15 +265,13 @@ async function onLogout() {
         <RouterLink
           v-else
           :to="localePath('/studio')"
-          class="ml-1 inline-flex shrink-0 items-center justify-center max-md:min-h-11"
+          class="btn btn-sm btn-primary ml-1 max-md:min-h-11 max-sm:px-2.5"
         >
-          <span class="btn btn-sm btn-primary rounded-full px-3.5 max-sm:px-3">
-            <template v-if="locale === 'en'">
-              <span class="sm:hidden">Start</span>
-              <span class="hidden sm:inline">{{ t('开始制作') }}</span>
-            </template>
-            <template v-else>{{ t('开始制作') }}</template>
-          </span>
+          <template v-if="locale === 'en'">
+            <span class="sm:hidden">Start</span>
+            <span class="hidden sm:inline">{{ t('开始制作') }}</span>
+          </template>
+          <template v-else>{{ t('开始制作') }}</template>
         </RouterLink>
 
         <div
@@ -355,7 +352,7 @@ async function onLogout() {
             @click.stop="menuOpen = !menuOpen"
           >
             <span
-              class="flex size-8 items-center justify-center rounded-full bg-[#111319] text-sm font-bold text-white transition-colors group-hover/avatar:bg-brand-600"
+              class="flex size-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-colors group-hover/avatar:bg-brand-700"
             >
               {{ avatarLetter }}
             </span>

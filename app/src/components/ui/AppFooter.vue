@@ -59,22 +59,22 @@ const GROUPS = computed(() => [
 
 <template>
   <!-- 页面带常驻底部操作条（html.has-next-step-bar，/seating /banquet）时补条高留白，版权行不被遮住 -->
-  <footer class="no-print border-t border-white/10 bg-[#0e1015] text-slate-400 [.has-next-step-bar_&]:pb-12 [.has-sticky-actions_&]:pb-12">
-    <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-14">
-      <div class="grid grid-cols-2 gap-8 lg:grid-cols-[1.25fr_repeat(4,1fr)]">
+  <footer class="no-print border-t border-slate-200 bg-white [.has-next-step-bar_&]:pb-12 [.has-sticky-actions_&]:pb-12">
+    <div class="mx-auto w-full max-w-6xl px-4 py-10">
+      <div class="grid grid-cols-2 gap-8 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div class="col-span-2 lg:col-span-1">
           <div class="flex items-center gap-2.5">
-            <BrandMark class="size-8 shrink-0 text-brand-400" dot="#0e1015" />
-            <span class="brand-wordmark text-base font-bold tracking-tight text-white">
-              <template v-if="locale === 'en'">Seat<span class="text-brand-400">Mark</span></template>
-              <template v-else>SeatMark <span class="text-brand-400">座签</span></template>
+            <BrandMark class="size-8 shrink-0 text-brand-600" />
+            <span class="brand-wordmark text-base font-bold tracking-tight text-slate-900">
+              <template v-if="locale === 'en'">Seat<span class="text-brand-600">Mark</span></template>
+              <template v-else>SeatMark <span class="text-brand-600">座签</span></template>
             </span>
           </div>
-          <p class="mt-3.5 max-w-xs text-xs leading-5 text-slate-400">
+          <p class="mt-3 max-w-xs text-xs leading-5 text-slate-600">
             {{ t('考场座签、桌牌席卡、门贴证卡与不干胶标签的在线批量生成工具。上传 Excel 名单，普通 A4 沿裁切线自裁或选不干胶版型自动对版，打印 100% 缩放不偏位。') }}
           </p>
           <p
-            class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25"
+            class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200"
           >
             <svg
               class="size-3.5"
@@ -89,11 +89,11 @@ const GROUPS = computed(() => [
             </svg>
             {{ t('所有数据仅在浏览器本地处理') }}
           </p>
-          <div class="mt-5 space-y-1.5 text-xs text-slate-400">
-            <p class="font-semibold tracking-wide text-white">{{ t('联系我们') }}</p>
+          <div class="mt-4 space-y-1.5 text-xs text-slate-600">
+            <p class="font-bold tracking-wide text-slate-900">{{ t('联系我们') }}</p>
             <a
               href="mailto:wookat@qq.com"
-              class="flex items-center gap-1.5 transition-colors hover:text-white"
+              class="flex items-center gap-1.5 transition-colors hover:text-brand-600"
             >
               <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -111,13 +111,13 @@ const GROUPS = computed(() => [
         </div>
 
         <div v-for="group in GROUPS" :key="group.title">
-          <h3 class="text-xs font-semibold tracking-wide text-white">{{ group.title }}</h3>
-          <ul class="mt-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold tracking-wide text-slate-900">{{ group.title }}</h3>
+          <ul class="mt-3 space-y-2">
             <li v-for="link in group.links" :key="link.label">
               <RouterLink
                 :to="link.to"
                 :title="t(link.label)"
-                class="line-clamp-2 text-xs text-slate-400 transition-colors hover:text-white"
+                class="line-clamp-2 text-xs text-slate-600 transition-colors hover:text-brand-600"
               >
                 {{ t(link.label) }}
               </RouterLink>
@@ -127,7 +127,7 @@ const GROUPS = computed(() => [
       </div>
 
       <div
-        class="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row lg:pr-14"
+        class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-600 sm:flex-row lg:pr-14"
       >
         <span>{{ t('© 2026 SeatMark 座签 · 版权所有') }}</span>
         <BeianInfo />

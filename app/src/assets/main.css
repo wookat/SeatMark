@@ -4,35 +4,32 @@
 @custom-variant tablet-down (@media (width <= 768px));
 
 @theme {
-  --color-brand-50: #eef3ff;
-  --color-brand-100: #dce6ff;
-  --color-brand-200: #bfd1ff;
-  --color-brand-300: #93b2ff;
-  --color-brand-400: #5f87ff;
-  --color-brand-500: #395eff;
-  --color-brand-600: #2543f5;
-  --color-brand-700: #1c33d6;
-  --color-brand-800: #1a2bad;
-  --color-brand-900: #1a2887;
-  --color-brand-950: #121a54;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
 
-  /* 表面层级：曜墨深台 / 温润纸感 / 画廊石台 / 工坊画布 */
-  --color-ink: #0e1015;
-  --color-ink-soft: #171a22;
-  --color-paper: #f6f5f1;
-  --color-stage: #efeee9;
-  --color-canvas: #e6e5e0;
+  /* 表面层级：工作台画布冷灰 & 模板画廊展台浅灰 */
+  --color-canvas: #eaeef3;
+  --color-stage: #f4f5f7;
 
   /* 阴影层级：card 常驻 / card-hover 悬停 / paper 实体纸张 / float 悬浮条 / pop 弹层 */
-  --shadow-card: 0 1px 2px rgba(14, 16, 21, 0.04), 0 2px 8px -2px rgba(14, 16, 21, 0.045);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
   --shadow-card-hover:
-    0 6px 16px -4px rgba(14, 16, 21, 0.08), 0 16px 36px -10px rgba(14, 16, 21, 0.12);
+    0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 28px -8px rgba(15, 23, 42, 0.11);
   --shadow-paper:
-    0 1px 2px rgba(14, 16, 21, 0.08), 0 10px 28px -6px rgba(14, 16, 21, 0.15),
-    0 24px 48px -16px rgba(14, 16, 21, 0.18);
+    0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -6px rgba(15, 23, 42, 0.12),
+    0 20px 44px -16px rgba(15, 23, 42, 0.14);
   --shadow-float:
-    0 6px 20px -4px rgba(14, 16, 21, 0.12), 0 16px 36px -10px rgba(14, 16, 21, 0.18);
-  --shadow-pop: 0 8px 24px -4px rgba(14, 16, 21, 0.14), 0 24px 52px -16px rgba(14, 16, 21, 0.24);
+    0 4px 16px -2px rgba(15, 23, 42, 0.1), 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+  --shadow-pop: 0 6px 20px -4px rgba(15, 23, 42, 0.1), 0 20px 44px -16px rgba(15, 23, 42, 0.2);
 
   /* 缓动：全站统一标准曲线，无回弹 */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -85,7 +82,7 @@
   }
 
   body {
-    @apply bg-[#f8f7f4] text-[#181b22] antialiased;
+    @apply bg-[#fafbfc] text-slate-800 antialiased;
   }
 
   /* Windows 默认滚动条粗笨，统一为细圆角样式（Firefox/新 Chromium 走标准属性，Safari 走 webkit 后备） */
@@ -128,7 +125,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-transparent font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-md {
@@ -136,7 +133,7 @@
   }
 
   .btn-sm {
-    @apply rounded-lg px-3 py-1.5 text-xs;
+    @apply px-3 py-1.5 text-xs;
   }
 
   .btn-lg {
@@ -144,23 +141,15 @@
   }
 
   .btn-primary {
-    @apply bg-[#111319] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(14,16,21,0.18)] hover:bg-[#1e222e] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_14px_rgba(14,16,21,0.26)] active:bg-[#090a0d];
-  }
-
-  .btn-accent {
-    @apply bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_10px_rgba(37,67,245,0.28)] hover:bg-brand-700 active:bg-brand-800;
-  }
-
-  .btn-light {
-    @apply bg-white text-[#111319] shadow-[0_2px_10px_rgba(0,0,0,0.22)] hover:bg-[#f2f1ed] active:bg-[#e8e7e2];
+    @apply bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(79,70,229,0.22)] hover:bg-brand-700 active:bg-brand-800;
   }
 
   .btn-secondary {
-    @apply border-slate-900/12 bg-white text-slate-800 shadow-[0_1px_2px_rgba(14,16,21,0.04)] hover:border-slate-900/22 hover:bg-[#f6f5f1] hover:text-[#111319] active:bg-[#efeee9];
+    @apply border-slate-900/12 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-900/20 hover:bg-slate-50/80 hover:text-slate-900 active:bg-slate-100/80;
   }
 
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-900/[0.05] hover:text-[#111319] active:bg-slate-900/[0.08];
+    @apply text-slate-600 hover:bg-slate-900/[0.045] hover:text-slate-900 active:bg-slate-900/[0.08];
   }
 
   .btn-danger {
@@ -189,48 +178,8 @@
 
 .studio-canvas-surface {
     background-color: var(--color-canvas);
-    background-image:
-      linear-gradient(to right, rgba(14, 16, 21, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(14, 16, 21, 0.035) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  /* 印务工坊精密制图底纹（用于首屏等编辑感纸面背景） */
-  .atelier-grid-paper {
-    background-image:
-      linear-gradient(to right, rgba(14, 16, 21, 0.042) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(14, 16, 21, 0.042) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  /* 物理毫米刻度尺：以极克制 CSS 线条表达 ≤0.35mm 精密印务基因 */
-  .atelier-ruler-dark {
-    background-image:
-      repeating-linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.28) 0 1px,
-        transparent 1px 40px
-      ),
-      repeating-linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.14) 0 1px,
-        transparent 1px 8px
-      );
-    background-size:
-      100% 10px,
-      100% 5px;
-    background-position:
-      0 bottom,
-      0 bottom;
-    background-repeat: no-repeat;
-  }
-
-  /* 曜墨深色展陈舞台（Hero 纸张台 / 隐私实测区 / Pro 旗舰卡） */
-  .obsidian-stage {
-    background-color: var(--color-ink);
-    background-image:
-      radial-gradient(640px 320px at 82% 0%, rgba(37, 67, 245, 0.22), transparent 68%),
-      radial-gradient(520px 260px at 14% 100%, rgba(255, 255, 255, 0.05), transparent 72%);
+    background-image: radial-gradient(circle, rgba(15, 23, 42, 0.085) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 
   .field-label {
@@ -347,20 +296,20 @@
   }
 
   .step-chip {
-    @apply inline-flex size-5 items-center justify-center rounded-md bg-[#111319] text-[11px] font-bold text-white;
+    @apply inline-flex size-5 items-center justify-center rounded bg-brand-600 text-[11px] font-bold text-white;
   }
 
   /* ---------- 营销页排版层级 ---------- */
   .section-eyebrow {
-    @apply text-[11px] font-semibold tracking-[0.18em] text-brand-600 uppercase;
+    @apply text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase;
   }
 
   .section-heading {
-    @apply mt-2.5 text-[1.625rem] leading-[1.16] font-bold tracking-[-0.03em] text-[#111319] sm:text-[2.125rem] lg:text-[2.375rem];
+    @apply mt-2 text-2xl leading-[1.2] font-bold tracking-[-0.025em] text-slate-900 sm:text-3xl;
   }
 
   .section-sub {
-    @apply mx-auto mt-3.5 max-w-2xl text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7;
+    @apply mx-auto mt-3 max-w-2xl text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7;
   }
 
   .chip {
@@ -716,10 +665,10 @@
 /* 设计器画布网格（1mm 网格随缩放变化，由组件注入 --designer-mm 变量） */
 .designer-grid {
   background-image:
-    linear-gradient(to right, rgba(37, 67, 245, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 67, 245, 0.065) 1px, transparent 1px),
-    linear-gradient(to right, rgba(37, 67, 245, 0.17) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 67, 245, 0.17) 1px, transparent 1px);
+    linear-gradient(to right, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(99, 102, 241, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
   background-size:
     var(--designer-mm) var(--designer-mm),
     var(--designer-mm) var(--designer-mm),
