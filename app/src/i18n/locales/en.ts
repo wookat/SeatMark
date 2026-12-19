@@ -2557,4 +2557,5 @@ export const en: Record<string, string> = {
   '收起': 'Close',
   '缩放比例': 'Zoom level',
   '选项': 'Options',
+  '已完成全部设置': 'All steps configured',
 }

@@ -213,11 +213,11 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="open"
-        class="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4"
+        class="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
         @click.self="emit('close')"
       >
         <div
-          class="flex max-h-[88vh] w-full flex-col rounded-lg bg-white p-5 shadow-pop ring-1 ring-slate-900/5 outline-none supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] sm:p-6 sm:supports-[height:100dvh]:max-h-[88vh]"
+          class="flex max-h-[88vh] w-full flex-col rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-pop outline-none supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] sm:p-6 sm:supports-[height:100dvh]:max-h-[88vh]"
           :class="SIZE_CLASSES[size]"
           ref="panelRef"
           role="dialog"
@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
               </svg>
             </button>
           </div>
-          <div class="mt-3 min-h-0 flex-1 overflow-y-auto text-sm text-slate-600">
+          <div class="mt-3 min-h-0 flex-1 overflow-x-hidden overflow-y-auto text-sm text-slate-600">
             <slot />
           </div>
           <!-- 按钮约定：主操作放最后——桌面居右，移动端（<sm）竖排且主按钮置顶 -->

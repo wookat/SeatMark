@@ -1135,20 +1135,20 @@ const hintKey = ref<HintKey | null>(null)
       class="no-print sticky top-0 z-20 flex h-9 shrink-0 items-center justify-between gap-2 border-b border-slate-900/[0.07] bg-white/95 px-3 backdrop-blur-md md:h-12 md:px-4"
       data-testid="preview-toolbar"
     >
-      <div class="flex min-w-0 items-center gap-2" data-testid="preview-toolbar-left">
+      <div class="flex min-w-0 items-center gap-2 overflow-hidden" data-testid="preview-toolbar-left">
         <span class="hidden max-w-36 truncate text-sm font-semibold tracking-tight text-slate-900 2xl:inline">
           {{ t(workspace.template.name) }}
         </span>
         <span class="hidden h-3.5 w-px bg-slate-200 2xl:inline-block" aria-hidden="true"></span>
         <span
-          class="truncate text-xs font-medium tabular-nums text-slate-600"
+          class="truncate text-xs font-medium tabular-nums text-slate-600 md:max-lg:hidden"
           data-testid="preview-toolbar-summary"
         >
           {{ toolbarSummary }}
         </span>
         <span
           v-if="workspace.isDemoData"
-          class="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700"
+          class="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 md:max-lg:hidden"
           data-testid="studio-demo-pill"
         >
           <span>{{ t('演示数据') }}</span>
@@ -1163,11 +1163,11 @@ const hintKey = ref<HintKey | null>(null)
       </div>
 
       <!-- 桌面端右侧动作区：次级动作一律去边框轻盈排列，右侧唯一实心主 CTA 为「导出 PDF」 -->
-      <div class="hidden shrink-0 items-center gap-1 md:flex">
+      <div class="ml-auto hidden shrink-0 items-center gap-0.5 md:flex lg:gap-1">
         <div ref="displayOptionsRef" class="relative">
           <button
             type="button"
-            class="btn btn-ghost btn-sm"
+            class="btn btn-ghost btn-sm max-lg:px-2"
             :class="displayOptionsOpen ? 'bg-slate-900/[0.06] text-slate-900' : ''"
             data-testid="display-options-toggle"
             :aria-expanded="displayOptionsOpen"
@@ -1185,7 +1185,8 @@ const hintKey = ref<HintKey | null>(null)
             >
               <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
             </svg>
-            <span>{{ t('显示选项') }}</span>
+            <span class="hidden lg:inline">{{ t('显示选项') }}</span>
+            <span class="lg:hidden">{{ t('选项') }}</span>
             <span
               v-if="displayOptionsActiveCount"
               class="rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums text-brand-700"
@@ -1282,7 +1283,7 @@ const hintKey = ref<HintKey | null>(null)
 
         <button
           type="button"
-          class="btn btn-ghost btn-sm"
+          class="btn btn-ghost btn-sm max-lg:px-2"
           :aria-label="`${t('打印')} / ${t('矢量 PDF')}`"
           :title="t('直接打印或交印刷厂（文字可选中、最清晰）：经浏览器打印对话框输出，选「另存为 PDF」即得矢量 PDF；直接打印请用对应纸张、无边距、缩放 100%')"
           :disabled="!workspace.excel.rows.length"
@@ -1296,7 +1297,7 @@ const hintKey = ref<HintKey | null>(null)
 
         <button
           type="button"
-          class="btn btn-ghost btn-sm"
+          class="btn btn-ghost btn-sm max-lg:px-2"
           data-testid="export-png-button"
           :aria-label="t('图片 PNG')"
           :title="t('发群/发朋友圈的图片（每张一图，多张打包 zip）：每一张标签单独成图；电子座签模板支持精确 800×480 像素输出')"
@@ -1315,7 +1316,7 @@ const hintKey = ref<HintKey | null>(null)
         <!-- 唯一实心主 CTA：导出图片版 PDF（推荐） -->
         <button
           type="button"
-          class="btn btn-primary btn-sm ml-1 whitespace-nowrap"
+          class="btn btn-primary btn-sm ml-1 whitespace-nowrap max-lg:px-2.5"
           data-testid="export-pdf-button"
           :aria-label="`${t('图片版 PDF')}${t('（推荐）')}`"
           :title="t('发给别人打印的 PDF（保留排版，文件较大）：逐页渲染为高清图片后合成，任何设备打开都一致；文字不可选中，如需矢量文字请用「打印 / 矢量 PDF」')"
@@ -1328,7 +1329,7 @@ const hintKey = ref<HintKey | null>(null)
           <span>{{ t('导出 PDF') }}</span>
           <span
             v-if="!sharePromptVisible"
-            class="ml-0.5 rounded bg-white/20 px-1.5 py-px text-[10px] font-semibold tabular-nums text-white"
+            class="ml-0.5 hidden rounded bg-white/20 px-1.5 py-px text-[10px] font-semibold tabular-nums text-white xl:inline"
             :title="exportBadgeTitle"
             data-testid="export-quota-badge"
           >{{ exportBadge.text }}</span>
@@ -1340,7 +1341,7 @@ const hintKey = ref<HintKey | null>(null)
       v-if="unmappedBannerVisible"
       data-testid="unmapped-preview-banner"
       role="status"
-      class="no-print mx-3 mt-2.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-amber-200/90 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 md:mx-4"
+      class="no-print flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-200/80 bg-amber-50/95 px-3.5 py-2 text-xs leading-5 text-amber-900 md:px-4"
     >
       <p class="min-w-0 flex-1">
         {{ t('有 {n} 个字段未匹配到名单列，导出时会留空').replace('{n}', String(unmappedNotice!.count)) }}
@@ -1369,9 +1370,10 @@ const hintKey = ref<HintKey | null>(null)
       </div>
     </div>
 
+    <!-- 导出后轻量转化横条：贴顶通栏，不割裂下方冷灰画布空间 -->
     <div
       v-if="sharePromptVisible"
-      class="no-print mx-3 mt-2.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-3 py-2.5 md:mx-4"
+      class="no-print flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-emerald-200/80 bg-emerald-50/90 px-3.5 py-2 md:px-4"
     >
       <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
         <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1428,7 +1430,7 @@ const hintKey = ref<HintKey | null>(null)
       data-testid="preview-scroll"
       @scroll.passive="onPreviewInteract"
       @click="onPreviewInteract"
-      class="no-print studio-canvas-surface relative min-h-0 flex-1 overflow-auto p-3 pb-6 md:p-6 md:pb-20"
+      class="no-print studio-canvas-surface relative min-h-0 flex-1 overflow-auto p-3 pb-8 md:p-6 md:pb-24"
     >
       <div v-if="!workspace.excel.rows.length" class="flex h-full items-center justify-center py-12">
         <div class="max-w-xs text-center">
@@ -1975,7 +1977,7 @@ const hintKey = ref<HintKey | null>(null)
             >
               <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-600 text-white">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 3v18M3 12h18" />
+                  <path d="M12 4v12m0 0 4-4m-4 4-4-4M5 20h14" />
                 </svg>
               </span>
               <span>
@@ -2011,8 +2013,8 @@ const hintKey = ref<HintKey | null>(null)
       </p>
       <div class="mt-3 grid gap-2.5">
         <div v-for="field in workspace.mappableFields" :key="field.id">
-          <label class="field-label">{{ t(field.label || field.id) }}</label>
-          <input v-model="editValues[field.id]" type="text" class="input-field w-full" />
+          <label :for="`edit-one-${field.id}`" class="field-label">{{ t(field.label || field.id) }}</label>
+          <input :id="`edit-one-${field.id}`" v-model="editValues[field.id]" type="text" class="input-field w-full" />
         </div>
       </div>
       <div class="mt-4 flex flex-wrap items-center justify-end gap-2">

@@ -200,21 +200,21 @@ function onPhotoZip(event: Event) {
     </div>
 
     <div
-      class="rounded-lg border p-3 text-xs leading-5"
+      class="rounded-xl border p-3.5 text-xs leading-5"
       :class="TONE_CLASSES[workspace.mappingSummary.tone]"
     >
       <p class="font-bold">{{ t(workspace.mappingSummary.title) }}</p>
       <p class="mt-0.5 opacity-85">{{ t(workspace.mappingSummary.text) }}</p>
     </div>
 
-    <div class="mt-3 grid gap-2">
+    <div class="mt-3.5 grid gap-2.5">
       <div
         v-for="field in workspace.mappableFields"
         :key="field.id"
-        class="grid grid-cols-[88px_16px_1fr] items-center gap-2"
+        class="grid grid-cols-[80px_14px_1fr] items-center gap-2"
       >
         <span
-          class="truncate rounded-lg px-2 py-1.5 text-xs font-bold"
+          class="truncate rounded-lg px-2 py-1.5 text-xs font-semibold"
           :class="
             workspace.mapping[field.id]
               ? 'bg-brand-50 text-brand-700'
@@ -223,7 +223,7 @@ function onPhotoZip(event: Event) {
         >
           {{ t(field.label || field.id) }}
         </span>
-        <span class="text-center text-slate-300">→</span>
+        <span class="text-center text-xs text-slate-300">→</span>
         <SelectField
           :model-value="selectValueFor(field.id)"
           :options="mappingOptions"
@@ -293,7 +293,7 @@ function onPhotoZip(event: Event) {
 
     <p
       v-if="unusedColumns.length"
-      class="mt-2 text-[11px] leading-4 text-slate-500"
+      class="mt-3.5 text-[11px] leading-5 text-slate-500"
       data-testid="mapping-unused-columns"
     >
       {{ t('未使用列：{columns}').replace('{columns}', unusedColumnsText) }}
@@ -309,7 +309,7 @@ function onPhotoZip(event: Event) {
 
     <div
       v-if="workspace.hasDataQualityRisk"
-      class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800"
+      class="mt-3.5 rounded-xl border border-amber-200/90 bg-amber-50/85 p-3.5 text-xs leading-5 text-amber-800"
     >
       <p class="font-bold">{{ t('数据质量提醒') }}</p>
       <ul class="mt-1 list-inside list-disc space-y-0.5">

@@ -405,20 +405,20 @@ onMounted(() => {
           class="rounded bg-slate-900/[0.06] px-1 text-[10px] font-semibold tabular-nums text-slate-600"
         >{{ step.badge }}</span>
       </button>
-      <button
-        type="button"
-        class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors"
-        :class="
-          mobileTab === 'preview'
-            ? 'bg-brand-600 text-white'
-            : 'text-slate-700 hover:bg-slate-100'
-        "
-        :aria-current="mobileTab === 'preview' ? 'page' : undefined"
-        data-testid="studio-mobile-preview-tab"
-        @click="selectMobileTab('preview')"
-      >
-        <span>{{ t('预览') }}</span>
-      </button>
+        <button
+          type="button"
+          class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors"
+          :class="
+            mobileTab === 'preview'
+              ? 'bg-brand-600 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
+          "
+          :aria-current="mobileTab === 'preview' ? 'page' : undefined"
+          data-testid="studio-mobile-preview-tab"
+          @click="selectMobileTab('preview')"
+        >
+          <span>{{ t('预览') }}</span>
+        </button>
     </nav>
 
     <!-- 桌面端左侧步骤轨（68px，Figma/Canva 级轻盈图标栏） -->
@@ -495,7 +495,7 @@ onMounted(() => {
 
     <!-- 左侧单步焦点面板（桌面独立滚动，移动端在非预览 Tab 铺满展示） -->
     <aside
-      class="studio-drawer no-print flex min-h-0 min-w-0 flex-1 flex-col border-slate-900/[0.07] bg-white md:w-[336px] md:flex-none md:border-r lg:w-[364px]"
+      class="studio-drawer no-print flex min-h-0 min-w-0 flex-1 flex-col border-slate-900/[0.07] bg-white md:w-[300px] md:flex-none md:border-r lg:w-[364px]"
       :class="isMobile && mobileTab === 'preview' ? 'hidden' : ''"
       data-testid="studio-sidebar"
     >
@@ -538,7 +538,7 @@ onMounted(() => {
 
       <!-- 面板底栏：桌面端引导下一步，移动端提供直达「查看预览」入口 -->
       <div
-        class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-white px-3.5 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:pb-2.5"
+        class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:pb-2.5"
       >
         <button
           v-if="isMobile"
@@ -561,16 +561,16 @@ onMounted(() => {
             {{ t('数据全程本地处理') }}
           </span>
           <button
+            v-if="nextStepMeta"
             type="button"
             class="btn btn-secondary btn-sm ml-auto"
             @click="goNextStep"
           >
-            {{
-              nextStepMeta
-                ? `${t('下一步')}：${nextStepMeta.shortLabel} →`
-                : t('打开可视化设计器')
-            }}
+            {{ `${t('下一步')}：${nextStepMeta.shortLabel} →` }}
           </button>
+          <span v-else class="ml-auto text-[11px] font-medium text-emerald-600">
+            {{ t('已完成全部设置') }}
+          </span>
         </template>
       </div>
     </aside>

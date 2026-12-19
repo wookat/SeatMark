@@ -336,11 +336,11 @@ function confirmDelete() {
   <section class="panel-card">
     <div class="panel-head">
       <h2 class="section-title"><span class="step-chip">1</span>{{ tr('选择模板') }}</h2>
-      <div class="flex gap-1.5">
-        <button type="button" class="btn btn-ghost btn-sm" @click="importInput?.click()">
+      <div class="flex shrink-0 gap-1">
+        <button type="button" class="btn btn-ghost btn-sm whitespace-nowrap max-lg:px-2" @click="importInput?.click()">
           {{ tr('导入 JSON') }}
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" @click="emit('openDesigner', null)">
+        <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap max-lg:px-2" @click="emit('openDesigner', null)">
           {{ tr('新建模板') }}
         </button>
       </div>
@@ -354,17 +354,17 @@ function confirmDelete() {
     />
 
     <div
-      class="mb-3 flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none"
+      class="mb-3 flex flex-wrap items-center gap-1"
       role="group"
       :aria-label="tr('按场景找模板')"
       data-testid="scene-chips"
     >
-      <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-slate-500">{{ tr('按场景') }}</span>
+      <span class="mr-0.5 shrink-0 text-[11px] font-medium text-slate-400">{{ tr('按场景') }}</span>
       <button
         v-for="chip in SCENE_CHIPS"
         :key="chip.id"
         type="button"
-        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-slate-50/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600"
+        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-stage/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-600"
         :data-scene="chip.id"
         @click="openScene(chip.id)"
       >
@@ -450,10 +450,10 @@ function confirmDelete() {
               <span class="rounded-md bg-slate-100/90 px-1.5 py-0.5 font-semibold text-slate-600">{{ paperName(t.page) }}</span>
               <span v-if="t.scenario">{{ tr(t.scenario) }}</span>
             </div>
-            <div class="mt-2 flex gap-1.5">
+            <div class="mt-2.5 flex items-center gap-1.5">
               <button
                 type="button"
-                class="btn btn-ghost btn-sm"
+                class="btn btn-secondary btn-sm h-7 px-2.5 text-[11px]"
                 @click.stop="emit('openDesigner', t)"
               >
                 {{ t.builtin ? tr('以此为基础设计') : tr('编辑') }}
@@ -461,7 +461,7 @@ function confirmDelete() {
               <button
                 v-if="!t.builtin"
                 type="button"
-                class="btn btn-ghost btn-sm text-red-500 hover:bg-red-50 hover:text-red-600"
+                class="btn btn-ghost btn-sm h-7 px-2 text-[11px] text-red-500 hover:bg-red-50 hover:text-red-600"
                 @click.stop="deleteTarget = t"
               >
                 {{ tr('删除') }}
@@ -475,7 +475,7 @@ function confirmDelete() {
     <button
       v-if="library.allTemplates.length > visibleTemplates.length"
       type="button"
-      class="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 py-2 text-xs font-semibold text-slate-600 transition-colors duration-150 hover:border-brand-400 hover:text-brand-600"
+      class="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300/90 bg-stage/40 py-2.5 text-xs font-semibold text-slate-600 transition-colors duration-150 hover:border-brand-400 hover:bg-brand-50/40 hover:text-brand-600"
       @click="pickerOpen = true"
     >
       {{ tr('浏览全部') }} {{ library.allTemplates.length }} {{ tr('款模板') }}
@@ -492,11 +492,16 @@ function confirmDelete() {
       </svg>
     </button>
 
-    <div class="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
-      <button type="button" class="btn btn-secondary btn-sm" @click="shareCurrentTemplate">
+    <div class="mt-3.5 grid grid-cols-2 gap-1.5 border-t border-slate-900/[0.06] pt-3.5">
+      <button type="button" class="btn btn-secondary btn-sm col-span-2" @click="shareCurrentTemplate">
         {{ tr('复制当前模板分享链接') }}
       </button>
-      <button v-if="locale === 'zh'" type="button" class="btn btn-secondary btn-sm" @click="showShareQr">
+      <button
+        v-if="locale === 'zh'"
+        type="button"
+        class="btn btn-secondary btn-sm"
+        @click="showShareQr"
+      >
         <svg
           class="size-3.5"
           viewBox="0 0 24 24"
@@ -510,7 +515,12 @@ function confirmDelete() {
         </svg>
         {{ tr('微信扫码打开') }}
       </button>
-      <button type="button" class="btn btn-secondary btn-sm" @click="exportCurrentTemplate">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        :class="locale === 'zh' ? '' : 'col-span-2'"
+        @click="exportCurrentTemplate"
+      >
         {{ tr('导出 JSON') }}
       </button>
     </div>
@@ -580,10 +590,10 @@ function confirmDelete() {
       size="xl"
       @close="pickerOpen = false"
     >
-      <div class="sticky -top-1 z-10 -mx-1 mb-3 bg-white/95 px-1 py-1.5 backdrop-blur">
-        <label class="relative mb-2 block">
+      <div class="sticky top-0 z-10 mb-4 border-b border-slate-900/[0.06] bg-white pt-0.5 pb-3">
+        <label class="relative mb-2.5 block">
           <svg
-            class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-600"
+            class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
@@ -598,7 +608,7 @@ function confirmDelete() {
             v-model="searchQuery"
             type="search"
             :placeholder="tr('搜索模板名称 / 场景，支持拼音、首字母，如“jkz”')"
-            class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-700 placeholder:text-slate-600 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+            class="w-full rounded-lg border border-slate-900/12 bg-white py-2 pr-3 pl-9 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none"
           />
         </label>
         <div class="flex flex-wrap gap-1.5">
@@ -610,17 +620,17 @@ function confirmDelete() {
           :class="
             activeCategory === opt.id
               ? 'border-brand-500 bg-brand-600 text-white shadow-sm'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              : 'border-slate-900/[0.08] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="selectCategory(opt.id)"
         >
           {{ tr(opt.name) }}
-          <span :class="activeCategory === opt.id ? 'text-brand-100' : 'text-slate-600'">
+          <span :class="activeCategory === opt.id ? 'text-brand-100' : 'text-slate-500'">
             {{ opt.count }}
           </span>
         </button>
         </div>
-        <div v-if="subcategoryOptions.length > 0" class="mt-1.5 flex flex-wrap gap-1.5">
+        <div v-if="subcategoryOptions.length > 0" class="mt-2 flex flex-wrap gap-1.5">
           <button
             v-for="sub in subcategoryOptions"
             :key="sub.id"
@@ -634,30 +644,30 @@ function confirmDelete() {
             @click="activeSubcategory = sub.id"
           >
             {{ tr(sub.name) }}
-            <span :class="activeSubcategory === sub.id ? 'text-brand-400' : 'text-slate-600'">
+            <span :class="activeSubcategory === sub.id ? 'text-brand-400' : 'text-slate-500'">
               {{ sub.count }}
             </span>
           </button>
         </div>
       </div>
-      <p v-if="filteredTemplates.length === 0" class="py-8 text-center text-sm text-slate-600">
+      <p v-if="filteredTemplates.length === 0" class="py-10 text-center text-sm text-slate-500">
         {{ tr('没有匹配的模板，换个关键词试试，或从空白新建模板。') }}
       </p>
-      <div class="columns-1 gap-3 sm:columns-2 lg:columns-3">
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         <article
           v-for="t in filteredTemplates"
           :key="t.id"
-          class="relative mb-3 inline-block w-full cursor-pointer break-inside-avoid rounded-lg border-2 p-3 transition-all duration-150"
+          class="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-150"
           :class="
             workspace.selectedTemplateId === t.id
-              ? 'border-brand-500 bg-brand-50/60 shadow-sm'
-              : 'border-slate-200 bg-white hover:border-brand-300 hover:shadow-sm'
+              ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-card'
+              : 'border-slate-900/[0.08] hover:border-slate-900/[0.16] hover:shadow-card-hover'
           "
           @click="pickFromModal(t)"
         >
           <span
             v-if="workspace.selectedTemplateId === t.id"
-            class="absolute -top-2 -right-2 z-10 flex size-5 items-center justify-center rounded-full bg-brand-600 text-white shadow"
+            class="absolute top-2.5 right-2.5 z-10 flex size-5 items-center justify-center rounded-full bg-brand-600 text-white shadow"
           >
             <svg
               class="size-3"
@@ -671,61 +681,75 @@ function confirmDelete() {
               <path d="m3.5 8.5 3 3 6-7" />
             </svg>
           </span>
-          <TemplateThumb :template="t" defer :class="fitOf(t)?.level === 'incompatible' ? 'opacity-50' : ''" />
-          <div class="mt-2 flex items-start justify-between gap-2">
-            <h3 class="min-w-0 truncate text-sm font-bold text-slate-900">
-              <button
-                type="button"
-                class="max-w-full cursor-pointer truncate text-left hover:text-brand-600"
-                :aria-pressed="workspace.selectedTemplateId === t.id"
-                @click.stop="pickFromModal(t)"
+          <!-- 统一 16:10 展台高度 + max-h 限高，横版/竖版模板同样精致居中、不撑坏整列 -->
+          <div class="flex aspect-[16/10] items-center justify-center bg-stage px-5 py-4">
+            <div class="flex h-full w-full items-center justify-center overflow-hidden">
+              <div
+                class="rounded-[2px] bg-white shadow-paper"
+                :style="{
+                  width: t.label.height > t.label.width ? `${Math.max(38, Math.round((t.label.width / t.label.height) * 86))}%` : '86%',
+                }"
               >
-                {{ tr(t.name) }}
-              </button>
-            </h3>
-            <span class="flex shrink-0 gap-1">
-              <span
-                v-if="isDedicated(t)"
-                class="rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-700"
-              >
-                {{ tr('专用') }}
-              </span>
-              <span
-                v-else-if="fitOf(t)?.level === 'recommended'"
-                class="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700"
-              >
-                {{ tr('适配') }}
-              </span>
-              <span
-                v-if="!t.builtin"
-                class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-700"
-              >
-                {{ tr('自定义') }}
-              </span>
-            </span>
+                <TemplateThumb :template="t" defer :class="fitOf(t)?.level === 'incompatible' ? 'opacity-50' : ''" />
+              </div>
+            </div>
           </div>
-          <p class="mt-1 text-[11px] text-slate-600">
-            {{ t.label.width }} × {{ t.label.height }} mm · {{ t.page.cols * t.page.rows }}
-            {{ tr('枚 / 页') }} · {{ paperName(t.page) }}<template v-if="t.scenario"> · {{ tr(t.scenario) }}</template>
-          </p>
-          <p
-            v-if="fitOf(t)?.level === 'incompatible'"
-            class="mt-1 text-[11px] leading-4 text-slate-600"
-          >
-            {{ fitOf(t)?.reason }}
-          </p>
-          <div class="mt-2 flex gap-1.5">
-            <button type="button" class="btn btn-ghost btn-sm" @click.stop="openDesignerFromModal(t)">
-              {{ t.builtin ? tr('以此为基础设计') : tr('编辑') }}
-            </button>
-            <button
-              v-if="!t.builtin"
-              type="button"
-              class="btn btn-ghost btn-sm text-red-500 hover:bg-red-50 hover:text-red-600"
-              @click.stop="deleteTarget = t"
+          <div class="flex flex-1 flex-col p-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="min-w-0 truncate text-sm font-semibold text-slate-900">
+                <button
+                  type="button"
+                  class="max-w-full cursor-pointer truncate text-left hover:text-brand-600"
+                  :aria-pressed="workspace.selectedTemplateId === t.id"
+                  @click.stop="pickFromModal(t)"
+                >
+                  {{ tr(t.name) }}
+                </button>
+              </h3>
+              <span class="flex shrink-0 gap-1">
+                <span
+                  v-if="isDedicated(t)"
+                  class="rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-700"
+                >
+                  {{ tr('专用') }}
+                </span>
+                <span
+                  v-else-if="fitOf(t)?.level === 'recommended'"
+                  class="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700"
+                >
+                  {{ tr('适配') }}
+                </span>
+                <span
+                  v-if="!t.builtin"
+                  class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-700"
+                >
+                  {{ tr('自定义') }}
+                </span>
+              </span>
+            </div>
+            <p class="mt-1 text-[11px] tabular-nums text-slate-500">
+              {{ t.label.width }} × {{ t.label.height }} mm · {{ t.page.cols * t.page.rows }}
+              {{ tr('枚 / 页') }} · {{ paperName(t.page) }}<template v-if="t.scenario"> · {{ tr(t.scenario) }}</template>
+            </p>
+            <p
+              v-if="fitOf(t)?.level === 'incompatible'"
+              class="mt-1 text-[11px] leading-4 text-slate-500"
             >
-              {{ tr('删除') }}
-            </button>
+              {{ fitOf(t)?.reason }}
+            </p>
+            <div class="mt-auto flex gap-1.5 pt-2.5">
+              <button type="button" class="btn btn-secondary btn-sm h-7 px-2.5 text-[11px]" @click.stop="openDesignerFromModal(t)">
+                {{ t.builtin ? tr('以此为基础设计') : tr('编辑') }}
+              </button>
+              <button
+                v-if="!t.builtin"
+                type="button"
+                class="btn btn-ghost btn-sm h-7 px-2 text-[11px] text-red-500 hover:bg-red-50 hover:text-red-600"
+                @click.stop="deleteTarget = t"
+              >
+                {{ tr('删除') }}
+              </button>
+            </div>
           </div>
         </article>
       </div>

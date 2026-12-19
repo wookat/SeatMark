@@ -213,7 +213,7 @@ function onCenterLayout() {
       <div class="flex flex-wrap items-center justify-end gap-1.5">
         <button
           type="button"
-          class="btn btn-ghost btn-sm"
+          class="btn btn-secondary btn-sm"
           :title="t('在当前模板上添加校徽 / 公司 Logo，图片仅保存在本机模板里')"
           @click="emit('openDesigner', workspace.template, 'logo')"
         >
@@ -229,14 +229,16 @@ function onCenterLayout() {
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-2 gap-3">
       <div class="col-span-2">
-        <label class="field-label">
-          {{ t('按不干胶纸型选择') }}
-          <RouterLink to="/papers" class="ml-1 font-normal text-brand-600 hover:underline">
-            {{ t('查看纸型库') }}
+        <div class="mb-1.5 flex items-center justify-between gap-2">
+          <label class="text-xs font-medium text-slate-600">
+            {{ t('按不干胶纸型选择') }}
+          </label>
+          <RouterLink to="/papers" class="text-xs font-medium text-brand-600 hover:underline">
+            {{ t('查看纸型库') }} ↗
           </RouterLink>
-        </label>
+        </div>
         <SelectField v-model="labelPaperSlug" :options="labelPaperOptions" />
         <p v-if="paperFeedRotated" class="mt-1 text-[11px] leading-4 text-slate-500">
           {{ t('当前按横向进纸排版（纸型旋转 90°），打印时请横放该纸型') }}
@@ -363,13 +365,13 @@ function onCenterLayout() {
       </div>
     </div>
 
-    <div class="mt-3 flex flex-wrap items-center gap-2">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/[0.06] pt-3.5">
       <CheckboxField
         v-model="workspace.template.showLabelBorder"
-        class="text-xs font-semibold text-slate-600"
+        class="text-xs font-medium text-slate-700"
         :label="t('显示标签边框')"
       />
-      <button type="button" class="btn btn-ghost btn-sm" @click="onCenterLayout">
+      <button type="button" class="btn btn-secondary btn-sm" @click="onCenterLayout">
         {{ t('阵列居中（自动均分边距）') }}
       </button>
     </div>

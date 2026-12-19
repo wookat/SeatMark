@@ -351,9 +351,9 @@ async function onDownloadSample() {
 
     <template v-if="!workspace.excel.rows.length">
       <div
-        class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors"
+        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-7 text-center transition-colors"
         :class="
-          dragging ? 'border-brand-500 bg-brand-50' : 'border-slate-300 bg-slate-50 hover:border-brand-400'
+          dragging ? 'border-brand-500 bg-brand-50' : 'border-slate-300/90 bg-stage/60 hover:border-brand-400 hover:bg-brand-50/30'
         "
         @click="fileInput?.click()"
         @dragover.prevent="dragging = true"
@@ -361,33 +361,35 @@ async function onDownloadSample() {
         @drop="onDrop"
       >
         <span
-          class="rounded-lg bg-emerald-100 px-2 py-1 text-[11px] font-bold tracking-wide text-emerald-700"
+          class="rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-bold tracking-wide text-emerald-700"
         >
           XLSX
         </span>
         <p class="text-sm text-slate-600">
           <strong class="text-brand-600">{{ t('点击选择') }}</strong> {{ t('或拖拽 Excel 到此处') }}
         </p>
-        <p class="text-xs text-slate-600">{{ t('第一行默认作为表头，支持 .xlsx / .xls / .csv；不确定格式可先下载样例 Excel') }}</p>
-        <p class="text-xs text-slate-500" data-testid="import-privacy-note">
+        <p class="max-w-[17rem] text-xs leading-5 text-pretty text-slate-600">
+          {{ t('第一行默认作为表头，支持 .xlsx / .xls / .csv；不确定格式可先下载样例 Excel') }}
+        </p>
+        <p class="text-[11px] leading-4 text-slate-500" data-testid="import-privacy-note">
           {{ t('名单不会上传，数据只留在这台设备的浏览器里') }}
         </p>
       </div>
       <div class="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="btn btn-ghost btn-sm lg:scroll-mt-16"
+          class="btn btn-secondary btn-sm lg:scroll-mt-16"
           data-testid="paste-open"
           @click="openPasteDialog"
         >
           {{ t('没有文件？粘贴名单') }}
         </button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="workspace.useDemoData()">
+        <button type="button" class="btn btn-secondary btn-sm" @click="workspace.useDemoData()">
           {{ t('先用演示数据体验') }}
         </button>
         <button
           type="button"
-          class="btn btn-ghost btn-sm col-span-2"
+          class="btn btn-secondary btn-sm col-span-2"
           data-testid="roster-editor-open"
           @click="openRosterDialog('edit')"
         >
@@ -397,22 +399,27 @@ async function onDownloadSample() {
     </template>
 
     <template v-else>
-      <div class="flex items-center justify-between rounded-lg bg-slate-50 p-3">
+      <div class="flex flex-col gap-3 rounded-xl border border-slate-900/[0.07] bg-stage/70 p-3.5">
         <div class="min-w-0">
-          <p class="flex min-w-0 items-center text-sm font-semibold text-slate-800">
-            <span class="truncate">{{ workspace.excel.fileName }}</span>
-            <span
-              v-if="workspace.isDemoData"
-              class="ml-1 shrink-0 rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-700"
-            >
-              {{ t('演示数据') }}
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100/90 text-[10px] font-bold tracking-tight text-emerald-700">
+              XLS
             </span>
-          </p>
-          <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600">
+            <p class="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold text-slate-900">
+              <span class="truncate" :title="workspace.excel.fileName">{{ workspace.excel.fileName }}</span>
+              <span
+                v-if="workspace.isDemoData"
+                class="shrink-0 rounded-md bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-700"
+              >
+                {{ t('演示数据') }}
+              </span>
+            </p>
+          </div>
+          <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-slate-600">
             <span class="flex min-w-0 items-center gap-1" data-testid="import-sheet-label">
               <template v-if="workspace.excel.sheetNames.length > 1">
-                <span class="flex items-center gap-1">
-                  {{ t('工作表') }}
+                <span class="flex items-center gap-1.5">
+                  <span class="shrink-0 text-slate-500">{{ t('工作表') }}</span>
                   <SelectField
                     class="w-36 shrink-0"
                     size="sm"
@@ -423,29 +430,31 @@ async function onDownloadSample() {
                   />
                 </span>
               </template>
-              <template v-else>{{ t('工作表') }}{{ t('「') }}{{ workspace.excel.sheetName }}{{ t('」') }}</template>
+              <template v-else>
+                <span class="truncate">{{ t('工作表') }}{{ t('「') }}{{ workspace.excel.sheetName }}{{ t('」') }}</span>
+              </template>
             </span>
-            <!-- 分隔点依附在第二段之前，换行时随其一起换行，不会孤悬行尾 -->
+            <span class="text-slate-300" aria-hidden="true">·</span>
             <span
-              class="whitespace-nowrap before:mr-2 before:content-['·']"
+              class="whitespace-nowrap tabular-nums"
               data-testid="import-row-count"
-              >{{ t('共') }} <strong class="text-brand-600">{{ workspace.excel.rows.length }}</strong> {{ t('条数据') }}</span
+              >{{ t('共') }} <strong class="font-semibold text-brand-600">{{ workspace.excel.rows.length }}</strong> {{ t('条数据') }}</span
             >
-          </p>
+          </div>
         </div>
-        <div class="flex shrink-0 gap-1.5">
-          <button type="button" class="btn btn-secondary btn-sm" @click="fileInput?.click()">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 border-t border-slate-900/[0.06] pt-2.5">
+          <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap" @click="fileInput?.click()">
             {{ t('重新上传') }}
           </button>
           <button
             type="button"
-            class="btn btn-secondary btn-sm"
+            class="btn btn-secondary btn-sm whitespace-nowrap"
             data-testid="paste-reopen"
             @click="openPasteDialog"
           >
             {{ t('重新粘贴') }}
           </button>
-          <button type="button" class="btn btn-danger btn-sm" @click="workspace.clearData()">
+          <button type="button" class="btn btn-danger btn-sm whitespace-nowrap px-2.5" @click="workspace.clearData()">
             {{ t('清空') }}
           </button>
         </div>
@@ -470,26 +479,26 @@ async function onDownloadSample() {
         tabindex="0"
         role="region"
         :aria-label="t('名单数据预览（可横向滚动）')"
-        class="mt-3 cursor-grab overflow-x-auto rounded-lg border border-slate-200 focus-visible:outline-2 focus-visible:outline-brand-500"
+        class="mt-3 cursor-grab overflow-x-auto rounded-xl border border-slate-900/[0.08] bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
       >
-        <table class="w-full text-left text-xs">
+        <table class="w-full text-left text-xs tabular-nums">
           <thead>
-            <tr class="bg-slate-50 text-slate-600">
+            <tr class="bg-stage/80 text-slate-500">
               <th
                 v-for="h in workspace.excel.headers"
                 :key="h"
-                class="px-2.5 py-1.5 font-semibold whitespace-nowrap"
+                class="px-2.5 py-2 text-[11px] font-semibold whitespace-nowrap"
               >
                 {{ h }}
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, i) in previewRows" :key="i" class="border-t border-slate-100">
+            <tr v-for="(row, i) in previewRows" :key="i" class="border-t border-slate-900/[0.06]">
               <td
                 v-for="h in workspace.excel.headers"
                 :key="h"
-                class="px-2.5 py-1.5 whitespace-nowrap text-slate-700"
+                class="px-2.5 py-2 whitespace-nowrap text-slate-700"
               >
                 {{ row[h] }}
               </td>
@@ -497,18 +506,17 @@ async function onDownloadSample() {
           </tbody>
         </table>
       </div>
-      <div class="mt-1.5 flex items-center justify-between">
-        <div class="flex items-center">
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm -ml-2"
-            data-testid="roster-dialog-open"
-            @click="openRosterDialog('view')"
-          >
-            {{ t('查看 / 编辑名单（可筛选排序）') }}
-          </button>
-        </div>
-        <p v-if="workspace.displayRows.length > 5" class="text-[11px] text-slate-600">
+      <div class="mt-2.5 flex flex-col gap-1.5">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm w-full justify-between"
+          data-testid="roster-dialog-open"
+          @click="openRosterDialog('view')"
+        >
+          <span>{{ t('查看 / 编辑名单（可筛选排序）') }}</span>
+          <span class="text-[11px] font-normal text-slate-400">↗</span>
+        </button>
+        <p v-if="workspace.displayRows.length > 5" class="text-right text-[11px] tabular-nums text-slate-500">
           {{ t('仅展示前 5 条') }}{{ t('，') }}{{ t('共') }} {{ workspace.displayRows.length }} {{ t('条') }}
         </p>
       </div>
@@ -672,11 +680,11 @@ async function onDownloadSample() {
         </span>
       </div>
 
-      <div v-show="rosterMode === 'view'" class="flex flex-wrap items-center gap-2">
+      <div v-show="rosterMode === 'view'" class="flex flex-wrap items-center gap-2.5">
         <input
           v-model="dataQuery"
           type="text"
-          class="input-field max-w-60"
+          class="input-field max-w-72"
           :placeholder="t('搜索任意列（仅查看，不影响排版）…')"
         />
         <span class="text-xs text-slate-600">
