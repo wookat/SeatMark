@@ -18,12 +18,13 @@ export interface ChangelogDay {
 }
 
 export const CHANGELOG_GENERATED_AT = '2026-12-19'
-export const CHANGELOG_ENTRY_COUNT = 69
+export const CHANGELOG_ENTRY_COUNT = 70
 
 export const changelogDays: ChangelogDay[] = [
   {
     date: '2026-12-19',
     entries: [
+      { hash: '2809dd0', kind: 'fix', text: "精修名单/模板/映射/版式四步排版与弹窗质感，修复窄平板工具栏拥挤" },
       { hash: '66bbf62', kind: 'feature', text: "模板设计器坐标与尺寸微调精度细化至 0.1mm" },
       { hash: '79089a9', kind: 'feature', text: "重塑多端画廊视觉、100dvh 沉浸式工坊与微信按需导出底单" },
       { hash: '21d0843', kind: 'feature', text: "全站 SEO/GEO 规范化、百度 sitemap 与 HTML 体积瘦身" },
