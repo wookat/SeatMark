@@ -154,12 +154,12 @@ async function startPay(plan: string) {
       <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
         {{ t('定价方案') }}
       </h1>
-      <p class="mx-auto mt-2.5 max-w-2xl text-xs leading-6 text-slate-600 sm:mt-4 sm:text-sm sm:leading-7">
+      <p class="mx-auto mt-2.5 max-w-xl text-xs leading-6 text-balance text-slate-600 sm:mt-4 sm:max-w-2xl sm:text-sm sm:leading-7">
         {{ t('带水印导出与打印完全不限次数；无水印导出每天') }} {{ QUOTA_ANON_DAILY }} {{ t('次（登录后') }}
         {{ QUOTA_USER_DAILY }} {{ t('次），分享可再送次数。') }}
       </p>
       <p
-        class="mx-auto mt-1 max-w-2xl text-xs leading-6 text-slate-500 sm:mt-1.5 sm:text-sm sm:leading-7"
+        class="mx-auto mt-1.5 max-w-xl text-xs leading-6 text-balance text-slate-500 sm:mt-1.5 sm:max-w-2xl sm:text-sm sm:leading-7"
         data-testid="pricing-signup-benefit"
       >
         <template v-if="auth.serviceUnavailable">
@@ -171,7 +171,7 @@ async function startPay(plan: string) {
       </p>
     </div>
 
-    <div class="mt-8 grid gap-5 sm:mt-10 md:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-8 grid gap-6 sm:mt-10 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="(plan, planIndex) in PLANS"
         :key="plan.name"

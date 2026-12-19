@@ -371,19 +371,19 @@
 
   /* ---------- 营销页排版层级 ---------- */
   .section-eyebrow {
-    @apply text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase;
+    @apply text-[11px] font-semibold tracking-[0.16em] text-brand-600/90 uppercase;
   }
 
   .section-heading {
-    @apply mt-2 text-2xl leading-[1.2] font-bold tracking-[-0.025em] text-slate-900 sm:text-3xl;
+    @apply mt-2 text-[1.45rem] leading-[1.22] font-bold tracking-[-0.025em] text-balance text-slate-900 sm:text-[2rem];
   }
 
   .section-sub {
-    @apply mx-auto mt-3 max-w-2xl text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7;
+    @apply mx-auto mt-3 max-w-xl text-sm leading-6 text-balance text-slate-500 sm:text-[15px] sm:leading-7;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-lg border border-slate-900/[0.08] bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600;
+    @apply inline-flex items-center gap-1 rounded-lg border border-[color:var(--border-subtle)] bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600;
   }
 
   /* 滚动显现：默认保持可见，彻底避免快速滚动或首屏加载时出现空白区块 */

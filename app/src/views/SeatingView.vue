@@ -1546,7 +1546,7 @@ function toDeskLabels() {
           </h1>
           <span class="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">Seating Chart</span>
         </div>
-        <p class="mt-1 line-clamp-2 max-w-3xl text-xs leading-5 text-slate-500 sm:line-clamp-none">
+        <p class="mt-1 max-w-3xl text-xs leading-5 text-pretty text-slate-500">
           {{ tr('班主任、监考老师用：粘贴名单、设行列与过道，得到可直接打印张贴的 A4 座位表；随机或男女混排，点选就能换位。名单只留在这台设备的浏览器里，不上传。') }}
         </p>
       </div>
@@ -1598,44 +1598,44 @@ function toDeskLabels() {
         </div>
         <section ref="rosterSection" class="panel-card scroll-mt-16 outline-none">
           <div class="panel-head">
-            <h2 class="section-title"><span class="step-chip">1</span>{{ tr('学生名单') }}</h2>
-            <div class="flex flex-wrap items-center justify-end gap-1">
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm"
-                data-testid="seating-upload-roster"
-                data-next-step-primary
-                @click="rosterFile.open"
-              >
-                {{ tr('上传名单文件') }}
-              </button>
-              <input
-                :ref="rosterFile.fileInput"
-                type="file"
-                :accept="GUEST_FILE_ACCEPT"
-                class="hidden"
-                data-testid="seating-roster-file"
-                :aria-label="tr('上传 TXT / CSV / Excel 名单文件')"
-                @change="onRosterFileChange"
-              />
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm"
-                data-testid="seating-roster-edit"
-                @click="rosterEditorOpen = true"
-              >
-                {{ tr('表格编辑名单') }}
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" @click="loadDemoNames">
-                {{ tr('用演示名单') }}
-              </button>
-            </div>
+            <h2 class="section-title whitespace-nowrap"><span class="step-chip">1</span>{{ tr('学生名单') }}</h2>
+            <button type="button" class="btn btn-ghost btn-xs shrink-0 text-brand-600" @click="loadDemoNames">
+              {{ tr('用演示名单') }}
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm w-full whitespace-nowrap"
+              data-testid="seating-upload-roster"
+              data-next-step-primary
+              @click="rosterFile.open"
+            >
+              {{ tr('上传名单文件') }}
+            </button>
+            <input
+              :ref="rosterFile.fileInput"
+              type="file"
+              :accept="GUEST_FILE_ACCEPT"
+              class="hidden"
+              data-testid="seating-roster-file"
+              :aria-label="tr('上传 TXT / CSV / Excel 名单文件')"
+              @change="onRosterFileChange"
+            />
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm w-full whitespace-nowrap"
+              data-testid="seating-roster-edit"
+              @click="rosterEditorOpen = true"
+            >
+              {{ tr('表格编辑名单') }}
+            </button>
           </div>
           <textarea
             ref="namesInput"
             v-model="namesText"
             rows="10"
-            class="input-field mt-2 h-auto min-h-40 resize-y py-2 leading-6"
+            class="input-field mt-2.5 h-auto min-h-40 resize-y py-2 leading-6"
             :placeholder="tr('每行一个姓名，可附性别列（空格/逗号分隔）；可直接从 Excel 复制含表头的多列粘贴')"
           ></textarea>
           <p class="mt-2 text-xs leading-5 text-slate-600">
@@ -1738,14 +1738,14 @@ function toDeskLabels() {
         <section ref="basicSection" class="panel-card scroll-mt-16">
           <h2 class="section-title"><span class="step-chip">2</span>{{ tr('基本信息') }}</h2>
           <div class="mt-3 grid grid-cols-2 gap-2.5">
-            <div class="col-span-2 grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2.5">
+            <div class="col-span-2 grid grid-cols-[minmax(0,1fr)_4.75rem] gap-2">
               <div class="min-w-0">
                 <label class="field-label" for="seating-title">{{ tr('班级 / 考场标题') }}</label>
                 <input
                   id="seating-title"
                   v-model="title"
                   type="text"
-                  class="input-field"
+                  class="input-field px-2.5"
                   :placeholder="tr('如：高三（2）班 期末考试')"
                 />
               </div>
@@ -1755,7 +1755,7 @@ function toDeskLabels() {
                   id="seating-room-no"
                   v-model="roomNo"
                   type="text"
-                  class="input-field"
+                  class="input-field px-2.5"
                   data-testid="seating-room-no"
                   :placeholder="tr('选填')"
                   :title="tr('选填：一键生成桌贴时填入模板的「考场」位，如 03')"

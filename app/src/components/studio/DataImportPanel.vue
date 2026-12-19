@@ -6,7 +6,7 @@ import ModalDialog from '@/components/ui/ModalDialog.vue'
 import SelectField from '@/components/ui/SelectField.vue'
 import RosterEditorGrid from '@/components/studio/RosterEditorGrid.vue'
 import { useDragScroll } from '@/composables/useDragScroll'
-import { t } from '@/i18n'
+import { t, useI18n } from '@/i18n'
 import { useToastStore } from '@/stores/toast'
 import { useWorkspaceStore } from '@/stores/workspace'
 import {
@@ -18,6 +18,7 @@ import {
 } from '@/utils/excel'
 import { PASTE_MANUAL_PARSE_THRESHOLD, PASTE_PARSE_DEBOUNCE_MS } from '@/utils/importLimits'
 
+const { locale } = useI18n()
 const workspace = useWorkspaceStore()
 const toast = useToastStore()
 
@@ -506,7 +507,7 @@ async function onDownloadSample() {
           </tbody>
         </table>
       </div>
-      <div class="mt-2.5 flex flex-col gap-1.5">
+      <div class="mt-2.5 flex flex-col gap-2">
         <button
           type="button"
           class="btn btn-secondary btn-sm w-full justify-between"
@@ -516,9 +517,34 @@ async function onDownloadSample() {
           <span>{{ t('查看 / 编辑名单（可筛选排序）') }}</span>
           <span class="text-[11px] font-normal text-slate-400">↗</span>
         </button>
-        <p v-if="workspace.displayRows.length > 5" class="text-right text-[11px] tabular-nums text-slate-500">
-          {{ t('仅展示前 5 条') }}{{ t('，') }}{{ t('共') }} {{ workspace.displayRows.length }} {{ t('条') }}
-        </p>
+        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span v-if="workspace.excel.headers.length > 4" class="text-slate-400">
+            <template v-if="locale === 'en'">Swipe table horizontally for all columns</template>
+            <template v-else>左右滑动表格查看全部列</template>
+          </span>
+          <p v-if="workspace.displayRows.length > 5" class="ml-auto tabular-nums">
+            {{ t('仅展示前 5 条') }}{{ t('，') }}{{ t('共') }} {{ workspace.displayRows.length }} {{ t('条') }}
+          </p>
+        </div>
+        <!-- 已识别表头字段总览：直观核对所有解析列，兼顾移动端信息充实感 -->
+        <div
+          v-if="workspace.excel.headers.length"
+          class="mt-1 rounded-xl border border-[color:var(--border-hairline)] bg-stage/60 p-3"
+        >
+          <p class="text-[11px] font-semibold text-slate-500">
+            <template v-if="locale === 'en'">Detected columns ({{ workspace.excel.headers.length }})</template>
+            <template v-else>已识别 {{ workspace.excel.headers.length }} 列字段</template>
+          </p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span
+              v-for="h in workspace.excel.headers"
+              :key="h"
+              class="rounded-md border border-[color:var(--border-subtle)] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700"
+            >
+              {{ h }}
+            </span>
+          </div>
+        </div>
       </div>
     </template>
 

@@ -181,7 +181,7 @@ function submitErrorMessage(err: unknown): string {
   <!-- 浮动按钮：画布页（html.has-canvas-safe-area）在 ≥md 缩为 size-10 并贴边 right-3，配合预览列的 md:pr-16 与底部固定层留白不压座位图；
        底部操作条在场时按实际条高 --sm-nextstep-h + 12px 抬高 -->
   <button
-    class="feedback-fab no-print fixed right-5 bottom-5 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-white shadow-float ring-1 ring-white/20 transition-all duration-150 hover:bg-brand-700 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 tablet-down:right-3 tablet-down:size-10 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-11 lg:w-auto lg:gap-1.5 lg:px-4 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
+    class="feedback-fab no-print fixed right-5 bottom-5 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border-subtle)] bg-white/95 text-slate-700 shadow-float backdrop-blur-md transition-all duration-150 hover:border-brand-300 hover:bg-white hover:text-brand-700 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 tablet-down:right-3 tablet-down:bottom-3 tablet-down:size-10 tablet-down:bg-white/85 tablet-down:text-slate-600 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-10 lg:w-auto lg:gap-1.5 lg:px-3.5 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
     :class="[
       hiddenOnNarrow && 'tablet-down:pointer-events-none tablet-down:translate-y-2 tablet-down:opacity-0',
       hiddenForFooter && 'right-3 bottom-3 size-9 lg:!w-9 lg:!gap-0 lg:!px-0 opacity-60 hover:opacity-100',
@@ -192,7 +192,7 @@ function submitErrorMessage(err: unknown): string {
     :aria-label="t('反馈')"
     @click="open = true"
   >
-    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="size-4.5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
     </svg>
     <span

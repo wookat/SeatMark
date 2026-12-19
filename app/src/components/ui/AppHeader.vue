@@ -164,7 +164,7 @@ async function onLogout() {
         </span>
       </RouterLink>
 
-      <nav class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+      <nav class="ml-auto flex shrink-0 items-center gap-1">
         <RouterLink
           :to="localePath('/')"
           class="btn btn-ghost btn-sm hidden sm:inline-flex"
@@ -354,7 +354,7 @@ async function onLogout() {
             @click.stop="menuOpen = !menuOpen"
           >
             <span
-              class="flex size-8 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white transition-colors group-hover/avatar:bg-brand-700"
+              class="flex size-8 items-center justify-center rounded-full border border-brand-200/90 bg-brand-50 text-[13px] font-bold text-brand-700 transition-colors group-hover/avatar:border-brand-300 group-hover/avatar:bg-brand-100"
             >
               {{ avatarLetter }}
             </span>
