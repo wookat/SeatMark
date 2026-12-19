@@ -1524,7 +1524,7 @@ function toPlaceCards() {
 
 <template>
   <div class="mx-auto w-full max-w-[1480px] px-4 py-4 pb-fixed-layers sm:py-5">
-    <div class="flex flex-col gap-2 border-b border-slate-900/[0.06] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-2 border-b border-[color:var(--border-hairline)] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -2200,7 +2200,7 @@ function toPlaceCards() {
           <span class="mx-0.5 hidden h-4 w-px bg-slate-200 sm:inline-block" aria-hidden="true"></span>
           <button
             type="button"
-            class="rounded-md bg-brand-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="btn btn-primary btn-xs"
             data-testid="canvas-auto-assign"
             :disabled="!guests.length || !tables.length"
             :title="tr('按分组一键自动分配同桌')"
@@ -2290,7 +2290,7 @@ function toPlaceCards() {
         <div
           v-if="showCanvasEmptyHint"
           role="status"
-          class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-xs"
+          class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[color:var(--border-subtle)] bg-white px-3 py-2 text-xs text-slate-600 shadow-card"
           data-testid="banquet-canvas-empty-hint"
         >
           <p class="min-w-0 basis-full font-semibold text-slate-700 sm:basis-auto sm:flex-1">
@@ -3176,8 +3176,8 @@ function toPlaceCards() {
 
 .banquet-guest-pin--on {
   opacity: 1;
-  color: #4f46e5;
-  border-color: #a5b4fc;
+  color: #2563eb;
+  border-color: #93c5fd;
 }
 
 .banquet-seat--guest:not(.banquet-guest--pinned):not(:hover) .banquet-seat-pin {
@@ -3260,17 +3260,17 @@ function toPlaceCards() {
 }
 
 .banquet-guest-pin--on {
-  color: #4f46e5;
+  color: #2563eb;
 }
 
 .banquet-guest--pinned {
   border-style: solid;
-  box-shadow: 0 0 0 0.3mm rgba(79, 70, 229, 0.25);
+  box-shadow: 0 0 0 0.3mm rgba(37, 99, 235, 0.25);
 }
 
 .banquet-selected {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 1mm rgba(79, 70, 229, 0.18);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1mm rgba(37, 99, 235, 0.18);
 }
 
 .banquet-table--drop {
@@ -3319,7 +3319,7 @@ function toPlaceCards() {
 }
 
 .banquet-table-lock--on {
-  color: #4f46e5;
+  color: #2563eb;
 }
 
 .banquet-table--flash {
@@ -3329,11 +3329,11 @@ function toPlaceCards() {
 @keyframes banquet-flash {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
   }
   50% {
-    box-shadow: 0 0 0 1.4mm rgba(79, 70, 229, 0.45);
-    border-color: #4f46e5;
+    box-shadow: 0 0 0 1.4mm rgba(37, 99, 235, 0.45);
+    border-color: #2563eb;
   }
 }
 

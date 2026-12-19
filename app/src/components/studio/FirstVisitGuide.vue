@@ -101,7 +101,7 @@ function tryDemo() {
       <p class="text-sm font-bold text-slate-900">{{ t('选模板、导入名单、核对预览、导出打印，4 步') }}</p>
       <button
         type="button"
-        class="cursor-pointer rounded p-1 text-slate-600 transition-colors hover:bg-white hover:text-slate-600"
+        class="btn-icon size-7 hover:bg-white"
         :aria-label="t('关闭引导')"
         @click="close"
       >

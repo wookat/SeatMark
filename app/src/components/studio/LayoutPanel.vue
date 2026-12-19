@@ -365,7 +365,7 @@ function onCenterLayout() {
       </div>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-900/[0.06] pt-3.5">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--border-hairline)] pt-3.5">
       <CheckboxField
         v-model="workspace.template.showLabelBorder"
         class="text-xs font-medium text-slate-700"

@@ -53,7 +53,7 @@ function continueAnyway() {
     >
       <div
         v-if="wechatExportSheet.open"
-        class="no-print fixed inset-0 z-[90] flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] sm:items-center sm:p-4"
+        class="modal-backdrop no-print fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4"
         role="dialog"
         aria-modal="true"
         :aria-label="t('微信内导出与打印指引')"
@@ -76,7 +76,7 @@ function continueAnyway() {
         </svg>
 
         <div
-          class="w-full max-w-md rounded-t-2xl border border-slate-900/[0.08] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-pop sm:rounded-2xl sm:p-6"
+          class="w-full max-w-md rounded-t-2xl border border-[color:var(--border-subtle)] bg-white px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-pop sm:rounded-2xl sm:p-6"
         >
           <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-200 sm:hidden" aria-hidden="true"></div>
           <div class="flex items-start justify-between gap-3">
@@ -90,7 +90,7 @@ function continueAnyway() {
             </div>
             <button
               type="button"
-              class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              class="btn-icon size-8"
               :aria-label="t('关闭')"
               @click="dismiss"
             >
@@ -130,7 +130,7 @@ function continueAnyway() {
             <!-- 路径 2：复制链接发到文件传输助手在电脑打印 -->
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-slate-900/[0.08] bg-white p-3.5 text-left transition-colors hover:bg-slate-50"
+              class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[color:var(--border-subtle)] bg-white p-3.5 text-left transition-colors hover:bg-slate-50"
               data-testid="wechat-copy-link"
               @click="copyForDesktop"
             >
@@ -152,7 +152,7 @@ function continueAnyway() {
 
             <!-- 路径 3：右上角系统浏览器打开 -->
             <div class="flex items-start gap-3 rounded-xl bg-slate-50 p-3.5">
-              <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 ring-1 ring-slate-900/[0.07]">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[color:var(--border-subtle)] bg-white text-slate-600">
                 <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M2 12h20M12 3a14 14 0 0 1 4 9 14 14 0 0 1-4 9 14 14 0 0 1-4-9 14 14 0 0 1 4-9z" />

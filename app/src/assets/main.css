@@ -3,33 +3,39 @@
 /* 含 768px 平板竖屏在内的窄屏（Tailwind max-md 为 <768px，不含 iPad 竖屏正好 768px 的档） */
 @custom-variant tablet-down (@media (width <= 768px));
 
+/* ==========================================================================
+ * Layer 1: Primitive Tokens（原子层：清透工具蓝色阶、基础表面与阴影令牌）
+ * ========================================================================== */
 @theme {
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
 
   /* 表面层级：工作台画布冷灰 & 模板画廊展台浅灰 */
   --color-canvas: #eaeef3;
   --color-stage: #f4f5f7;
 
-  /* 阴影层级：card 常驻 / card-hover 悬停 / paper 实体纸张 / float 悬浮条 / pop 弹层 */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  /* 阴影层级（常规按钮与输入零阴影；阴影严格仅用于卡片、悬浮件、弹窗与实体纸张） */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-card-hover:
-    0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 28px -8px rgba(15, 23, 42, 0.11);
+    0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   --shadow-paper:
     0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -6px rgba(15, 23, 42, 0.12),
     0 20px 44px -16px rgba(15, 23, 42, 0.14);
   --shadow-float:
-    0 4px 16px -2px rgba(15, 23, 42, 0.1), 0 12px 28px -8px rgba(15, 23, 42, 0.14);
-  --shadow-pop: 0 6px 20px -4px rgba(15, 23, 42, 0.1), 0 20px 44px -16px rgba(15, 23, 42, 0.2);
+    0 0 0 1px rgba(15, 23, 42, 0.07), 0 8px 20px -4px rgba(15, 23, 42, 0.12),
+    0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow-pop:
+    0 0 0 1px rgba(15, 23, 42, 0.06), 0 12px 32px -6px rgba(15, 23, 42, 0.16),
+    0 24px 56px -16px rgba(15, 23, 42, 0.22);
 
   /* 缓动：全站统一标准曲线，无回弹 */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -63,8 +69,38 @@
 }
 
 @layer base {
+  /* ========================================================================
+   * Layer 2 & 3: Semantic & Component Tokens（语义边线、表面、高度与弹层）
+   * ======================================================================== */
   :root {
     --sm-header-h: 3.5rem;
+
+    /* Semantic surfaces */
+    --bg-page: #fafbfc;
+    --bg-surface: #ffffff;
+    --bg-subtle: var(--color-stage);
+    --bg-canvas: var(--color-canvas);
+
+    /* Semantic borders（4 档统一半透明深墨线） */
+    --border-hairline: rgba(15, 23, 42, 0.06);
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --border-control: rgba(15, 23, 42, 0.14);
+    --border-control-hover: rgba(15, 23, 42, 0.24);
+
+    /* Concentric radii */
+    --radius-control: 0.5rem;   /* 8px  */
+    --radius-surface: 0.75rem;  /* 12px */
+    --radius-overlay: 1rem;     /* 16px */
+
+    /* Unified control heights */
+    --control-h-xs: 1.75rem;    /* 28px */
+    --control-h-sm: 2rem;       /* 32px */
+    --control-h-md: 2.25rem;    /* 36px */
+    --control-h-lg: 2.75rem;    /* 44px */
+
+    /* Focus & overlay tokens */
+    --ring-focus-soft: rgba(37, 99, 235, 0.16);
+    --modal-backdrop: rgba(15, 23, 42, 0.45);
   }
 
   /* 短视口自适应（微信内置浏览器 375×635 / 小屏横屏）：自动切换紧凑头高与垂直密度 */
@@ -124,40 +160,66 @@
 }
 
 @layer components {
+  /* ---------- 按钮体系：极致扁平（零阴影）、统一 8px 圆角与锁定高度 ---------- */
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent font-semibold transition-[background-color,border-color,color,transform] duration-150 select-none active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
-  .btn-md {
-    @apply px-4 py-2 text-sm;
+  .btn-xs {
+    @apply h-7 px-2.5 text-xs;
   }
 
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply h-8 px-3 text-xs;
+  }
+
+  .btn-md {
+    @apply h-9 px-4 text-sm;
   }
 
   .btn-lg {
-    @apply px-6 py-3 text-[15px];
+    @apply h-11 px-6 text-[15px];
   }
 
   .btn-primary {
-    @apply bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(79,70,229,0.22)] hover:bg-brand-700 active:bg-brand-800;
+    @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
   }
 
   .btn-secondary {
-    @apply border-slate-900/12 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-900/20 hover:bg-slate-50/80 hover:text-slate-900 active:bg-slate-100/80;
+    @apply border-[color:var(--border-control)] bg-white text-slate-700 hover:border-[color:var(--border-control-hover)] hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100;
   }
 
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-900/[0.045] hover:text-slate-900 active:bg-slate-900/[0.08];
+    @apply text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 active:bg-slate-900/[0.09];
   }
 
   .btn-danger {
-    @apply border-red-200/90 bg-white text-red-600 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:bg-red-50 active:bg-red-100/70;
+    @apply border-red-200 bg-white text-red-600 hover:border-red-300 hover:bg-red-50 active:bg-red-100/80;
+  }
+
+  /* 纯图标操作按钮（弹窗关闭、Toast 关闭、浮条微键）：统一透明底 + 明确悬停加深 */
+  .btn-icon {
+    @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors duration-150 hover:bg-slate-900/[0.05] hover:text-slate-900 active:bg-slate-900/[0.09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-35;
   }
 
   .panel-card {
-    @apply rounded-xl border border-slate-900/[0.07] bg-white p-4 shadow-card sm:p-5;
+    @apply rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 shadow-card sm:p-5;
+  }
+
+  /* 下拉菜单 / Popover 统一容器：12px 同心圆角 + 细边 + shadow-float */
+  .surface-popover {
+    @apply rounded-xl border border-[color:var(--border-subtle)] bg-white shadow-float;
+  }
+
+  /* 模态框统一容器：16px 圆角 + 细边 + shadow-pop */
+  .surface-modal {
+    @apply rounded-2xl border border-[color:var(--border-subtle)] bg-white shadow-pop;
+  }
+
+  /* 模态框统一遮罩：半透明深墨 + 极轻毛玻璃 */
+  .modal-backdrop {
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(2px);
   }
 
   /* 工坊左侧焦点抽屉内的面板去重框：直接平铺在纯白抽屉表面，消除“框套框” */
@@ -187,7 +249,15 @@
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-slate-900/12 bg-white px-3 py-1.5 text-sm text-slate-800 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-slate-900/25 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none;
+    @apply h-9 w-full rounded-lg border border-[color:var(--border-control)] bg-white px-3 text-sm text-slate-800 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 hover:border-[color:var(--border-control-hover)] focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none;
+  }
+
+  textarea.input-field {
+    @apply h-auto py-2;
+  }
+
+  .input-field-sm {
+    @apply h-8 px-2.5 text-xs;
   }
 
   /* 数字输入隐藏原生步进按钮（Windows 上常驻且粗糙），键盘上下键仍可微调 */
@@ -290,9 +360,9 @@
     @apply flex items-center gap-2 text-sm font-bold tracking-tight text-slate-900;
   }
 
-  /* 面板头部：标题与工具按钮同行，用分隔线与内容拉开层级 */
+  /* 面板头部：标题与工具按钮同行，用发丝分割线与内容拉开层级 */
   .panel-head {
-    @apply mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5;
+    @apply mb-3 flex items-center justify-between gap-2 border-b border-[color:var(--border-hairline)] pb-2.5;
   }
 
   .step-chip {
@@ -665,10 +735,10 @@
 /* 设计器画布网格（1mm 网格随缩放变化，由组件注入 --designer-mm 变量） */
 .designer-grid {
   background-image:
-    linear-gradient(to right, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
-    linear-gradient(to right, rgba(99, 102, 241, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+    linear-gradient(to right, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.065) 1px, transparent 1px),
+    linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px);
   background-size:
     var(--designer-mm) var(--designer-mm),
     var(--designer-mm) var(--designer-mm),

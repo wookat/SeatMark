@@ -73,7 +73,7 @@ const canContinueWatermarked = computed(() => quota.limitDialogContinue !== null
       {{ t('无水印导出配额明天 0 点自动恢复，也可以立即获得更多次数：') }}
     </p>
 
-    <ul class="mt-4 grid gap-2.5 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+    <ul class="mt-4 grid gap-2.5 rounded-xl border border-[color:var(--border-subtle)] bg-stage/60 p-4">
       <li v-for="item in valueLadder" :key="item.key" class="flex items-start gap-2.5">
         <span
           class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full"
@@ -103,7 +103,7 @@ const canContinueWatermarked = computed(() => quota.limitDialogContinue !== null
     <p
       v-if="serviceUnavailable"
       data-testid="quota-service-unavailable"
-      class="mt-4 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"
+      class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"
     >
       {{ t(AUTH_MAINTENANCE_HINT) }}
     </p>

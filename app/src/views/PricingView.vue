@@ -176,9 +176,9 @@ async function startPay(plan: string) {
         v-for="(plan, planIndex) in PLANS"
         :key="plan.name"
         data-testid="pricing-plan-card"
-        class="relative flex flex-col rounded-2xl border bg-white p-5 pt-7 shadow-card transition-shadow hover:shadow-card-hover sm:p-6 sm:pt-7"
+        class="relative flex flex-col rounded-xl border bg-white p-5 pt-7 shadow-card sm:p-6 sm:pt-7"
         :class="[
-          plan.highlight ? 'border-brand-500/70 ring-2 ring-brand-500/15 shadow-card-hover' : 'border-slate-900/[0.08]',
+          plan.highlight ? 'border-brand-500 ring-2 ring-brand-500/15 shadow-card-hover' : 'border-[color:var(--border-subtle)]',
           planIndex === 2 ? 'md:col-span-2 md:mx-auto md:w-[calc(50%-0.625rem)] lg:col-span-1 lg:mx-0 lg:w-auto' : '',
         ]"
       >
@@ -293,7 +293,7 @@ async function startPay(plan: string) {
         {{ t('除模板工具外，我们还提供不干胶纸型售卖与按纸型定制模板的人工服务。') }}
       </p>
       <div class="mt-8 grid gap-5 md:grid-cols-3">
-        <div class="flex flex-col rounded-2xl border border-slate-900/[0.08] bg-white p-6 shadow-card">
+        <div class="flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card">
           <h3 class="text-base font-bold text-slate-900">{{ t('同款纸型售卖') }}</h3>
           <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">
             {{
@@ -307,7 +307,7 @@ async function startPay(plan: string) {
             {{ t('浏览纸型库选购') }}
           </RouterLink>
         </div>
-        <div class="flex flex-col rounded-2xl border border-slate-900/[0.08] bg-white p-6 shadow-card">
+        <div class="flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card">
           <h3 class="text-base font-bold text-slate-900">{{ t('按纸型定制模板') }}</h3>
           <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">
             {{ t('设计师按你手上的纸型模切格 1:1 出稿：字段对应 Excel 表头，上传名单即批量出图。3 个工作日交付初稿，在各纸型详情页提交定制需求。') }}
@@ -316,7 +316,7 @@ async function startPay(plan: string) {
             {{ t('选纸型提需求') }}
           </RouterLink>
         </div>
-        <div class="flex flex-col rounded-2xl border border-brand-300/80 bg-gradient-to-br from-brand-50/50 via-white to-white p-6 shadow-card">
+        <div class="flex flex-col rounded-xl border border-brand-300 bg-gradient-to-br from-brand-50/50 via-white to-white p-6 shadow-card">
           <div class="flex items-baseline justify-between gap-2">
             <h3 class="text-base font-bold text-slate-900">{{ t('年度会员 · 含定制') }}</h3>
             <span class="text-2xl font-bold tracking-tight tabular-nums text-slate-900">{{ t('¥199') }}</span>
@@ -375,7 +375,7 @@ async function startPay(plan: string) {
       >
         {{ t(AUTH_MAINTENANCE_HINT) }}
       </p>
-      <div class="mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card">
+      <div class="mt-6 divide-y divide-slate-900/[0.06] overflow-hidden rounded-xl border border-[color:var(--border-subtle)] bg-white shadow-card">
         <details
           v-for="(faq, i) in PRICING_FAQS"
           :key="faq.q"

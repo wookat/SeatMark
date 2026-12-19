@@ -377,7 +377,7 @@ onMounted(() => {
     <!-- 移动端 / 微信端顶部 5 段紧凑切换栏（38px，固定不随内容滚动，永不裁切下方按钮） -->
     <nav
       v-if="isMobile"
-      class="no-print flex h-10 shrink-0 items-center gap-0.5 border-b border-slate-900/[0.08] bg-white px-1.5"
+      class="no-print flex h-10 shrink-0 items-center gap-0.5 border-b border-[color:var(--border-hairline)] bg-white px-1.5"
       :aria-label="t('工坊步骤切换')"
       data-testid="studio-mobile-tabs"
     >
@@ -407,11 +407,11 @@ onMounted(() => {
       </button>
         <button
           type="button"
-          class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors"
+          class="relative flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors duration-150"
           :class="
             mobileTab === 'preview'
-              ? 'bg-brand-600 text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-brand-600 text-white'
+              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900'
           "
           :aria-current="mobileTab === 'preview' ? 'page' : undefined"
           data-testid="studio-mobile-preview-tab"
@@ -423,7 +423,7 @@ onMounted(() => {
 
     <!-- 桌面端左侧步骤轨（68px，Figma/Canva 级轻盈图标栏） -->
     <nav
-      class="no-print hidden w-[68px] shrink-0 flex-col items-center gap-1 border-r border-slate-900/[0.07] bg-white py-3 md:flex"
+      class="no-print hidden w-[68px] shrink-0 flex-col items-center gap-1 border-r border-[color:var(--border-hairline)] bg-white py-3 md:flex"
       :aria-label="t('工坊步骤')"
       data-testid="studio-step-rail"
     >
@@ -495,7 +495,7 @@ onMounted(() => {
 
     <!-- 左侧单步焦点面板（桌面独立滚动，移动端在非预览 Tab 铺满展示） -->
     <aside
-      class="studio-drawer no-print flex min-h-0 min-w-0 flex-1 flex-col border-slate-900/[0.07] bg-white md:w-[300px] md:flex-none md:border-r lg:w-[364px]"
+      class="studio-drawer no-print flex min-h-0 min-w-0 flex-1 flex-col border-[color:var(--border-hairline)] bg-white md:w-[300px] md:flex-none md:border-r lg:w-[364px]"
       :class="isMobile && mobileTab === 'preview' ? 'hidden' : ''"
       data-testid="studio-sidebar"
     >
@@ -538,7 +538,7 @@ onMounted(() => {
 
       <!-- 面板底栏：桌面端引导下一步，移动端提供直达「查看预览」入口 -->
       <div
-        class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-900/[0.06] bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:pb-2.5"
+        class="flex shrink-0 items-center justify-between gap-2 border-t border-[color:var(--border-hairline)] bg-white px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:pb-2.5"
       >
         <button
           v-if="isMobile"

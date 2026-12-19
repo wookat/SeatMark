@@ -59,7 +59,7 @@ const GROUPS = computed(() => [
 
 <template>
   <!-- 页面带常驻底部操作条（html.has-next-step-bar，/seating /banquet）时补条高留白，版权行不被遮住 -->
-  <footer class="no-print border-t border-slate-200 bg-white [.has-next-step-bar_&]:pb-12 [.has-sticky-actions_&]:pb-12">
+  <footer class="no-print border-t border-[color:var(--border-hairline)] bg-white [.has-next-step-bar_&]:pb-12 [.has-sticky-actions_&]:pb-12">
     <div class="mx-auto w-full max-w-6xl px-4 py-10">
       <div class="grid grid-cols-2 gap-8 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div class="col-span-2 lg:col-span-1">
@@ -127,7 +127,7 @@ const GROUPS = computed(() => [
       </div>
 
       <div
-        class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-600 sm:flex-row lg:pr-14"
+        class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-[color:var(--border-hairline)] pt-5 text-xs text-slate-600 sm:flex-row lg:pr-14"
       >
         <span>{{ t('© 2026 SeatMark 座签 · 版权所有') }}</span>
         <BeianInfo />

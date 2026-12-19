@@ -28,8 +28,8 @@ const model = defineModel<boolean>({ default: false })
             ? 'border-amber-500 bg-amber-500'
             : 'border-brand-600 bg-brand-600'
           : tone === 'amber'
-            ? 'border-slate-300 bg-white shadow-sm group-hover:border-amber-400'
-            : 'border-slate-300 bg-white shadow-sm group-hover:border-brand-400',
+            ? 'border-[color:var(--border-control)] bg-white group-hover:border-amber-400'
+            : 'border-[color:var(--border-control)] bg-white group-hover:border-brand-400',
       ]"
     >
       <svg

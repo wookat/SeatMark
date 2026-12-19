@@ -181,7 +181,7 @@ function submitErrorMessage(err: unknown): string {
   <!-- 浮动按钮：画布页（html.has-canvas-safe-area）在 ≥md 缩为 size-10 并贴边 right-3，配合预览列的 md:pr-16 与底部固定层留白不压座位图；
        底部操作条在场时按实际条高 --sm-nextstep-h + 12px 抬高 -->
   <button
-    class="feedback-fab no-print fixed right-5 bottom-5 z-50 flex size-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-float transition-all hover:bg-brand-700 tablet-down:right-3 tablet-down:size-10 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-12 lg:w-auto lg:gap-1.5 lg:px-3.5 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
+    class="feedback-fab no-print fixed right-5 bottom-5 z-50 flex size-12 cursor-pointer items-center justify-center rounded-full bg-brand-600 text-white shadow-float ring-1 ring-white/20 transition-all duration-150 hover:bg-brand-700 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 tablet-down:right-3 tablet-down:size-10 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-11 lg:w-auto lg:gap-1.5 lg:px-4 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
     :class="[
       hiddenOnNarrow && 'tablet-down:pointer-events-none tablet-down:translate-y-2 tablet-down:opacity-0',
       hiddenForFooter && 'right-3 bottom-3 size-9 lg:!w-9 lg:!gap-0 lg:!px-0 opacity-60 hover:opacity-100',
@@ -192,50 +192,53 @@ function submitErrorMessage(err: unknown): string {
     :aria-label="t('反馈')"
     @click="open = true"
   >
-    <svg class="size-5.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
     </svg>
-    <span class="hidden text-xs font-semibold lg:inline lg:[.has-canvas-safe-area_&]:hidden">{{ t('反馈') }}</span>
+    <span
+      class="hidden text-xs font-semibold lg:inline lg:[.has-canvas-safe-area_&]:hidden"
+      :class="hiddenForFooter && '!hidden'"
+    >{{ t('反馈') }}</span>
   </button>
 
-  <!-- 遮罩 -->
+  <!-- 遮罩（与 ModalDialog 严格统一） -->
   <Teleport to="body">
     <Transition
-      enter-active-class="transition duration-200"
+      enter-active-class="transition duration-150"
       enter-from-class="opacity-0"
-      leave-active-class="transition duration-150"
+      leave-active-class="transition duration-100"
       leave-to-class="opacity-0"
     >
       <div
         v-if="open"
-        class="fixed inset-0 z-[60] bg-slate-900/40"
+        class="modal-backdrop fixed inset-0 z-[60]"
         @click="close"
       ></div>
     </Transition>
 
-    <!-- 弹窗 -->
+    <!-- 弹窗（与 ModalDialog 统一 surface-modal + btn-icon + input-field） -->
     <Transition
-      enter-active-class="transition duration-200"
+      enter-active-class="transition duration-150"
       enter-from-class="translate-y-4 opacity-0"
-      leave-active-class="transition duration-150"
+      leave-active-class="transition duration-100"
       leave-to-class="translate-y-4 opacity-0"
     >
       <div
         v-if="open"
         class="fixed bottom-0 right-0 z-[61] w-full max-w-md p-4 sm:bottom-auto sm:right-1/2 sm:top-1/2 sm:translate-x-1/2 sm:-translate-y-1/2"
       >
-        <div class="rounded-2xl border border-slate-900/[0.08] bg-white shadow-float">
+        <div class="surface-modal">
           <!-- 头部 -->
-          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div class="flex items-center justify-between border-b border-[color:var(--border-hairline)] px-5 py-4">
             <h3 class="text-base font-bold text-slate-900">{{ t('意见反馈') }}</h3>
             <button
               type="button"
-              class="cursor-pointer text-slate-600 transition-colors hover:text-slate-600"
+              class="btn-icon -mr-1"
               :aria-label="t('关闭')"
               @click="close"
             >
-              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M18 6 6 18M6 6l12 12" />
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="m4 4 8 8m0-8-8 8" />
               </svg>
             </button>
           </div>
@@ -250,10 +253,10 @@ function submitErrorMessage(err: unknown): string {
                   v-for="opt in TYPE_OPTIONS"
                   :key="opt.value"
                   type="button"
-                  class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-all"
+                  class="flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-sm transition-colors duration-150"
                   :class="type === opt.value
-                    ? 'border-brand-500 bg-brand-50 text-brand-700 font-medium'
-                    : 'border-slate-200 text-slate-600 hover:border-slate-300'"
+                    ? 'border-brand-500 bg-brand-50 font-semibold text-brand-700'
+                    : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-[color:var(--border-control-hover)] hover:bg-slate-50 hover:text-slate-900'"
                   @click="type = opt.value"
                 >
                   <svg
@@ -261,7 +264,7 @@ function submitErrorMessage(err: unknown): string {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
+                    stroke-width="1.8"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"
@@ -277,14 +280,14 @@ function submitErrorMessage(err: unknown): string {
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-700">
                 {{ t('反馈内容') }}
-                <span class="ml-1 text-xs font-normal text-slate-600">({{ content.length }}/2000)</span>
+                <span class="ml-1 text-xs font-normal tabular-nums text-slate-500">({{ content.length }}/2000)</span>
               </label>
               <textarea
                 v-model="content"
                 rows="4"
                 maxlength="2000"
                 :placeholder="t('请描述你遇到的问题或建议...')"
-                class="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                class="input-field resize-none"
               ></textarea>
             </div>
 
@@ -292,30 +295,30 @@ function submitErrorMessage(err: unknown): string {
             <div>
               <label class="mb-2 block text-sm font-medium text-slate-700">
                 {{ t('联系方式') }}
-                <span class="ml-1 text-xs font-normal text-slate-600">{{ t('（选填）') }}</span>
+                <span class="ml-1 text-xs font-normal text-slate-500">{{ t('（选填）') }}</span>
               </label>
               <input
                 v-model="contact"
                 type="text"
                 maxlength="200"
                 :placeholder="t('邮箱或手机号，方便我们回复你')"
-                class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-600 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                class="input-field"
               />
             </div>
           </div>
 
           <!-- 底部 -->
-          <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+          <div class="flex justify-end gap-2 border-t border-[color:var(--border-hairline)] px-5 py-3.5">
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
+              class="btn btn-ghost btn-md"
               @click="close"
             >
               {{ t('取消') }}
             </button>
             <button
               type="button"
-              class="btn btn-primary btn-sm"
+              class="btn btn-primary btn-md"
               :disabled="submitting || !content.trim()"
               @click="submit"
             >

@@ -36,7 +36,7 @@ const READ_CTA = 'Read in Chinese →'
 <template>
   <section
     lang="en"
-    class="mx-auto mt-8 max-w-2xl rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm sm:p-8"
+    class="mx-auto mt-8 max-w-2xl rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 text-left shadow-card sm:p-8"
     data-testid="en-index-shell"
   >
     <p class="text-sm leading-6 text-slate-700">{{ intro }}</p>

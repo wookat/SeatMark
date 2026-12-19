@@ -364,7 +364,7 @@ function confirmDelete() {
         v-for="chip in SCENE_CHIPS"
         :key="chip.id"
         type="button"
-        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-stage/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-600"
+        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[color:var(--border-subtle)] bg-stage/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
         :data-scene="chip.id"
         @click="openScene(chip.id)"
       >
@@ -379,8 +379,8 @@ function confirmDelete() {
         class="relative cursor-pointer rounded-xl border p-3 transition-all duration-150"
         :class="
           workspace.selectedTemplateId === t.id
-            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500/40 shadow-card'
-            : 'border-slate-900/[0.08] bg-white hover:border-slate-900/[0.16] hover:shadow-card'
+            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500/30 shadow-card'
+            : 'border-[color:var(--border-subtle)] bg-white hover:border-[color:var(--border-control-hover)] hover:shadow-card'
         "
         @click="workspace.selectTemplate(t)"
       >
@@ -492,7 +492,7 @@ function confirmDelete() {
       </svg>
     </button>
 
-    <div class="mt-3.5 grid grid-cols-2 gap-1.5 border-t border-slate-900/[0.06] pt-3.5">
+    <div class="mt-3.5 grid grid-cols-2 gap-1.5 border-t border-[color:var(--border-hairline)] pt-3.5">
       <button type="button" class="btn btn-secondary btn-sm col-span-2" @click="shareCurrentTemplate">
         {{ tr('复制当前模板分享链接') }}
       </button>
@@ -590,7 +590,7 @@ function confirmDelete() {
       size="xl"
       @close="pickerOpen = false"
     >
-      <div class="sticky top-0 z-10 mb-4 border-b border-slate-900/[0.06] bg-white pt-0.5 pb-3">
+      <div class="sticky top-0 z-10 mb-4 border-b border-[color:var(--border-hairline)] bg-white pt-0.5 pb-3">
         <label class="relative mb-2.5 block">
           <svg
             class="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-slate-400"
@@ -608,7 +608,7 @@ function confirmDelete() {
             v-model="searchQuery"
             type="search"
             :placeholder="tr('搜索模板名称 / 场景，支持拼音、首字母，如“jkz”')"
-            class="w-full rounded-lg border border-slate-900/12 bg-white py-2 pr-3 pl-9 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+            class="input-field input-field-sm pl-9"
           />
         </label>
         <div class="flex flex-wrap gap-1.5">
@@ -619,8 +619,8 @@ function confirmDelete() {
           class="cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150"
           :class="
             activeCategory === opt.id
-              ? 'border-brand-500 bg-brand-600 text-white shadow-sm'
-              : 'border-slate-900/[0.08] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              ? 'border-brand-600 bg-brand-600 text-white'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="selectCategory(opt.id)"
         >
@@ -657,17 +657,17 @@ function confirmDelete() {
         <article
           v-for="t in filteredTemplates"
           :key="t.id"
-          class="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-150"
+          class="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition-all duration-150"
           :class="
             workspace.selectedTemplateId === t.id
               ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-card'
-              : 'border-slate-900/[0.08] hover:border-slate-900/[0.16] hover:shadow-card-hover'
+              : 'border-[color:var(--border-subtle)] hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover'
           "
           @click="pickFromModal(t)"
         >
           <span
             v-if="workspace.selectedTemplateId === t.id"
-            class="absolute top-2.5 right-2.5 z-10 flex size-5 items-center justify-center rounded-full bg-brand-600 text-white shadow"
+            class="absolute top-2.5 right-2.5 z-10 flex size-5 items-center justify-center rounded-full bg-brand-600 text-white"
           >
             <svg
               class="size-3"

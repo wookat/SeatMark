@@ -56,7 +56,7 @@ const TONE_PATH: Record<ToastType, string> = {
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto relative flex items-start gap-2.5 overflow-hidden rounded-xl border border-slate-900/[0.08] bg-white/95 p-3 pl-4 shadow-float backdrop-blur-md"
+        class="surface-popover pointer-events-auto relative flex items-start gap-2.5 overflow-hidden bg-white/95 p-3 pl-4 backdrop-blur-md"
       >
         <span class="absolute inset-y-0 left-0 w-1" :class="TONE_BAR[toast.type]"></span>
         <span
@@ -83,7 +83,7 @@ const TONE_PATH: Record<ToastType, string> = {
           <button
             v-if="toast.action"
             type="button"
-            class="mt-1.5 inline-flex min-h-8 cursor-pointer items-center rounded-md border border-slate-200 bg-white px-2.5 text-xs font-bold text-brand-600 transition-colors hover:border-brand-300 hover:bg-brand-50"
+            class="btn btn-secondary btn-xs mt-1.5 text-brand-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
             @click="toastStore.runAction(toast.id)"
           >
             {{ toast.action.label }}
@@ -91,7 +91,7 @@ const TONE_PATH: Record<ToastType, string> = {
         </div>
         <button
           type="button"
-          class="-mt-0.5 -mr-0.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-600"
+          class="btn-icon -mt-0.5 -mr-0.5 size-6"
           :aria-label="t('关闭提示')"
           @click="toastStore.dismiss(toast.id)"
         >

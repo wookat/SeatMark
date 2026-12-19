@@ -40,12 +40,12 @@ function commitHex() {
 <template>
   <!-- 色块调起系统取色器；HEX 文本框可直接键入/粘贴色号 -->
   <div
-    class="input-field flex h-8 items-center gap-2 !py-0 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15"
+    class="input-field input-field-sm flex items-center gap-2 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15"
   >
     <label class="relative flex shrink-0 cursor-pointer items-center" :aria-label="t('打开取色器')">
       <span
         aria-hidden="true"
-        class="size-4.5 shrink-0 rounded-[5px] shadow-sm ring-1 ring-slate-900/10 ring-inset"
+        class="size-4.5 shrink-0 rounded-[5px] ring-1 ring-slate-900/12 ring-inset"
         :style="{ background: shown }"
       ></span>
       <input

@@ -45,11 +45,11 @@ function pick(icon: VectorIcon) {
           @click="color = c"
         ></button>
         <label
-          class="relative ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:text-slate-600"
+          class="relative ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:text-slate-900"
         >
           <span
             aria-hidden="true"
-            class="size-6 rounded-full shadow-sm ring-offset-1"
+            class="size-6 rounded-full ring-offset-1"
             :class="!PALETTE.includes(color) ? 'ring-2 ring-brand-500' : 'ring-1 ring-slate-900/10'"
             :style="{
               background: PALETTE.includes(color)

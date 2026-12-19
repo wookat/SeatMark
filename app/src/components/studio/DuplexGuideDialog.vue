@@ -18,13 +18,13 @@ const emit = defineEmits<{ close: []; confirm: [] }>()
       </p>
 
       <div class="grid gap-3 sm:grid-cols-2">
-        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div class="rounded-xl border border-[color:var(--border-subtle)] bg-slate-50 p-4">
           <svg class="mx-auto h-24 w-full" viewBox="0 0 160 96" fill="none" aria-hidden="true">
             <rect x="18" y="14" width="52" height="68" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
             <text x="44" y="52" text-anchor="middle" font-size="14" fill="#334155" font-weight="bold">A</text>
-            <path d="M78 48h18m0 0-5-5m5 5-5 5" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="102" y="14" width="52" height="68" rx="3" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" />
-            <text x="128" y="52" text-anchor="middle" font-size="14" fill="#4f46e5" font-weight="bold">B</text>
+            <path d="M78 48h18m0 0-5-5m5 5-5 5" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="102" y="14" width="52" height="68" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="128" y="52" text-anchor="middle" font-size="14" fill="#2563eb" font-weight="bold">B</text>
             <path d="M96 8v80" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
           </svg>
           <h4 class="mt-2 text-center text-sm font-bold text-slate-900">{{ t('长边翻转') }}</h4>
@@ -32,13 +32,13 @@ const emit = defineEmits<{ close: []; confirm: [] }>()
             {{ t('像翻书一样沿长边翻页。') }}<strong>{{ t('纵向纸张的双面内容') }}</strong>{{ t('（证卡、讲义）用这个，背面不会倒置。') }}
           </p>
         </div>
-        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div class="rounded-xl border border-[color:var(--border-subtle)] bg-slate-50 p-4">
           <svg class="mx-auto h-24 w-full" viewBox="0 0 160 96" fill="none" aria-hidden="true">
             <rect x="18" y="14" width="52" height="68" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
             <text x="44" y="52" text-anchor="middle" font-size="14" fill="#334155" font-weight="bold">A</text>
-            <path d="M78 48h18m0 0-5-5m5 5-5 5" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="102" y="14" width="52" height="68" rx="3" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" />
-            <text x="128" y="58" text-anchor="middle" font-size="14" fill="#4f46e5" font-weight="bold" transform="rotate(180 128 52)">B</text>
+            <path d="M78 48h18m0 0-5-5m5 5-5 5" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="102" y="14" width="52" height="68" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+            <text x="128" y="58" text-anchor="middle" font-size="14" fill="#2563eb" font-weight="bold" transform="rotate(180 128 52)">B</text>
             <path d="M102 48h52" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />
           </svg>
           <h4 class="mt-2 text-center text-sm font-bold text-slate-900">{{ t('短边翻转') }}</h4>

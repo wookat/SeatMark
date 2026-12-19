@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
       ref="trigger"
       type="button"
       class="input-field flex cursor-pointer items-center justify-between gap-1.5 text-left"
-      :class="size === 'sm' ? '!py-1 text-xs max-sm:min-h-9' : ''"
+      :class="size === 'sm' ? 'input-field-sm max-sm:min-h-9' : ''"
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-label="ariaLabel"
@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
     >
       <span class="min-w-0 flex-1 truncate">{{ current?.label ?? placeholder ?? t('请选择') }}</span>
       <svg
-        class="size-3.5 shrink-0 text-slate-600 transition-transform"
+        class="size-3.5 shrink-0 text-slate-400 transition-transform duration-150"
         :class="{ 'rotate-180': open }"
         viewBox="0 0 16 16"
         fill="none"
@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="open"
-        class="absolute right-0 z-30 w-max max-w-80 min-w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-pop"
+        class="surface-popover absolute right-0 z-30 w-max max-w-80 min-w-full overflow-hidden"
         :class="dropUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
         role="listbox"
         :data-placement="dropUp ? 'up' : 'down'"

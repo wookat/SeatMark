@@ -28,7 +28,7 @@ const emit = defineEmits<{ close: [] }>()
         </RouterLink>
         <button
           type="button"
-          class="grid size-6 place-items-center rounded text-slate-600 hover:text-slate-600"
+          class="btn-icon size-7"
           :aria-label="t('关闭欢迎提示')"
           @click="emit('close')"
         >

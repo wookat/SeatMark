@@ -109,7 +109,7 @@ onUnmounted(() => window.clearInterval(timer))
   <div class="mx-auto max-w-xl px-4 py-16 sm:px-6">
     <h1 class="text-center text-2xl font-bold tracking-tight text-slate-900">{{ t('支付结果') }}</h1>
 
-    <div class="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mt-8 rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card">
       <p v-if="loading" class="text-center text-sm text-slate-500">{{ t('正在确认订单状态…') }}</p>
 
       <template v-else-if="!auth.user">

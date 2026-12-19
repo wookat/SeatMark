@@ -399,7 +399,7 @@ async function onDownloadSample() {
     </template>
 
     <template v-else>
-      <div class="flex flex-col gap-3 rounded-xl border border-slate-900/[0.07] bg-stage/70 p-3.5">
+      <div class="flex flex-col gap-3 rounded-xl border border-[color:var(--border-subtle)] bg-stage/70 p-3.5">
         <div class="min-w-0">
           <div class="flex min-w-0 items-center gap-2">
             <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100/90 text-[10px] font-bold tracking-tight text-emerald-700">
@@ -442,7 +442,7 @@ async function onDownloadSample() {
             >
           </div>
         </div>
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 border-t border-slate-900/[0.06] pt-2.5">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-1.5 border-t border-[color:var(--border-hairline)] pt-2.5">
           <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap" @click="fileInput?.click()">
             {{ t('重新上传') }}
           </button>
@@ -479,7 +479,7 @@ async function onDownloadSample() {
         tabindex="0"
         role="region"
         :aria-label="t('名单数据预览（可横向滚动）')"
-        class="mt-3 cursor-grab overflow-x-auto rounded-xl border border-slate-900/[0.08] bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
+        class="mt-3 cursor-grab overflow-x-auto rounded-xl border border-[color:var(--border-subtle)] bg-white focus-visible:outline-2 focus-visible:outline-brand-500"
       >
         <table class="w-full text-left text-xs tabular-nums">
           <thead>
@@ -494,7 +494,7 @@ async function onDownloadSample() {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(row, i) in previewRows" :key="i" class="border-t border-slate-900/[0.06]">
+            <tr v-for="(row, i) in previewRows" :key="i" class="border-t border-[color:var(--border-hairline)]">
               <td
                 v-for="h in workspace.excel.headers"
                 :key="h"
@@ -649,11 +649,11 @@ async function onDownloadSample() {
             type="button"
             role="tab"
             :aria-selected="rosterMode === 'view'"
-            class="rounded-md px-3 py-1 text-xs font-bold transition-colors"
+            class="cursor-pointer rounded-[6px] px-3 py-1 text-xs font-semibold transition-colors duration-150"
             :class="
               rosterMode === 'view'
-                ? 'bg-white text-brand-700 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
+                ? 'border border-[color:var(--border-subtle)] bg-white text-brand-700'
+                : 'border border-transparent text-slate-600 hover:text-slate-900'
             "
             @click="switchRosterMode('view')"
           >
@@ -664,11 +664,11 @@ async function onDownloadSample() {
             role="tab"
             :aria-selected="rosterMode === 'edit'"
             data-testid="roster-mode-edit"
-            class="rounded-md px-3 py-1 text-xs font-bold transition-colors"
+            class="cursor-pointer rounded-[6px] px-3 py-1 text-xs font-semibold transition-colors duration-150"
             :class="
               rosterMode === 'edit'
-                ? 'bg-white text-brand-700 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
+                ? 'border border-[color:var(--border-subtle)] bg-white text-brand-700'
+                : 'border border-transparent text-slate-600 hover:text-slate-900'
             "
             @click="switchRosterMode('edit')"
           >
@@ -831,19 +831,19 @@ async function onDownloadSample() {
       <div
         v-if="filterColumn"
         ref="filterPanel"
-        class="fixed z-[70] w-60 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-pop"
+        class="surface-popover fixed z-[70] w-60 overflow-hidden"
         :style="{ left: `${filterPos.x}px`, top: `${filterPos.y}px` }"
       >
-        <div class="border-b border-slate-100 p-2">
+        <div class="border-b border-[color:var(--border-hairline)] p-2">
           <p class="px-1 pb-1.5 text-[11px] font-bold text-slate-600">{{ t('筛选') }}「{{ filterColumn }}」</p>
           <input
             v-model="filterQuery"
             type="text"
-            class="input-field !py-1 text-xs"
+            class="input-field input-field-sm"
             :placeholder="t('搜索取值…')"
           />
         </div>
-        <div class="flex items-center gap-1 border-b border-slate-100 px-2 py-1">
+        <div class="flex items-center gap-1 border-b border-[color:var(--border-hairline)] px-2 py-1">
           <button type="button" class="btn btn-ghost btn-sm !px-1.5" @click="draftSelectAll(true)">
             {{ t('全选') }}
           </button>

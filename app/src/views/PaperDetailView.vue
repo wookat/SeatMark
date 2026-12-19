@@ -133,7 +133,7 @@ const specRows = computed(() => {
     <div class="mt-6 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
       <!-- 版式示意 -->
       <div
-        class="rounded-lg border border-slate-200 bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] bg-white bg-[size:12px_12px] p-8 sm:p-10"
+        class="rounded-xl border border-[color:var(--border-subtle)] bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] bg-white bg-[size:12px_12px] p-8 sm:p-10"
       >
         <svg
           class="mx-auto w-full max-w-[260px] rounded-sm border border-slate-300 bg-white shadow-card"
@@ -149,8 +149,8 @@ const specRows = computed(() => {
             :width="Math.max(paper.labelWidth - 1.2, 2)"
             :height="Math.max(paper.labelHeight - 1.2, 2)"
             :rx="paper.corner === 'rounded' ? (paper.cornerRadius ?? 2) : 0"
-            fill="#eef2ff"
-            stroke="#6366f1"
+            fill="#eff6ff"
+            stroke="#2563eb"
             stroke-width="0.6"
           />
           <line
@@ -257,7 +257,7 @@ const specRows = computed(() => {
         <article
           v-for="item in recommended"
           :key="item.detail.slug"
-          class="group relative rounded-lg border border-slate-200 bg-white p-4 shadow-card transition-shadow hover:shadow-lg"
+          class="group relative rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
         >
           <span
             v-if="item.dedicated"
@@ -266,7 +266,7 @@ const specRows = computed(() => {
             专用
           </span>
           <RouterLink :to="`/templates/${item.detail.slug}`">
-            <div class="rounded-md bg-slate-50 p-3">
+            <div class="rounded-lg bg-stage p-3">
               <TemplateThumb :template="item.template" defer />
             </div>
             <h3 class="mt-3 text-sm font-bold text-slate-900 group-hover:text-brand-600">

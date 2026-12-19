@@ -1132,7 +1132,7 @@ const hintKey = ref<HintKey | null>(null)
     <!-- 单行精密工具栏：桌面端 48px 容纳文档信息 + 画布选项弹层 + 唯一主 CTA「导出 PDF」；移动端压缩为轻巧 36px 摘要条 -->
     <div
       ref="toolbarEl"
-      class="no-print sticky top-0 z-20 flex h-9 shrink-0 items-center justify-between gap-2 border-b border-slate-900/[0.07] bg-white/95 px-3 backdrop-blur-md md:h-12 md:px-4"
+      class="no-print sticky top-0 z-20 flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[color:var(--border-hairline)] bg-white/95 px-3 backdrop-blur-md md:h-12 md:px-4"
       data-testid="preview-toolbar"
     >
       <div class="flex min-w-0 items-center gap-2 overflow-hidden" data-testid="preview-toolbar-left">
@@ -1196,7 +1196,7 @@ const hintKey = ref<HintKey | null>(null)
           <!-- 画布选项悬浮面板：收纳低频开关与打印校准，永不撑高工具栏 -->
           <div
             v-if="displayOptionsOpen"
-            class="absolute right-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-slate-900/[0.08] bg-white p-3.5 shadow-pop"
+            class="surface-popover absolute right-0 top-full z-40 mt-1.5 w-64 p-3.5"
             data-testid="display-options-panel"
           >
             <p class="mb-2.5 text-[11px] font-semibold tracking-wide text-slate-400">
@@ -1256,7 +1256,7 @@ const hintKey = ref<HintKey | null>(null)
                 </button>
               </div>
             </div>
-            <div class="mt-3 border-t border-slate-100 pt-2.5">
+            <div class="mt-3 border-t border-[color:var(--border-hairline)] pt-2.5">
               <button
                 type="button"
                 class="btn btn-secondary btn-sm w-full justify-between"
@@ -1411,7 +1411,7 @@ const hintKey = ref<HintKey | null>(null)
         </RouterLink>
         <button
           type="button"
-          class="grid size-6 place-items-center rounded text-slate-600 hover:text-slate-600"
+          class="btn-icon size-6"
           :aria-label="t('关闭分享提示')"
           @click="dismissSharePrompt"
         >
@@ -1463,7 +1463,7 @@ const hintKey = ref<HintKey | null>(null)
         <div
           v-if="editOneHintVisible"
           data-testid="edit-one-hint"
-          class="fixed right-4 bottom-16 z-30 flex max-w-xs items-start gap-2 rounded-xl border border-slate-900/[0.08] bg-white/95 px-3.5 py-2.5 shadow-float backdrop-blur-md max-md:hidden"
+          class="surface-popover fixed right-4 bottom-16 z-30 flex max-w-xs items-start gap-2 bg-white/95 px-3.5 py-2.5 backdrop-blur-md max-md:hidden"
         >
           <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600">
             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1476,7 +1476,7 @@ const hintKey = ref<HintKey | null>(null)
           </p>
           <button
             type="button"
-            class="grid size-5 shrink-0 place-items-center rounded text-slate-600 hover:text-slate-600"
+            class="btn-icon size-6"
             :aria-label="t('关闭提示')"
             @click="dismissEditOneHint"
           >
@@ -1516,7 +1516,7 @@ const hintKey = ref<HintKey | null>(null)
     <!-- 桌面端画布底部居中悬浮控制条（Figma/Canva 范式：翻页 + 缩放，彻底解放顶部工具栏） -->
     <div
       v-if="workspace.excel.rows.length"
-      class="no-print pointer-events-auto absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/92 px-2 py-1 shadow-float backdrop-blur-md md:flex"
+      class="no-print pointer-events-auto absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-[color:var(--border-subtle)] bg-white/94 px-2 py-1 shadow-float backdrop-blur-md md:flex"
       data-testid="canvas-floating-bar"
     >
       <template v-if="workspace.totalPages > 0">
@@ -1589,13 +1589,13 @@ const hintKey = ref<HintKey | null>(null)
 
     <!-- 移动端 / 微信端吸底拇指操作栏（56px + 安全区，告别 4 行折行工具栏与吸顶裁切） -->
     <div
-      class="no-print relative z-20 flex shrink-0 items-center justify-between gap-2 border-t border-slate-900/[0.08] bg-white/95 px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden"
+      class="no-print relative z-20 flex shrink-0 items-center justify-between gap-2 border-t border-[color:var(--border-hairline)] bg-white/95 px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden"
       data-testid="mobile-preview-bar"
     >
       <!-- 向上展开的移动端显示/缩放抽屉 -->
       <div
         v-if="mobileOptionsOpen"
-        class="absolute right-3 bottom-full left-3 mb-2 rounded-2xl border border-slate-900/[0.08] bg-white p-4 shadow-pop"
+        class="surface-modal absolute right-3 bottom-full left-3 mb-2 p-4"
       >
         <div class="mb-3 flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-800">{{ t('画布与排版选项') }}</span>

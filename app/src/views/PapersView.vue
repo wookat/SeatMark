@@ -179,12 +179,12 @@ function gridPath(spec: (typeof labelPapers)[number]): string {
           type="search"
           :placeholder="t('搜索型号、尺寸或用途，如 8格、99.1×67.7、考场')"
           :aria-label="t('搜索纸型')"
-          class="w-full rounded-full border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 shadow-card placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="input-field h-10 pl-10 pr-10"
         />
         <button
           v-if="query"
           type="button"
-          class="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          class="btn-icon absolute right-2 top-1/2 size-6 -translate-y-1/2"
           :aria-label="t('清空搜索')"
           @click="query = ''"
         >
@@ -206,7 +206,7 @@ function gridPath(spec: (typeof labelPapers)[number]): string {
           :class="
             activeSheet === s
               ? 'border-brand-600 bg-brand-600 text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="activeSheet = s"
         >
@@ -222,7 +222,7 @@ function gridPath(spec: (typeof labelPapers)[number]): string {
           :class="
             activeCorner === c
               ? 'border-brand-600 bg-brand-600 text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="activeCorner = c"
         >
@@ -239,7 +239,7 @@ function gridPath(spec: (typeof labelPapers)[number]): string {
           :class="
             activeForm === f
               ? 'border-brand-600 bg-brand-600 text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="activeForm = f"
         >
@@ -286,19 +286,19 @@ function gridPath(spec: (typeof labelPapers)[number]): string {
         v-for="p in filtered"
         :key="p.slug"
         :to="`/papers/${p.slug}`"
-        class="group flex flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-card transition-shadow hover:shadow-lg"
+        class="group flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
       >
         <div class="flex items-start gap-4">
           <svg
-            class="w-16 shrink-0 rounded-sm border border-slate-200 bg-slate-50"
+            class="w-16 shrink-0 rounded border border-[color:var(--border-subtle)] bg-stage"
             :viewBox="`0 0 ${sheetOf(p).width} ${sheetOf(p).height}`"
             role="img"
             :aria-label="`${p.name} ${t('版式示意')}`"
           >
             <path
               :d="gridPath(p)"
-              fill="#c7d2fe"
-              stroke="#6366f1"
+              fill="#bfdbfe"
+              stroke="#2563eb"
               stroke-width="0.8"
             />
           </svg>

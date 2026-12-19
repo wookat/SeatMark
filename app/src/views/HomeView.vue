@@ -403,7 +403,7 @@ const FAQS = computed(() => [
 <template>
   <div>
     <!-- Hero：去光斑污染，回归克制的印务工作台质感 + 真实纸张展陈 -->
-    <section class="relative overflow-hidden border-b border-slate-900/[0.06] bg-gradient-to-b from-[#f6f8fc] via-white to-white">
+    <section class="relative overflow-hidden border-b border-[color:var(--border-hairline)] bg-gradient-to-b from-[#f6f8fc] via-white to-white">
       <div aria-hidden="true" class="pointer-events-none absolute inset-0">
         <div
           class="absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[size:24px_24px] opacity-60 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black,transparent)]"
@@ -414,7 +414,7 @@ const FAQS = computed(() => [
       >
         <div class="min-w-0">
           <p
-            class="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--border-subtle)] bg-white px-3 py-1 text-xs font-medium text-slate-600"
           >
             <svg
               class="size-3.5 text-emerald-600"
@@ -491,7 +491,7 @@ const FAQS = computed(() => [
               ]"
               :key="chip.to"
               :to="chip.to"
-              class="group inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white px-2.5 py-1 font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700"
+              class="group inline-flex shrink-0 items-center gap-1 rounded-full border border-[color:var(--border-subtle)] bg-white px-2.5 py-1 font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700"
             >
               {{ t(chip.text) }}<svg
                 class="size-3 text-slate-400 transition-colors group-hover:text-brand-500"
@@ -531,7 +531,7 @@ const FAQS = computed(() => [
         <!-- 右侧印务展台：柔和画廊托盘包裹真实 A4 纸张投影，支持即时切换多场景 -->
         <div
           ref="heroPanel"
-          class="relative mx-auto w-full max-w-md min-w-0 rounded-2xl border border-slate-900/[0.07] bg-stage p-1.5 shadow-card"
+          class="relative mx-auto w-full max-w-md min-w-0 rounded-2xl border border-[color:var(--border-subtle)] bg-stage p-1.5 shadow-card"
           @mouseenter="heroHover = true"
           @mouseleave="heroHover = false"
           @focusin="heroHover = true"
@@ -622,7 +622,7 @@ const FAQS = computed(() => [
     </section>
 
     <!-- 信任要素条 -->
-    <section class="border-b border-slate-900/[0.06] bg-white">
+    <section class="border-b border-[color:var(--border-hairline)] bg-white">
       <div class="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-7 sm:grid-cols-4 sm:divide-x sm:divide-slate-900/[0.06]">
         <div
           v-for="(stat, i) in TRUST_STATS"
@@ -639,7 +639,7 @@ const FAQS = computed(() => [
     </section>
 
     <!-- 流程步骤（STEPS 数据驱动） -->
-    <section id="how" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-[#fafbfc]">
+    <section id="how" class="scroll-mt-16 border-b border-[color:var(--border-hairline)] bg-[#fafbfc]">
       <div
         class="mx-auto flex w-full max-w-6xl flex-col items-stretch gap-4 px-4 py-8 sm:flex-row sm:items-center sm:py-9"
       >
@@ -710,7 +710,7 @@ const FAQS = computed(() => [
           :key="tpl.id"
           v-reveal="(i % 3) * 80"
           :to="localePath(`/studio?template=${tpl.id}`)"
-          class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-900/[0.14] hover:shadow-card-hover"
+          class="group relative flex flex-col overflow-hidden rounded-xl border border-[color:var(--border-subtle)] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
         >
           <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
             <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02]">
@@ -755,17 +755,17 @@ const FAQS = computed(() => [
         <div
           v-for="n in showcaseSkeletonCount"
           :key="`showcase-skeleton-${n}`"
-          class="min-h-64 animate-pulse rounded-2xl border border-slate-900/[0.07] bg-stage/70"
+          class="min-h-64 animate-pulse rounded-xl border border-[color:var(--border-subtle)] bg-stage/70"
           aria-hidden="true"
         ></div>
 
         <RouterLink
           v-reveal="160"
           :to="localePath('/studio?design=new')"
-          class="group flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300/90 bg-stage/55 p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50/40"
+          class="group flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-stage/55 p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50/40"
         >
           <span
-            class="flex size-12 items-center justify-center rounded-xl bg-white text-slate-600 shadow-card ring-1 ring-slate-900/[0.06] transition-colors group-hover:text-brand-600"
+            class="flex size-12 items-center justify-center rounded-xl border border-[color:var(--border-subtle)] bg-white text-slate-600 transition-colors group-hover:text-brand-600"
           >
             <svg
               class="size-6"
@@ -828,7 +828,7 @@ const FAQS = computed(() => [
     </section>
 
     <!-- 纸 × 模板：同一份名单的两种打印路径 -->
-    <section id="papers" class="scroll-mt-16 border-y border-slate-900/[0.06] bg-[#fafbfc]">
+    <section id="papers" class="scroll-mt-16 border-y border-[color:var(--border-hairline)] bg-[#fafbfc]">
       <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
         <div v-reveal class="text-center">
           <p class="section-eyebrow">{{ locale === 'en' ? 'Paper × Template' : '纸 × 模板' }}</p>
@@ -842,7 +842,7 @@ const FAQS = computed(() => [
         <div class="mt-8 grid gap-5 md:grid-cols-2">
           <div
             v-reveal
-            class="flex flex-col rounded-2xl border border-slate-900/[0.07] bg-white p-6 shadow-card transition-shadow hover:shadow-card-hover"
+            class="flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card"
           >
             <div class="flex items-center justify-between gap-3">
               <h3 class="text-base font-bold text-slate-900">
@@ -878,7 +878,7 @@ const FAQS = computed(() => [
           </div>
           <div
             v-reveal="90"
-            class="flex flex-col rounded-2xl border border-brand-200/80 bg-white p-6 shadow-card ring-1 ring-brand-500/10 transition-shadow hover:shadow-card-hover"
+            class="flex flex-col rounded-xl border border-brand-200 bg-white p-6 shadow-card ring-1 ring-brand-500/10"
           >
             <div class="flex items-center justify-between gap-3">
               <h3 class="text-base font-bold text-slate-900">
@@ -920,7 +920,7 @@ const FAQS = computed(() => [
     </section>
 
     <!-- 特性（Bento 网格：2 项核心护城河 + 4 项精雕细节） -->
-    <section id="features" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-white">
+    <section id="features" class="scroll-mt-16 border-b border-[color:var(--border-hairline)] bg-white">
       <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
         <div v-reveal class="text-center">
           <p class="section-eyebrow">Features</p>
@@ -934,18 +934,18 @@ const FAQS = computed(() => [
             v-for="(feature, i) in FEATURES"
             :key="feature.title"
             v-reveal="(i % 3) * 70"
-            class="group flex flex-col rounded-2xl border transition-all duration-200 hover:shadow-card-hover"
+            class="group flex flex-col rounded-xl border shadow-card"
             :class="[
               feature.featured ? 'p-6 lg:col-span-6' : 'p-5 lg:col-span-3',
               feature.tone === 'emerald'
-                ? 'border-emerald-200/70 bg-gradient-to-br from-emerald-50/55 via-white to-white hover:border-emerald-300/80'
+                ? 'border-emerald-200/80 bg-gradient-to-br from-emerald-50/55 via-white to-white'
                 : feature.tone === 'brand'
-                  ? 'border-brand-200/70 bg-gradient-to-br from-brand-50/55 via-white to-white hover:border-brand-300/80'
-                  : 'border-slate-900/[0.07] bg-stage/55 hover:border-slate-900/[0.14] hover:bg-white',
+                  ? 'border-brand-200/80 bg-gradient-to-br from-brand-50/55 via-white to-white'
+                  : 'border-[color:var(--border-subtle)] bg-stage/55',
             ]"
           >
             <span
-              class="flex size-10 items-center justify-center rounded-xl bg-white shadow-card ring-1 ring-slate-900/[0.06]"
+              class="flex size-10 items-center justify-center rounded-lg border border-[color:var(--border-subtle)] bg-white"
               :class="feature.tone === 'emerald' ? 'text-emerald-600' : 'text-brand-600'"
             >
               <svg
@@ -978,7 +978,7 @@ const FAQS = computed(() => [
     </section>
 
     <!-- 隐私实测对比 -->
-    <section id="privacy" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-[#fafbfc]">
+    <section id="privacy" class="scroll-mt-16 border-b border-[color:var(--border-hairline)] bg-[#fafbfc]">
       <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
         <div v-reveal class="text-center">
           <p class="section-eyebrow">Privacy Proof</p>
@@ -990,7 +990,7 @@ const FAQS = computed(() => [
         <div class="mt-8 grid gap-5 md:grid-cols-2">
           <div
             v-reveal
-            class="rounded-2xl border border-emerald-200/90 bg-white p-6 shadow-card ring-1 ring-emerald-500/10"
+            class="rounded-xl border border-emerald-200 bg-white p-6 shadow-card ring-1 ring-emerald-500/10"
           >
             <div class="flex items-center gap-2.5">
               <span
@@ -1032,7 +1032,7 @@ const FAQS = computed(() => [
               </li>
             </ul>
           </div>
-          <div v-reveal="120" class="rounded-2xl border border-slate-900/[0.07] bg-white p-6 shadow-card">
+          <div v-reveal="120" class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card">
             <div class="flex items-center gap-2.5">
               <span
                 class="flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"
@@ -1103,7 +1103,7 @@ const FAQS = computed(() => [
           </template>
         </p>
       </div>
-      <div class="mx-auto mt-8 max-w-3xl divide-y divide-slate-900/[0.07] overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card">
+      <div class="mx-auto mt-8 max-w-3xl divide-y divide-slate-900/[0.06] overflow-hidden rounded-xl border border-[color:var(--border-subtle)] bg-white shadow-card">
         <details
           v-for="(faq, i) in FAQS"
           :key="faq.q"

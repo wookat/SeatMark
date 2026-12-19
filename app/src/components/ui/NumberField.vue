@@ -66,13 +66,13 @@ function onChange(event: Event) {
       @change="onChange"
     />
     <div
-      class="absolute inset-y-[3px] right-[3px] flex w-5 flex-col overflow-hidden rounded-md border border-slate-200 bg-white opacity-0 shadow-sm transition-opacity duration-100 group-focus-within/nf:opacity-100 group-hover/nf:opacity-100"
+      class="absolute inset-y-[3px] right-[3px] flex w-5 flex-col overflow-hidden rounded-[5px] border border-[color:var(--border-subtle)] bg-white opacity-0 transition-opacity duration-100 group-focus-within/nf:opacity-100 group-hover/nf:opacity-100"
     >
       <button
         type="button"
         tabindex="-1"
         :aria-label="t('增大')"
-        class="flex flex-1 cursor-pointer items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-brand-600 active:bg-slate-200"
+        class="flex flex-1 cursor-pointer items-center justify-center text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600 active:bg-slate-200"
         @click="nudge(1)"
       >
         <svg
@@ -91,7 +91,7 @@ function onChange(event: Event) {
         type="button"
         tabindex="-1"
         :aria-label="t('减小')"
-        class="flex flex-1 cursor-pointer items-center justify-center border-t border-slate-100 text-slate-600 hover:bg-slate-100 hover:text-brand-600 active:bg-slate-200"
+        class="flex flex-1 cursor-pointer items-center justify-center border-t border-[color:var(--border-hairline)] text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-600 active:bg-slate-200"
         @click="nudge(-1)"
       >
         <svg

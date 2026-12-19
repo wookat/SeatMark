@@ -1538,7 +1538,7 @@ function toDeskLabels() {
 
 <template>
   <div class="mx-auto w-full max-w-[1480px] px-4 py-4 pb-fixed-layers sm:py-5">
-    <div class="flex flex-col gap-2 border-b border-slate-900/[0.06] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-2 border-b border-[color:var(--border-hairline)] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0">
         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
           <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -1562,7 +1562,7 @@ function toDeskLabels() {
       <!-- 设置面板 -->
       <aside class="no-print flex min-w-0 flex-col gap-4">
         <div
-          class="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
+          class="grid grid-cols-2 gap-1 rounded-xl border border-[color:var(--border-subtle)] bg-white p-1 shadow-card"
           role="tablist"
           :aria-label="tr('排座模式')"
           data-testid="seating-mode-tabs"
@@ -1571,8 +1571,8 @@ function toDeskLabels() {
             type="button"
             role="tab"
             :aria-selected="seatingMode === 'class'"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition-colors"
-            :class="seatingMode === 'class' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors duration-150"
+            :class="seatingMode === 'class' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900'"
             data-testid="seating-mode-class"
             @click="seatingMode = 'class'"
           >
@@ -1585,8 +1585,8 @@ function toDeskLabels() {
             type="button"
             role="tab"
             :aria-selected="seatingMode === 'exam'"
-            class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition-colors"
-            :class="seatingMode === 'exam' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors duration-150"
+            :class="seatingMode === 'exam' ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900'"
             data-testid="seating-mode-exam"
             @click="seatingMode = 'exam'"
           >
@@ -1844,10 +1844,10 @@ function toDeskLabels() {
                   :aria-checked="spacing === o.value"
                   :title="o.hint"
                   :data-spacing="o.value"
-                  class="min-w-0 rounded-md px-1 py-1.5 text-[11px] font-bold leading-4 transition-colors sm:text-xs"
+                  class="min-w-0 cursor-pointer rounded-[6px] px-1 py-1.5 text-[11px] font-semibold leading-4 transition-colors sm:text-xs"
                   :class="
                     spacing === o.value
-                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-brand-200'
+                      ? 'bg-white text-brand-700 ring-1 ring-brand-200'
                       : 'text-slate-500 hover:text-slate-800'
                   "
                   @click="spacing = o.value"
@@ -2166,7 +2166,7 @@ function toDeskLabels() {
       <!-- 预览：≥md 右下预留空区给反馈气泡（html.has-canvas-safe-area 时气泡缩小贴边），底部留白跟随操作条实际高度，不压座位图 -->
       <div class="no-print min-w-0 md:pr-16 md:pb-fixed-layers" data-testid="seating-preview-column">
         <nav
-          class="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 shadow-sm"
+          class="mb-2 flex flex-wrap items-center gap-1 rounded-xl border border-[color:var(--border-subtle)] bg-white px-2 py-1.5 shadow-card"
           :aria-label="tr('排座步骤')"
           data-testid="seating-step-bar"
         >
@@ -2249,7 +2249,7 @@ function toDeskLabels() {
               ref="findInput"
               v-model="findQuery"
               type="search"
-              class="input-field w-full py-1.5 pr-8 text-xs"
+              class="input-field input-field-sm pr-8"
               :placeholder="tr('查找学生：输姓名或拼音')"
               autocomplete="off"
               enterkeyhint="search"
@@ -2259,7 +2259,7 @@ function toDeskLabels() {
             <button
               v-if="findQuery"
               type="button"
-              class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600"
+              class="btn-icon absolute top-1/2 right-1 size-6 -translate-y-1/2"
               :aria-label="tr('清除查找')"
               data-testid="seating-find-clear"
               @click="clearFind(); findInput?.focus()"
@@ -2738,16 +2738,16 @@ function toDeskLabels() {
 }
 
 .seating-row-handle:hover {
-  border-color: #6366f1;
-  color: #4f46e5;
-  background: #eef2ff;
+  border-color: #3b82f6;
+  color: #2563eb;
+  background: #eff6ff;
 }
 
 .seating-row-handle--active {
   border-style: solid;
-  border-color: #4f46e5;
+  border-color: #2563eb;
   color: #ffffff;
-  background: #4f46e5;
+  background: #2563eb;
 }
 
 .seating-seat {
@@ -2776,18 +2776,18 @@ function toDeskLabels() {
 .seat-pod--boxed {
   gap: 0.8mm;
   padding: 0.9mm;
-  border: 0.25mm dashed #a5b4fc;
+  border: 0.25mm dashed #93c5fd;
   border-radius: 2.2mm;
-  background: rgba(238, 242, 255, 0.45);
+  background: rgba(239, 246, 255, 0.45);
 }
 
 .seat-pod--boxed .seating-seat {
   border-color: #64748b;
 }
 
-/* 前排座：内阴影底部靛蓝色条（不受空座 dashed 边框干扰），打印件也保留（帮学生认第一排） */
+/* 前排座：内阴影底部品牌蓝色条（不受空座 dashed 边框干扰），打印件也保留（帮学生认第一排） */
 .seating-seat--front {
-  box-shadow: inset 0 -1mm 0 0 #6366f1;
+  box-shadow: inset 0 -1mm 0 0 #2563eb;
 }
 
 /* 钉座钮：屏幕专属（no-print），悬停浮现；钉住后常显为琥珀色 */
@@ -2840,7 +2840,7 @@ function toDeskLabels() {
 }
 
 .seating-legend-chip--front {
-  border-bottom: 0.8mm solid #6366f1;
+  border-bottom: 0.8mm solid #2563eb;
 }
 
 .seating-legend-chip--pin {
@@ -2866,8 +2866,8 @@ function toDeskLabels() {
 
 .seating-legend-chip--pod {
   width: 6mm;
-  border: 0.25mm dashed #a5b4fc;
-  background: rgba(238, 242, 255, 0.45);
+  border: 0.25mm dashed #93c5fd;
+  background: rgba(239, 246, 255, 0.45);
 }
 
 /* 考场预设缩略图：每列一根小柱，直观看出 7788 / 棋盘等走位 */
@@ -2878,7 +2878,7 @@ function toDeskLabels() {
 }
 
 .preset-diagram rect {
-  fill: #818cf8;
+  fill: #60a5fa;
 }
 
 .seating-seat--empty {
@@ -2910,9 +2910,9 @@ function toDeskLabels() {
 }
 
 .seating-seat--selected {
-  border-color: #4f46e5;
+  border-color: #2563eb;
   border-width: 0.6mm;
-  box-shadow: 0 0 0 1mm rgba(79, 70, 229, 0.18);
+  box-shadow: 0 0 0 1mm rgba(37, 99, 235, 0.18);
 }
 
 /* 鼠标拖拽时的落点高亮 */
@@ -3009,12 +3009,12 @@ function toDeskLabels() {
 }
 
 .seating-seat--editor-on {
-  border-color: #6366f1;
-  background: #eef2ff;
+  border-color: #3b82f6;
+  background: #eff6ff;
 }
 
 .seating-seat--editor-on .seating-seat-name {
-  color: #4338ca;
+  color: #1d4ed8;
 }
 
 .seating-seat--editor-off {

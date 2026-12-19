@@ -213,11 +213,11 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="open"
-        class="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+        class="modal-backdrop no-print fixed inset-0 z-[60] flex items-center justify-center p-4"
         @click.self="emit('close')"
       >
         <div
-          class="flex max-h-[88vh] w-full flex-col rounded-2xl border border-slate-900/[0.08] bg-white p-5 shadow-pop outline-none supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] sm:p-6 sm:supports-[height:100dvh]:max-h-[88vh]"
+          class="surface-modal flex max-h-[88vh] w-full flex-col p-5 outline-none supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] sm:p-6 sm:supports-[height:100dvh]:max-h-[88vh]"
           :class="SIZE_CLASSES[size]"
           ref="panelRef"
           role="dialog"
@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
             <h3 class="text-base font-bold text-slate-900">{{ title }}</h3>
             <button
               type="button"
-              class="-mt-1 -mr-1 flex size-7 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-600"
+              class="btn-icon -mt-1 -mr-1"
               :aria-label="t('关闭')"
               @click="emit('close')"
             >

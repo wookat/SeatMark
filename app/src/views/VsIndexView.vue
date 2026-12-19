@@ -56,7 +56,7 @@ const EN_FEATURED: EnIndexFeatured[] = [
             v-for="page in enPages"
             :key="page.slug"
             :to="vsPagePath(page)"
-            class="group flex flex-col rounded-lg border border-slate-200 bg-white p-5 shadow-card transition-shadow hover:shadow-lg"
+            class="group flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
           >
             <h3 class="text-base font-bold text-slate-900 group-hover:text-brand-600">
               SeatMark vs {{ page.competitorName }}
@@ -88,7 +88,7 @@ const EN_FEATURED: EnIndexFeatured[] = [
         v-for="page in zhPages"
         :key="page.slug"
         :to="vsPagePath(page)"
-        class="group flex flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-card transition-shadow hover:shadow-lg"
+        class="group flex flex-col rounded-xl border border-[color:var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
       >
         <div class="flex items-center gap-2" aria-hidden="true">
           <span class="inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700">

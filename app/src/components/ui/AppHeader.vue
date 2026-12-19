@@ -145,7 +145,7 @@ async function onLogout() {
 
 <template>
   <header
-    class="no-print sticky top-0 z-40 border-b border-slate-900/[0.07] bg-white/92 backdrop-blur-md"
+    class="no-print sticky top-0 z-40 border-b border-[color:var(--border-hairline)] bg-white/95 backdrop-blur-md"
   >
     <div
       class="mx-auto flex h-[var(--sm-header-h)] w-full items-center gap-2 sm:gap-3"
@@ -214,7 +214,7 @@ async function onLogout() {
           </button>
           <!-- 面板用外层容器 top-full + pt-1：视觉间距落在命中区内，按钮与面板间无 hover 死区 -->
           <div v-if="seatingOpen" class="absolute left-0 top-full z-50 w-48 pt-1.5">
-            <div class="rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float" role="menu">
+            <div class="surface-popover p-1.5" role="menu">
               <RouterLink
                 v-for="link in SEATING_LINKS"
                 :key="link.to"
@@ -265,13 +265,15 @@ async function onLogout() {
         <RouterLink
           v-else
           :to="localePath('/studio')"
-          class="btn btn-sm btn-primary ml-1 max-md:min-h-11 max-sm:px-2.5"
+          class="ml-1 inline-flex shrink-0 items-center justify-center max-md:min-h-11"
         >
-          <template v-if="locale === 'en'">
-            <span class="sm:hidden">Start</span>
-            <span class="hidden sm:inline">{{ t('开始制作') }}</span>
-          </template>
-          <template v-else>{{ t('开始制作') }}</template>
+          <span class="btn btn-sm btn-primary max-sm:px-2.5">
+            <template v-if="locale === 'en'">
+              <span class="sm:hidden">Start</span>
+              <span class="hidden sm:inline">{{ t('开始制作') }}</span>
+            </template>
+            <template v-else>{{ t('开始制作') }}</template>
+          </span>
         </RouterLink>
 
         <div
@@ -302,7 +304,7 @@ async function onLogout() {
           </button>
           <div v-if="langOpen" class="absolute right-0 top-full z-50 w-36 pt-1.5">
             <div
-              class="rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float"
+              class="surface-popover p-1.5"
               role="menu"
               :aria-label="t('语言')"
             >
@@ -365,9 +367,9 @@ async function onLogout() {
           >
             <div
               v-if="menuOpen"
-              class="absolute right-0 top-10 z-50 w-56 rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float"
+              class="surface-popover absolute right-0 top-10 z-50 w-56 p-1.5"
             >
-              <div class="border-b border-slate-100 px-3 py-2">
+              <div class="border-b border-[color:var(--border-hairline)] px-3 py-2">
                 <p class="truncate text-sm font-semibold text-slate-900">{{ auth.user.email }}</p>
                 <p class="mt-0.5 inline-flex items-center gap-1 rounded bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold text-brand-700">
                   <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -378,7 +380,7 @@ async function onLogout() {
               </div>
               <RouterLink
                 :to="localePath('/account')"
-                class="mt-1 block rounded px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                class="mt-1 block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.05] hover:text-slate-900"
                 @click="menuOpen = false"
               >
                 {{ t('个人中心') }}
@@ -386,14 +388,14 @@ async function onLogout() {
               <RouterLink
                 v-if="auth.user.isAdmin"
                 to="/admin"
-                class="block rounded px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.05] hover:text-slate-900"
                 @click="menuOpen = false"
               >
                 {{ t('管理后台') }}
               </RouterLink>
               <button
                 type="button"
-                class="block w-full cursor-pointer rounded px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                class="block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.05] hover:text-slate-900"
                 @click="onLogout"
               >
                 {{ t('退出登录') }}
@@ -427,7 +429,7 @@ async function onLogout() {
             <nav
               v-if="drawerOpen"
               id="mobile-nav-drawer"
-              class="absolute inset-x-0 top-[var(--sm-header-h)] z-50 max-h-[calc(100dvh-var(--sm-header-h))] overflow-y-auto border-b border-slate-900/[0.08] bg-white/98 px-3 py-2 shadow-float backdrop-blur-md"
+              class="absolute inset-x-0 top-[var(--sm-header-h)] z-50 max-h-[calc(100dvh-var(--sm-header-h))] overflow-y-auto border-b border-[color:var(--border-subtle)] bg-white/98 px-3 py-2 shadow-float backdrop-blur-md"
               :aria-label="t('站点导航')"
             >
               <RouterLink

@@ -262,7 +262,7 @@ const recommendedItems = computed(() => {
     </div>
 
     <div
-      class="sticky-below-header sticky top-14 z-20 -mx-4 mt-5 flex flex-col items-center gap-3 border-b border-slate-900/[0.06] bg-white px-4 py-3 backdrop-blur-md sm:mt-8 min-[769px]:mx-0 min-[769px]:bg-white/95 min-[769px]:px-0 min-[769px]:py-3"
+      class="sticky-below-header sticky top-14 z-20 -mx-4 mt-5 flex flex-col items-center gap-3 border-b border-[color:var(--border-hairline)] bg-white px-4 py-3 backdrop-blur-md sm:mt-8 min-[769px]:mx-0 min-[769px]:bg-white/95 min-[769px]:px-0 min-[769px]:py-3"
       :class="isNarrow ? 'py-2' : ''"
       data-testid="templates-filter-bar"
     >
@@ -286,8 +286,8 @@ const recommendedItems = computed(() => {
               class="shrink-0 cursor-pointer snap-start rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors duration-150"
               :class="
                 activeCategory === opt.id
-                  ? 'border-brand-500 bg-brand-600 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+                  ? 'border-brand-600 bg-brand-600 text-white'
+                  : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
               "
               @click="selectCategory(opt.id)"
             >
@@ -304,7 +304,7 @@ const recommendedItems = computed(() => {
           >
             <button
               type="button"
-              class="pointer-events-auto flex size-6 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors duration-150 hover:border-brand-300 hover:text-brand-600"
+              class="pointer-events-auto flex size-6 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border-control)] bg-white text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:text-brand-600"
               :aria-label="t('查看前面的分类')"
               data-testid="templates-chips-back"
               @click="scrollChipsBackward"
@@ -321,7 +321,7 @@ const recommendedItems = computed(() => {
           >
             <button
               type="button"
-              class="pointer-events-auto flex size-6 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors duration-150 hover:border-brand-300 hover:text-brand-600"
+              class="pointer-events-auto flex size-6 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border-control)] bg-white text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:text-brand-600"
               :aria-label="t('查看更多分类')"
               data-testid="templates-chips-more"
               @click="scrollChipsForward"
@@ -338,7 +338,7 @@ const recommendedItems = computed(() => {
           :class="
             filterPanelOpen || extraFilterCount > 0
               ? 'border-brand-300 bg-brand-50 text-brand-700'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           :aria-expanded="filterPanelOpen"
           aria-controls="templates-filter-panel"
@@ -371,7 +371,7 @@ const recommendedItems = computed(() => {
           type="search"
           :placeholder="t('搜索模板 / 场景，支持拼音、首字母')"
           :title="t('搜索模板或场景名称，支持中文、拼音全拼与首字母')"
-          class="w-full rounded-lg border border-slate-200 bg-white py-2 pr-4 pl-9 text-sm text-slate-700 shadow-sm placeholder:text-slate-600 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+          class="input-field pl-9"
         />
       </label>
       <p v-if="searchScopeNote" class="text-xs text-slate-500">
@@ -385,8 +385,8 @@ const recommendedItems = computed(() => {
           class="cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150"
           :class="
             activeCategory === opt.id
-              ? 'border-brand-500 bg-brand-600 text-white shadow-sm'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
+              ? 'border-brand-600 bg-brand-600 text-white'
+              : 'border-[color:var(--border-control)] bg-white text-slate-600 hover:border-brand-300 hover:text-brand-600'
           "
           @click="selectCategory(opt.id)"
         >
@@ -422,12 +422,12 @@ const recommendedItems = computed(() => {
     <div
       v-if="isNarrow && filterPanelOpen"
       id="templates-filter-panel"
-      class="mt-3 flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm"
+      class="mt-3 flex flex-col gap-3 rounded-xl border border-[color:var(--border-subtle)] bg-white p-3 shadow-card"
       data-testid="templates-filter-panel"
     >
       <label class="relative block w-full">
         <svg
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-600"
+          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -443,7 +443,7 @@ const recommendedItems = computed(() => {
           type="search"
           :placeholder="t('搜索模板 / 场景，支持拼音、首字母')"
           :title="t('搜索模板或场景名称，支持中文、拼音全拼与首字母')"
-          class="w-full rounded-lg border border-slate-200 bg-white py-2 pr-4 pl-9 text-sm text-slate-700 shadow-sm placeholder:text-slate-600 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none"
+          class="input-field pl-9"
         />
       </label>
       <p v-if="searchScopeNote" class="text-xs text-slate-500">
@@ -521,7 +521,7 @@ const recommendedItems = computed(() => {
         v-for="(item, index) in visibleItems"
         :key="item.detail.slug"
         :to="`/templates/${item.detail.slug}`"
-        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-900/[0.14] hover:shadow-card-hover"
+        class="group relative flex flex-col overflow-hidden rounded-xl border border-[color:var(--border-subtle)] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[color:var(--border-control-hover)] hover:shadow-card-hover"
       >
         <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
           <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02]">
@@ -595,7 +595,7 @@ const recommendedItems = computed(() => {
 
     <!-- CTA -->
     <div
-      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-900/[0.07] bg-stage/70 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-xl border border-[color:var(--border-subtle)] bg-stage/70 px-6 py-6 text-center sm:flex-row sm:text-left"
     >
       <div>
         <h2 class="text-base font-bold text-slate-900">{{ t('没有完全合适的？') }}</h2>
