@@ -25,15 +25,31 @@ const GROUPS = computed(() => [
   },
   {
     title: t('场景专题'),
-    links: [
-      { label: t('教室座位表打印'), to: localePath('/seating') },
-      { label: t('宴会座位表生成器'), to: localePath('/banquet') },
-      { label: t('不干胶纸型库'), to: localePath('/papers') },
-      // 专题落地页仅有中文正文，不预渲染 /en 版本：直指中文路径，首屏 HTML 即为 200 页
-      { label: t('桌牌在线生成'), to: '/desk-card-generator' },
-      { label: t('姓名卡片批量生成'), to: '/name-card-batch' },
-      { label: t('工具对比选型'), to: localePath('/vs') },
-    ],
+    links:
+      locale.value === 'en'
+        ? [
+            { label: t('教室座位表打印'), to: localePath('/seating') },
+            { label: t('宴会座位表生成器'), to: localePath('/banquet') },
+            { label: 'Place Card Generator', to: '/en/place-card-generator' },
+            { label: 'Name Badge Generator', to: '/en/name-badge-generator' },
+            { label: 'Tent Card Generator', to: '/en/tent-card-generator' },
+            { label: 'Table Plan Maker', to: '/en/table-plan-maker' },
+            { label: 'Seating Chart Maker', to: '/en/seating-chart-maker' },
+            { label: 'Classroom Label Maker', to: '/en/classroom-label-maker' },
+            { label: t('工具对比选型'), to: localePath('/vs') },
+          ]
+        : [
+            { label: t('教室座位表打印'), to: localePath('/seating') },
+            { label: t('宴会座位表生成器'), to: localePath('/banquet') },
+            { label: t('不干胶纸型库'), to: localePath('/papers') },
+            // 专题落地页仅有中文正文，不预渲染 /en 版本：直指中文路径，首屏 HTML 即为 200 页
+            { label: t('桌牌在线生成'), to: '/desk-card-generator' },
+            { label: t('姓名卡片批量生成'), to: '/name-card-batch' },
+            { label: t('考场座签在线生成'), to: '/exam-seat-labels' },
+            { label: t('席位卡在线生成器'), to: '/seat-card-generator' },
+            { label: t('证卡胸卡在线制作'), to: '/badge-maker' },
+            { label: t('工具对比选型'), to: localePath('/vs') },
+          ],
   },
   {
     title: t('教程与支持'),

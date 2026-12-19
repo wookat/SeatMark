@@ -16,7 +16,7 @@ import { localeFromPath, setLocale, stripLocalePrefix } from '@/i18n'
  * 有独立英文正文的详情页（EN_CONTENT_DETAIL_PATHS）也不重定向。
  */
 const EN_ZH_ONLY_DETAIL_RE =
-  /^\/en\/(?:(?:guides|templates|papers|vs)\/[^/]+|(?:desk-card-generator|name-card-batch)\/?$)/
+  /^\/en\/(?:(?:guides|templates|papers|vs)\/[^/]+|(?:desk-card-generator|name-card-batch|exam-seat-labels|seat-card-generator|badge-maker)\/?$)/
 
 /** /en 下仅有中文正文的页面 →对应中文路径；其余返回 null */
 export function zhOnlyRedirectTarget(path: string): string | null {
@@ -103,6 +103,21 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/name-card-batch',
     name: 'topic-name-card-batch',
+    component: () => import('@/views/TopicLandingView.vue'),
+  },
+  {
+    path: '/exam-seat-labels',
+    name: 'topic-exam-seat-labels',
+    component: () => import('@/views/TopicLandingView.vue'),
+  },
+  {
+    path: '/seat-card-generator',
+    name: 'topic-seat-card-generator',
+    component: () => import('@/views/TopicLandingView.vue'),
+  },
+  {
+    path: '/badge-maker',
+    name: 'topic-badge-maker',
     component: () => import('@/views/TopicLandingView.vue'),
   },
   {

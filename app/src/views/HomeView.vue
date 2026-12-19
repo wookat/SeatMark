@@ -752,11 +752,13 @@ const FAQS = computed(() => [
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <RouterLink
             v-for="chip in [
+              { text: '考场座签生成', to: '/exam-seat-labels' },
+              { text: '席位卡在线生成', to: '/seat-card-generator' },
+              { text: '证卡胸卡制作', to: '/badge-maker' },
+              { text: '桌牌在线生成', to: '/desk-card-generator' },
               { text: '导入名单并排座', to: '/seating' },
               { text: '导入宾客并自动分桌', to: '/banquet' },
               { text: '台签在线制作', to: '/guides/desk-sign-online-maker' },
-              { text: '席卡生成器', to: '/guides/place-card-generator-online' },
-              { text: '考场桌贴', to: '/guides/exam-seat-label-batch-print' },
               { text: '批量座位背签', to: '/guides/seat-back-sticker-batch' },
               { text: '电子座签 800×480', to: '/guides/eink-800x480-desk-card' },
             ]"
@@ -765,6 +767,43 @@ const FAQS = computed(() => [
             class="group inline-flex items-center gap-1 rounded-full border border-[color:var(--border-subtle)] bg-white px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700"
           >
             {{ t(chip.text) }}<svg
+              class="size-3 text-slate-400 transition-colors group-hover:text-brand-500"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m6 4 4 4-4 4" />
+            </svg>
+          </RouterLink>
+        </div>
+      </div>
+    </section>
+
+    <section
+      v-else
+      class="border-b border-[color:var(--border-hairline)] bg-[#fafbfc]"
+      aria-label="Popular generators"
+    >
+      <div class="mx-auto flex w-full max-w-6xl flex-col gap-2.5 px-4 py-4 sm:flex-row sm:items-center sm:gap-3 sm:py-3.5">
+        <span class="shrink-0 text-xs font-semibold tracking-wide text-slate-400">Popular tools</span>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <RouterLink
+            v-for="chip in [
+              { text: 'Place Card Generator', to: '/en/place-card-generator' },
+              { text: 'Name Badge Generator', to: '/en/name-badge-generator' },
+              { text: 'Tent Card Generator', to: '/en/tent-card-generator' },
+              { text: 'Wedding Table Plan', to: '/en/table-plan-maker' },
+              { text: 'Seating Chart Maker', to: '/en/seating-chart-maker' },
+              { text: 'Classroom Label Maker', to: '/en/classroom-label-maker' },
+            ]"
+            :key="chip.to"
+            :to="chip.to"
+            class="group inline-flex items-center gap-1 rounded-full border border-[color:var(--border-subtle)] bg-white px-2.5 py-1 text-xs font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700"
+          >
+            {{ chip.text }}<svg
               class="size-3 text-slate-400 transition-colors group-hover:text-brand-500"
               viewBox="0 0 16 16"
               fill="none"

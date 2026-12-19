@@ -4,7 +4,7 @@
  * 措辞客观：如实标注对方领先/持平项，不贬损、不编造对方功能。
  */
 
-import { TEMPLATE_COUNT } from './templateMeta'
+import { PAPER_COUNT, TEMPLATE_COUNT } from './templateMeta'
 
 export interface VsDimension {
   /** 对比维度名 */
@@ -48,7 +48,7 @@ export interface VsPage {
 /** 全部对比页共用的 SeatMark 差异化亮点 */
 export const SEATMARK_HIGHLIGHTS = [
   { title: '打印校准 ≤0.35mm', text: '打印一张标尺校准页、量两条线，全局偏移自动补偿，实测误差不超过 0.35mm。' },
-  { title: '17 款纸型双向适配', text: '选纸型自动锁定行列与边距，选模板也能反查可用纸型，打印即对版。' },
+  { title: `${PAPER_COUNT} 种纸型双向适配`, text: '选纸型自动锁定行列与边距，选模板也能反查可用纸型，打印即对版。' },
   { title: 'Excel 格式保真', text: '多 sheet 导入，文本型数字、日期、前导零不被破坏，表头自动匹配字段。' },
   { title: '照片批量匹配', text: '照片按文件名自动对应到名单，人证核验标签一次生成。' },
   { title: '生僻字扩展字库', text: '内置生僻字检测与扩展字库，名单里的冷僻姓名不缺字。' },
@@ -62,7 +62,7 @@ export const SEATMARK_HIGHLIGHTS_EN = [
     text: 'Print one ruler page, measure two lines, and the global offset is compensated automatically. Measured error stays within 0.35 mm.',
   },
   {
-    title: '17 label sheets, two-way fit',
+    title: `${PAPER_COUNT} label sheets, two-way fit`,
     text: 'Pick a sheet and rows, columns and margins lock in; pick a template and see which sheets fit. What you print lines up with the sheet.',
   },
   {
@@ -112,7 +112,7 @@ export const vsPages: VsPage[] = [
       {
         dimension: '打印拼版与裁切',
         competitor: '桌牌品类无 A4 多枚拼版概念，自行打印无裁切线支持',
-        seatmark: 'A4/A5/A3 毫米级拼版、裁切线，17 款不干胶纸型自动对版',
+        seatmark: `A4/A5/A3 毫米级拼版、裁切线，${PAPER_COUNT} 种不干胶纸型自动对版`,
       },
       {
         dimension: '打印校准',
@@ -246,7 +246,7 @@ export const vsPages: VsPage[] = [
       {
         dimension: '打印校准',
         competitor: '纸型与裁切线样式可选，无校准向导',
-        seatmark: '17 款纸型双向适配 + 校准向导（实测 ≤0.35mm）',
+        seatmark: `${PAPER_COUNT} 种纸型双向适配 + 校准向导（实测 ≤0.35mm）`,
       },
       {
         dimension: '照片 / 电子墨水屏 / 座位表',
@@ -435,7 +435,7 @@ export const vsPages: VsPage[] = [
     lang: 'en',
     competitorName: 'Canva',
     heading: 'SeatMark vs Canva for name cards and place cards',
-    seoTitle: 'Canva vs SeatMark: Batch Name Cards & Print Comparison',
+    seoTitle: 'Canva vs SeatMark: Batch Name Cards Comparison',
     seoDescription:
       'Canva has a huge template library but no roster batching or A4 imposition. SeatMark adds Excel batch, mm-accurate imposition, cut lines and 0.35 mm calibration.',
     intro:
@@ -528,7 +528,7 @@ export const vsPages: VsPage[] = [
       {
         dimension: 'Print calibration',
         competitor: 'Paper layouts and cut line styles selectable; no calibration wizard',
-        seatmark: '17 paper layouts, two-way fit, plus a calibration wizard (measured within 0.35 mm)',
+        seatmark: `${PAPER_COUNT} paper layouts, two-way fit, plus a calibration wizard (measured within 0.35 mm)`,
       },
       {
         dimension: 'Photos / e-ink / seating chart',
@@ -666,7 +666,7 @@ export const vsPages: VsPage[] = [
       {
         dimension: 'Imposition and cutting',
         competitor: 'No A4 many-up imposition concept for cards, no cut line support for self-printing',
-        seatmark: 'A4/A5/A3 millimetre imposition with cut lines; 17 label sheet layouts auto-fit',
+        seatmark: `A4/A5/A3 millimetre imposition with cut lines; ${PAPER_COUNT} label sheet layouts auto-fit`,
       },
       {
         dimension: 'Print calibration',

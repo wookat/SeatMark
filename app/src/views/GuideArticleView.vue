@@ -24,6 +24,21 @@ const relatedGuides = computed(() => {
     .filter((g) => !!g)
 })
 
+/** 为正文 <h2> 注入稳定锚点 id 并抽取目录（≥3 个章节时展示文章目录） */
+const parsedArticle = computed(() => {
+  const raw = guide.value?.body ?? ''
+  const toc: { id: string; text: string }[] = []
+  let idx = 0
+  const html = raw.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_m, attrs: string, inner: string) => {
+    const id = `sec-${idx++}`
+    const text = inner.replace(/<[^>]+>/g, '').trim()
+    if (text) toc.push({ id, text })
+    const cleanAttrs = attrs.replace(/\s+id="[^"]*"/i, '')
+    return `<h2 id="${id}" class="scroll-mt-20"${cleanAttrs}>${inner}</h2>`
+  })
+  return { html, toc }
+})
+
 /** 正文内链走 SPA 导航，避免整页刷新 */
 function onArticleClick(event: MouseEvent) {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -62,15 +77,47 @@ function onArticleClick(event: MouseEvent) {
         <span>{{ t('更新于 {d}').replace('{d}', guide.dateModified) }}</span>
         <span>{{ t('约 {n} 分钟读完').replace('{n}', String(guide.readingMinutes)) }}</span>
       </div>
-      <p class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-        {{ guide.description }}
-      </p>
+      <div
+        class="mt-5 rounded-xl border border-[color:var(--border-subtle)] bg-slate-50/90 p-4 sm:p-5"
+        data-testid="guide-tldr"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wide text-brand-700">{{ t('核心要点速览') }}</span>
+          <div v-if="guide.audiences.length" class="flex flex-wrap items-center gap-1.5">
+            <span
+              v-for="aud in guide.audiences"
+              :key="aud"
+              class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200/80"
+            >
+              {{ aud }}
+            </span>
+          </div>
+        </div>
+        <p class="mt-2 text-sm leading-6 text-slate-700">
+          {{ guide.description }}
+        </p>
+        <ol
+          v-if="guide.howTo?.steps?.length"
+          class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-slate-200/80 pt-3 text-xs text-slate-600"
+        >
+          <li
+            v-for="(step, i) in guide.howTo.steps"
+            :key="step.name"
+            class="inline-flex items-center gap-1.5"
+          >
+            <span class="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">
+              {{ i + 1 }}
+            </span>
+            <span class="font-medium text-slate-700">{{ step.name }}</span>
+          </li>
+        </ol>
+      </div>
     </header>
 
     <!-- 高意向词一键开始：3 秒内给出直达工坊入口（预选模板 + 演示数据） -->
     <div
       v-if="guide.quickStart"
-      class="mt-6 flex flex-col items-start justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50/70 p-4 sm:flex-row sm:items-center"
+      class="mt-6 flex flex-col items-start justify-between gap-3 rounded-xl border border-brand-200/80 bg-brand-50/70 p-4 sm:flex-row sm:items-center"
     >
       <div class="flex items-start gap-3">
         <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 ring-1 ring-brand-200">
@@ -112,13 +159,33 @@ function onArticleClick(event: MouseEvent) {
       </RouterLink>
     </div>
 
+    <!-- 文章目录（≥3 个二级标题时自动展示，方便读者与搜索引擎快速定位章节） -->
+    <nav
+      v-if="parsedArticle.toc.length >= 3"
+      class="mt-6 rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
+      :aria-label="t('文章目录')"
+    >
+      <p class="text-xs font-bold tracking-wide text-slate-900">{{ t('文章目录') }}</p>
+      <ol class="mt-2.5 grid gap-1.5 text-xs text-slate-600 sm:grid-cols-2">
+        <li v-for="(item, idx) in parsedArticle.toc" :key="item.id">
+          <a
+            :href="`#${item.id}`"
+            class="inline-flex items-baseline gap-1.5 leading-5 transition-colors hover:text-brand-600"
+          >
+            <span class="shrink-0 font-mono text-[11px] text-slate-400">{{ idx + 1 }}.</span>
+            <span>{{ item.text }}</span>
+          </a>
+        </li>
+      </ol>
+    </nav>
+
     <!-- 正文（站内维护的受控 HTML）；pb-20 + 末段 <sm 右侧留 3rem：滚到底部时右下反馈气泡（size-10 + right-3）不压正文最后一段右缘 -->
     <!-- eslint-disable-next-line vue/no-v-html -->
     <article
       class="article-body mt-8 pb-20 max-sm:[&>*:last-child]:pr-12"
       data-testid="guide-article-body"
       @click="onArticleClick"
-      v-html="guide.body"
+      v-html="parsedArticle.html"
     ></article>
 
     <!-- FAQ -->
@@ -128,7 +195,7 @@ function onArticleClick(event: MouseEvent) {
         <div
           v-for="faq in guide.faqs"
           :key="faq.q"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ faq.q }}</h3>
           <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
@@ -138,7 +205,7 @@ function onArticleClick(event: MouseEvent) {
 
     <!-- CTA -->
     <div
-      class="mt-10 flex flex-col items-center justify-between gap-4 rounded-lg bg-brand-700 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="mt-10 flex flex-col items-center justify-between gap-4 rounded-xl bg-brand-600 px-6 py-6 text-center sm:flex-row sm:text-left"
     >
       <div>
         <h2 class="text-base font-bold text-white">{{ t('在标签工坊中实践本教程') }}</h2>
@@ -160,7 +227,7 @@ function onArticleClick(event: MouseEvent) {
           v-for="rel in relatedGuides"
           :key="rel!.slug"
           :to="localePath(`/guides/${rel!.slug}`)"
-          class="group rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300"
+          class="group rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 transition-colors hover:border-brand-300"
         >
           <p class="text-[11px] font-bold text-brand-600">{{ rel!.category }}</p>
           <h3 class="mt-1 line-clamp-2 text-xs leading-5 font-bold text-slate-700 group-hover:text-brand-600">

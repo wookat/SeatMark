@@ -2558,4 +2558,13 @@ export const en: Record<string, string> = {
   '缩放比例': 'Zoom level',
   '选项': 'Options',
   '已完成全部设置': 'All steps configured',
+  '核心要点速览': 'Key takeaways',
+  '文章目录': 'On this page',
+  '其他对比': 'More comparisons',
+  '考场座签在线生成': 'Exam seat label maker',
+  '席位卡在线生成器': 'Place card generator',
+  '证卡胸卡在线制作': 'ID badge maker',
+  '考场座签生成': 'Exam seat labels',
+  '席位卡在线生成': 'Place card maker',
+  '证卡胸卡制作': 'Badge maker',
 }

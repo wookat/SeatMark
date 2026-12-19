@@ -161,13 +161,25 @@ function hreflangFor(base: string): { hreflang: string; path: string }[] {
   ]
 }
 
+const PUBLISHER_LOGO_JSONLD = {
+  '@type': 'ImageObject',
+  url: `${SITE_ORIGIN}/pwa-512x512.png`,
+  width: 512,
+  height: 512,
+} as const
+
+const GUIDE_SPEAKABLE_JSONLD = {
+  '@type': 'SpeakableSpecification',
+  cssSelector: ['h1', '[data-testid="guide-tldr"]', '.article-body h2'],
+} as const
+
 const ORGANIZATION_JSONLD: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: SITE_NAME,
   alternateName: 'SeatMark',
   url: `${SITE_ORIGIN}/`,
-  logo: `${SITE_ORIGIN}/pwa-512x512.png`,
+  logo: PUBLISHER_LOGO_JSONLD,
   email: 'wookat@qq.com',
   description:
     'SeatMark 座签是纯前端在线批量标签与席位卡生成工具，支持 Excel 名单导入、毫米级 A4/A5/A3 及不干胶纸型自动对版与 PDF 导出，数据全程在用户浏览器本地处理。',
@@ -180,7 +192,15 @@ const WEBSITE_JSONLD: Record<string, unknown> = {
   alternateName: 'SeatMark',
   url: `${SITE_ORIGIN}/`,
   inLanguage: ['zh-CN', 'en'],
-  publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/`, logo: PUBLISHER_LOGO_JSONLD },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_ORIGIN}/templates?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 }
 
 const ORGANIZATION_JSONLD_EN: Record<string, unknown> = {
@@ -188,7 +208,7 @@ const ORGANIZATION_JSONLD_EN: Record<string, unknown> = {
   '@type': 'Organization',
   name: 'SeatMark',
   url: `${SITE_ORIGIN}/en`,
-  logo: `${SITE_ORIGIN}/pwa-512x512.png`,
+  logo: PUBLISHER_LOGO_JSONLD,
   email: 'wookat@qq.com',
   description:
     'SeatMark is a browser-local online batch label, place card, table tent and seating chart generator supporting A4/A5/A3 and US Letter Avery-compatible sheets.',
@@ -200,7 +220,15 @@ const WEBSITE_JSONLD_EN: Record<string, unknown> = {
   name: 'SeatMark',
   url: `${SITE_ORIGIN}/en`,
   inLanguage: ['en', 'zh-CN'],
-  publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
+  publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en`, logo: PUBLISHER_LOGO_JSONLD },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_ORIGIN}/templates?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 }
 
 const HOME_FAQS = [
@@ -232,11 +260,21 @@ const SOFTWARE_APP_JSONLD_EN: Record<string, unknown> = {
   name: 'SeatMark',
   alternateName: 'Seating chart, place card & name tag batch generator',
   url: `${SITE_ORIGIN}/en`,
+  screenshot: `${SITE_ORIGIN}/og-image.png`,
   description:
     'Free online label maker: upload an Excel list to batch-create seating charts, place cards, table tent cards, name tags and badges. Print on plain paper and cut along crop marks, or pick a die-cut adhesive sheet layout for peel-and-stick labels. Millimeter-accurate layouts (A4/A5/A3 and US Letter), visual template designer, PDF export — all data processed locally in your browser, no sign-up required.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   inLanguage: 'en',
+  featureList: [
+    'Batch import from Excel, CSV or pasted rosters',
+    `${TEMPLATE_COUNT} built-in templates for place cards, table tents, tags and badges`,
+    `${PAPER_COUNT} A4 and US Letter Avery-compatible label sheet layouts`,
+    'Millimeter-accurate imposition with <=0.35 mm print calibration wizard',
+    'Batch photo matching by filename for ID badges',
+    'Classroom and wedding banquet seating chart planners',
+    '100% browser-local processing with offline PWA support',
+  ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
 }
 
@@ -246,11 +284,21 @@ const SOFTWARE_APP_JSONLD: Record<string, unknown> = {
   name: SITE_NAME,
   alternateName: '座签·桌牌席卡·证卡批量生成',
   url: `${SITE_ORIGIN}/`,
+  screenshot: `${SITE_ORIGIN}/og-image.png`,
   description:
     `免费的 Excel 批量标签生成工具：内置 ${TEMPLATE_COUNT} 款模板与 ${PAPER_COUNT} 种不干胶纸型，上传名单即可制作考场座签、课桌桌贴、考号贴、会议桌牌、台签、席卡、门贴门牌、学生证、工作证与胸卡出入证，支持照片核验、可视化模板设计与 PDF 导出，数据全程在浏览器本地处理。`,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   inLanguage: 'zh-CN',
+  featureList: [
+    'Excel/CSV 多工作表与粘贴名单批量导入',
+    `${TEMPLATE_COUNT} 款座签、桌牌、席位卡、门贴与证卡免费模板`,
+    `${PAPER_COUNT} 种 A4/A5/A3 与 US Letter Avery 兼容不干胶纸型自动对版`,
+    '毫米级拼版裁切线与实测 <=0.35mm 打印偏移校准向导',
+    '证件照按文件名自动批量匹配名单行',
+    '教室座位表与婚宴圆桌排座表联动生成桌贴',
+    '纯浏览器本地处理名单与照片，支持 PWA 离线使用',
+  ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
 }
 
@@ -416,10 +464,16 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
         datePublished: guide.datePublished,
         dateModified: guide.dateModified,
         author: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
-        publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
+        publisher: {
+          '@type': 'Organization',
+          name: 'SeatMark',
+          url: `${SITE_ORIGIN}/en`,
+          logo: PUBLISHER_LOGO_JSONLD,
+        },
         mainEntityOfPage: `${SITE_ORIGIN}${path}`,
         keywords: guide.keywords.join(','),
-        ...(firstImage ? { image: `${SITE_ORIGIN}${firstImage}` } : {}),
+        image: firstImage ? `${SITE_ORIGIN}${firstImage}` : `${SITE_ORIGIN}/og-image.png`,
+        speakable: GUIDE_SPEAKABLE_JSONLD,
       },
       breadcrumb([
         { name: 'Home', path: '/en' },
@@ -503,7 +557,13 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
             datePublished: '2026-11-06',
             dateModified: '2026-12-18',
             author: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
-            publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
+            publisher: {
+              '@type': 'Organization',
+              name: 'SeatMark',
+              url: `${SITE_ORIGIN}/en`,
+              logo: PUBLISHER_LOGO_JSONLD,
+            },
+            image: `${SITE_ORIGIN}/og-image.png`,
             mainEntityOfPage: `${SITE_ORIGIN}${path}`,
           },
           faqJsonLd(page.faqs),
@@ -894,10 +954,16 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
           datePublished: guide.datePublished,
           dateModified: guide.dateModified,
           author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
-          publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+          publisher: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: `${SITE_ORIGIN}/`,
+            logo: PUBLISHER_LOGO_JSONLD,
+          },
           mainEntityOfPage: `${SITE_ORIGIN}/guides/${guide.slug}`,
           keywords: guide.keywords.join(','),
-          ...(firstImage ? { image: `${SITE_ORIGIN}${firstImage}` } : {}),
+          image: firstImage ? `${SITE_ORIGIN}${firstImage}` : `${SITE_ORIGIN}/og-image.png`,
+          speakable: GUIDE_SPEAKABLE_JSONLD,
         },
         breadcrumb([
           { name: '首页', path: '/' },
@@ -948,23 +1014,29 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
   }
 
   if (p.startsWith('/templates/')) {
-    const [{ findTemplateDetail, TEMPLATE_STEPS }, { defaultTemplates }] = await Promise.all([
+    const [
+      { findTemplateDetail, TEMPLATE_STEPS },
+      { defaultTemplates },
+      { enrichTemplateSeoDescription, resolveTemplateFaqs },
+    ] = await Promise.all([
       import('@/data/templateDetails'),
       import('@/data/defaultTemplates'),
+      import('@/data/seoHelpers'),
     ])
     const slug = p.slice('/templates/'.length)
     const detail = findTemplateDetail(slug)
     const template = defaultTemplates.find((t) => t.id === slug)
     if (detail && template) {
+      const faqs = resolveTemplateFaqs(template, detail)
       return {
         title: fitZhSeoTitle(detail.seoTitle),
-        description: detail.seoDescription,
+        description: enrichTemplateSeoDescription(template, detail),
         keywords: `${template.name},${template.scenario ?? '标签模板'},批量打印,SeatMark`,
         path: `/templates/${slug}`,
         jsonLd: [
           SOFTWARE_APP_JSONLD,
           howToJsonLd(`使用「${template.name}」模板批量生成标签`, TEMPLATE_STEPS),
-          ...(detail.faqs?.length ? [faqJsonLd(detail.faqs)] : []),
+          faqJsonLd(faqs),
           breadcrumb([
             { name: '首页', path: '/' },
             { name: '模板库', path: '/templates' },
@@ -1003,11 +1075,15 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
   }
 
   if (p.startsWith('/papers/')) {
-    const { findLabelPaper, sheetKeyOf, sheetOf } = await import('@/data/labelPapers')
+    const [{ findLabelPaper, sheetKeyOf, sheetOf }, { resolvePaperFaqs, resolvePaperHowTo }] = await Promise.all([
+      import('@/data/labelPapers'),
+      import('@/data/seoHelpers'),
+    ])
     const slug = p.slice('/papers/'.length)
     const paper = findLabelPaper(slug)
     if (paper) {
       const sheet = sheetOf(paper)
+      const paperHowTo = resolvePaperHowTo(paper)
       return {
         title: paperSeoTitle(paper.name),
         description: `${paper.description}单枚 ${paper.labelWidth}×${paper.labelHeight} mm，${paper.cols} 列×${paper.rows} 行每页 ${paper.cols * paper.rows} 枚。在线选此纸型自动对版，上传 Excel 即可批量打印。`,
@@ -1019,6 +1095,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
             '@type': 'Product',
             name: paper.name,
             alternateName: paper.aliases,
+            image: `${SITE_ORIGIN}/og-image.png`,
             description: paper.description,
             url: `${SITE_ORIGIN}/papers/${paper.slug}`,
             brand: { '@type': 'Brand', name: SITE_NAME },
@@ -1052,6 +1129,8 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
               },
             ],
           },
+          howToJsonLd(paperHowTo.name, paperHowTo.steps),
+          faqJsonLd(resolvePaperFaqs(paper)),
           breadcrumb([
             { name: '首页', path: '/' },
             { name: '纸型库', path: '/papers' },
@@ -1111,7 +1190,13 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
             datePublished: '2026-08-06',
             dateModified: '2026-12-18',
             author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
-            publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+            publisher: {
+              '@type': 'Organization',
+              name: SITE_NAME,
+              url: `${SITE_ORIGIN}/`,
+              logo: PUBLISHER_LOGO_JSONLD,
+            },
+            image: `${SITE_ORIGIN}/og-image.png`,
             mainEntityOfPage: `${SITE_ORIGIN}/vs/${page.slug}`,
           },
           faqJsonLd(page.faqs),
@@ -1129,14 +1214,15 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     const { findTopicPage } = await import('@/data/topicPages')
     const topic = findTopicPage(p)
     if (topic) {
+      const zhTopicShortTitles: Record<string, string> = {
+        '/desk-card-generator': '桌牌在线生成：会议桌牌台签批量打印',
+        '/name-card-batch': '姓名卡片批量生成器：姓名卡席卡打印',
+        '/exam-seat-labels': '考场座签在线生成：考场桌贴考号贴打印',
+        '/seat-card-generator': '席位卡在线生成器：婚礼会议席卡批量打印',
+        '/badge-maker': '证卡胸卡在线制作：工作证学生证批量打印',
+      }
       return {
-        title: fitZhSeoTitle(
-          topic.path === '/desk-card-generator'
-            ? '桌牌在线生成：会议桌牌台签批量打印'
-            : topic.path === '/name-card-batch'
-              ? '姓名卡片批量生成器：姓名卡席卡打印'
-              : topic.seoTitle,
-        ),
+        title: fitZhSeoTitle(zhTopicShortTitles[topic.path] ?? topic.seoTitle),
         description: topic.seoDescription,
         keywords: `${topic.shortName},Excel批量打印,A4排版,SeatMark`,
         path: topic.path,

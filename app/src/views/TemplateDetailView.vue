@@ -7,6 +7,7 @@ import TemplateThumb from '@/components/label/TemplateThumb.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { defaultTemplates } from '@/data/defaultTemplates'
 import { findLabelPaper } from '@/data/labelPapers'
+import { relatedGuidesForTemplate, resolveTemplateFaqs } from '@/data/seoHelpers'
 import { findTemplateDetail, TEMPLATE_STEPS, templateDetails } from '@/data/templateDetails'
 import { FIT_LEVEL_LABELS, rankPapersForTemplate } from '@/utils/paperFit'
 import { paperName } from '@/utils/paperName'
@@ -39,6 +40,16 @@ const fitPapers = computed(() => {
     .slice(0, dedicated ? 2 : 3)
   return { dedicated, ranked }
 })
+
+/** 模板问答（与 FAQPage JSON-LD 1:1 同步，全量模板均展示） */
+const faqs = computed(() =>
+  template.value && detail.value ? resolveTemplateFaqs(template.value, detail.value) : [],
+)
+
+/** 与当前模板场景匹配的打印教程推荐 */
+const relatedGuides = computed(() =>
+  template.value ? relatedGuidesForTemplate(template.value.category, template.value.id) : [],
+)
 
 /** 同类推荐：模板库里除自己外取 3 款 */
 const others = computed(() => {
@@ -253,13 +264,13 @@ const others = computed(() => {
     </section>
 
     <!-- 常见问题 -->
-    <section v-if="detail.faqs?.length" class="mt-10">
+    <section v-if="faqs.length" class="mt-10">
       <h2 class="text-xl font-bold tracking-tight text-slate-900">常见问题</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <div
-          v-for="faq in detail.faqs"
+          v-for="faq in faqs"
           :key="faq.q"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ faq.q }}</h3>
           <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
@@ -271,6 +282,28 @@ const others = computed(() => {
             查看教程 →
           </RouterLink>
         </div>
+      </div>
+    </section>
+
+    <!-- 相关打印教程 -->
+    <section v-if="relatedGuides.length" class="mt-10">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">相关打印教程</h2>
+        <RouterLink to="/guides" class="text-xs font-bold text-brand-600 hover:underline">
+          查看全部教程
+        </RouterLink>
+      </div>
+      <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        <RouterLink
+          v-for="g in relatedGuides"
+          :key="g.slug"
+          :to="`/guides/${g.slug}`"
+          class="group rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 transition-colors hover:border-brand-300"
+        >
+          <h3 class="line-clamp-2 text-xs leading-5 font-bold text-slate-700 group-hover:text-brand-600">
+            {{ g.label }}
+          </h3>
+        </RouterLink>
       </div>
     </section>
 

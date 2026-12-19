@@ -66,7 +66,7 @@ export const enGuides: Guide[] = [
         a: 'Yes. Names render in the fonts available on your system, and SeatMark ships an extended CJK font so rare characters in Chinese, Japanese and Korean names do not come out blank.',
       },
     ],
-    related: ['print-place-cards-from-excel', 'escort-cards-vs-place-cards', 'wedding-table-numbers-printable'],
+    related: ['print-place-cards-from-excel', 'wedding-table-plan-uk', 'wedding-table-numbers-printable'],
     quickStart: {
       label: 'Try it with a sample guest list',
       to: '/studio?demo=1&scene=wedding',
@@ -169,7 +169,7 @@ export const enGuides: Guide[] = [
         a: 'No. Parsing, layout and PDF generation all happen in your browser. Nothing is sent to a server, and the PWA works offline after the first load.',
       },
     ],
-    related: ['place-cards-from-google-sheets', 'double-sided-name-tents', 'wedding-seating-chart-from-excel'],
+    related: ['place-cards-from-google-sheets', 'holiday-dinner-place-cards', 'print-avery-address-labels-from-excel'],
     quickStart: {
       label: 'Make place cards now',
       to: '/studio?template=meetingTent&demo=1',
@@ -265,7 +265,7 @@ export const enGuides: Guide[] = [
         a: 'Fields like student ID or ticket number can be rendered on the card; check the template designer for code field support in the current version.',
       },
     ],
-    related: ['print-place-cards-from-excel', 'desk-name-tags-from-class-list'],
+    related: ['print-place-cards-from-excel', 'desk-name-tags-from-class-list', 'print-avery-address-labels-from-excel'],
     quickStart: {
       label: 'Try a badge with demo data',
       to: '/studio?template=withPhoto&demo=1',
@@ -717,7 +717,7 @@ export const enGuides: Guide[] = [
         a: 'A small icon or code on the place card (or escort card) is the standard trick — caterers read it as they serve. Add a meal column to the list and map it to a secondary field.',
       },
     ],
-    related: ['wedding-seating-chart-from-excel', 'wedding-table-numbers-printable', 'place-cards-from-google-sheets'],
+    related: ['wedding-seating-chart-from-excel', 'wedding-table-plan-uk', 'holiday-dinner-place-cards'],
     quickStart: {
       label: 'Try it with a sample guest list',
       to: '/studio?demo=1&scene=wedding',

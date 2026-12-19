@@ -7,6 +7,7 @@ import TemplateThumb from '@/components/label/TemplateThumb.vue'
 import PaperCommerceSection from '@/components/paper/PaperCommerceSection.vue'
 import { defaultTemplates } from '@/data/defaultTemplates'
 import { findLabelPaper, labelPapers, sheetKeyOf, sheetOf } from '@/data/labelPapers'
+import { resolvePaperFaqs } from '@/data/seoHelpers'
 import { findTemplateDetail, type TemplateDetail } from '@/data/templateDetails'
 import type { LabelTemplate } from '@/types/template'
 import { foldOffsets, labelPaperGeometry } from '@/utils/labelPaper'
@@ -54,6 +55,9 @@ const recommended = computed(() => {
 })
 
 const others = computed(() => labelPapers.filter((p) => p.slug !== slug.value).slice(0, 4))
+
+/** 纸型规格问答（与 FAQPage JSON-LD 1:1 同步） */
+const paperFaqs = computed(() => (paper.value ? resolvePaperFaqs(paper.value) : []))
 
 /** SVG 版式示意的每格坐标（mm） */
 const cellRects = computed(() => {
@@ -288,6 +292,28 @@ const specRows = computed(() => {
 
     <!-- 购买与定制 -->
     <PaperCommerceSection :spec="paper" />
+
+    <!-- 常见问题 -->
+    <section v-if="paperFaqs.length" class="mt-14">
+      <h2 class="text-xl font-bold tracking-tight text-slate-900">常见问题</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div
+          v-for="faq in paperFaqs"
+          :key="faq.q"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
+        >
+          <h3 class="text-sm font-bold text-slate-900">{{ faq.q }}</h3>
+          <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
+          <RouterLink
+            v-if="faq.guide"
+            :to="`/guides/${faq.guide}`"
+            class="mt-2 inline-block text-xs font-bold text-brand-600 hover:underline"
+          >
+            查看教程 →
+          </RouterLink>
+        </div>
+      </div>
+    </section>
 
     <!-- 其他纸型 -->
     <section class="mt-14">

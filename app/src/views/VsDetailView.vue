@@ -4,7 +4,14 @@ import { useRoute, useRouter } from 'vue-router'
 
 import ChineseOnlyNotice from '@/components/ChineseOnlyNotice.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
-import { findVsPage, SEATMARK_HIGHLIGHTS, SEATMARK_HIGHLIGHTS_EN, vsLangOf, vsPagePath } from '@/data/vsPages'
+import {
+  findVsPage,
+  SEATMARK_HIGHLIGHTS,
+  SEATMARK_HIGHLIGHTS_EN,
+  vsLangOf,
+  vsPagePath,
+  vsPagesFor,
+} from '@/data/vsPages'
 import { useI18n } from '@/i18n'
 
 const route = useRoute()
@@ -19,6 +26,9 @@ const page = computed(() => {
 })
 const pageLang = computed(() => (page.value ? vsLangOf(page.value) : 'zh'))
 const highlights = computed(() => (pageLang.value === 'en' ? SEATMARK_HIGHLIGHTS_EN : SEATMARK_HIGHLIGHTS))
+const peerVsPages = computed(() =>
+  page.value ? vsPagesFor(pageLang.value).filter((p) => p.slug !== page.value!.slug) : [],
+)
 
 /** 英文正文页只挂 /en/vs/:slug：从中文路径进入时换到规范路径 */
 watch(
@@ -59,7 +69,7 @@ const researchNote = computed(() =>
       <h1 class="text-2xl leading-snug font-bold tracking-tight text-slate-900 sm:text-3xl">
         {{ page.heading }}
       </h1>
-      <p class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+      <p class="mt-4 rounded-xl border border-[color:var(--border-subtle)] bg-slate-50 p-4 text-sm leading-6 text-slate-600">
         {{ page.intro }}
       </p>
     </header>
@@ -83,7 +93,7 @@ const researchNote = computed(() =>
     <section class="mt-8">
       <h2 class="text-lg font-bold tracking-tight text-slate-900">{{ t('逐项能力对照') }}</h2>
       <p class="mt-2 text-[11px] leading-5 text-slate-400 sm:hidden">{{ t('← 左右滑动查看完整对照表 →') }}</p>
-      <div class="mt-3 overflow-x-auto rounded-lg border border-slate-200" data-testid="vs-table-scroll">
+      <div class="mt-3 overflow-x-auto rounded-xl border border-[color:var(--border-subtle)]" data-testid="vs-table-scroll">
         <table class="w-full min-w-[560px] border-collapse bg-white text-left text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
@@ -119,7 +129,7 @@ const researchNote = computed(() =>
         <div
           v-for="h in highlights"
           :key="h.title"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ h.title }}</h3>
           <p class="mt-1.5 text-xs leading-5 text-slate-600">{{ h.text }}</p>
@@ -134,7 +144,7 @@ const researchNote = computed(() =>
         <div
           v-for="faq in page.faqs"
           :key="faq.q"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ faq.q }}</h3>
           <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
@@ -144,7 +154,7 @@ const researchNote = computed(() =>
 
     <!-- CTA -->
     <div
-      class="mt-10 flex flex-col items-center justify-between gap-4 rounded-lg bg-brand-700 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="mt-10 flex flex-col items-center justify-between gap-4 rounded-xl bg-brand-600 px-6 py-6 text-center sm:flex-row sm:text-left"
     >
       <div>
         <h2 class="text-base font-bold text-white">{{ t('亲自对比一下最直观') }}</h2>
@@ -166,11 +176,26 @@ const researchNote = computed(() =>
           v-for="rel in page.relatedGuides"
           :key="rel.to"
           :to="rel.to"
-          class="group rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300"
+          class="group rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 transition-colors hover:border-brand-300"
         >
           <h3 class="line-clamp-2 text-xs leading-5 font-bold text-slate-700 group-hover:text-brand-600">
             {{ rel.label }}
           </h3>
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- 同语言其他工具对比（加强对比页矩阵内链） -->
+    <section v-if="peerVsPages.length" class="mt-8">
+      <h2 class="text-base font-bold text-slate-900">{{ t('其他对比') }}</h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <RouterLink
+          v-for="peer in peerVsPages"
+          :key="peer.slug"
+          :to="vsPagePath(peer)"
+          class="rounded-full border border-[color:var(--border-subtle)] bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-600"
+        >
+          vs {{ peer.competitorName }}
         </RouterLink>
       </div>
     </section>

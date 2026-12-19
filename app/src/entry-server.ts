@@ -13,6 +13,7 @@ import { createAppRouter } from '@/router'
 export { defaultTemplates } from '@/data/defaultTemplates'
 export { guides } from '@/data/guides'
 export { enGuides } from '@/data/guidesEn'
+export { labelPapers } from '@/data/labelPapers'
 export {
   PRICING_SUMMARY,
   PRO_PRICE,

@@ -56,7 +56,7 @@ const stepsHeading = computed(() => (page.value ? topicStepsHeading(page.value) 
         <div
           v-for="(step, i) in page.steps"
           :key="step.name"
-          class="rounded-lg border border-slate-200 bg-white p-5 shadow-card"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-5 shadow-card"
         >
           <span
             class="flex size-8 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-600 ring-1 ring-brand-200"
@@ -76,7 +76,7 @@ const stepsHeading = computed(() => (page.value ? topicStepsHeading(page.value) 
         <div
           v-for="f in page.features"
           :key="f.title"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ f.title }}</h3>
           <p class="mt-1.5 text-xs leading-5 text-slate-600">{{ f.text }}</p>
@@ -91,7 +91,7 @@ const stepsHeading = computed(() => (page.value ? topicStepsHeading(page.value) 
         <div
           v-for="faq in page.faqs"
           :key="faq.q"
-          class="rounded-lg border border-slate-200 bg-white p-4"
+          class="rounded-xl border border-[color:var(--border-subtle)] bg-white p-4"
         >
           <h3 class="text-sm font-bold text-slate-900">{{ faq.q }}</h3>
           <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
@@ -101,7 +101,7 @@ const stepsHeading = computed(() => (page.value ? topicStepsHeading(page.value) 
 
     <!-- 尾部 CTA -->
     <div
-      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-lg bg-brand-700 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-xl bg-brand-600 px-6 py-6 text-center sm:flex-row sm:text-left"
     >
       <div>
         <h2 class="text-base font-bold text-white">{{ t('现在就把名单变成打印页') }}</h2>
@@ -123,7 +123,7 @@ const stepsHeading = computed(() => (page.value ? topicStepsHeading(page.value) 
           v-for="rel in page.relatedLinks"
           :key="rel.to"
           :to="rel.to"
-          class="group rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300"
+          class="group rounded-xl border border-[color:var(--border-subtle)] bg-white p-4 transition-colors hover:border-brand-300"
         >
           <h3 class="line-clamp-2 text-xs leading-5 font-bold text-slate-700 group-hover:text-brand-600">
             {{ rel.label }}

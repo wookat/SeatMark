@@ -3,7 +3,7 @@
  * 每页承接一个高意图搜索词面：首屏直达生成器 CTA + 分步用法 + FAQ + 相关模板/教程内链。
  */
 
-import { TEMPLATE_COUNT } from './templateMeta'
+import { PAPER_COUNT, TEMPLATE_COUNT } from './templateMeta'
 
 export interface TopicStep {
   name: string
@@ -132,7 +132,7 @@ export const topicPages: TopicPage[] = [
     ],
     features: [
       { title: 'A4 自动拼版', text: '一页多枚自动排列并生成裁切线，打印后按线裁开即用，不是逐张图片。' },
-      { title: '毫米物理尺寸', text: '卡片宽高按毫米设置，配合 17 款不干胶纸型自动对版，打印不跑偏。' },
+      { title: '毫米物理尺寸', text: `卡片宽高按毫米设置，配合 ${PAPER_COUNT} 种不干胶纸型自动对版，打印不跑偏。` },
       { title: '多字段支持', text: '姓名之外还能放职务、单位、桌号、考场座位号，Excel 表头自动匹配。' },
       { title: '照片匹配', text: '照片按「文件名 = 某列值」逐行对应到名单，未匹配的行照片位留空，面板显示匹配行数与覆盖率。' },
       { title: '免费，不用注册', text: '打开网页就能用全部功能，带水印导出与打印不限次数。' },
@@ -161,6 +161,183 @@ export const topicPages: TopicPage[] = [
       { label: 'A4 座位卡尺寸与排版', to: '/guides/a4-seat-card-size-layout' },
       { label: '考场座位贴批量打印教程', to: '/guides/exam-seat-label-batch-print' },
       { label: '不干胶纸型库', to: '/papers' },
+    ],
+  },
+  {
+    path: '/exam-seat-labels',
+    shortName: '考场座签在线生成',
+    heading: '考场座签在线生成：导入 Excel 名单，批量出考场桌贴与考号贴',
+    subheading:
+      '专为学校期中期末、月考、模考与社会考试设计：上传考务 Excel 名单，自动按考场号、座位号、准考证号批量生成 A4 考场座签、桌贴、考号贴与门贴。不用注册，名单只在本机浏览器里处理。',
+    seoTitle: '考场座签在线生成：Excel 批量打印考场桌贴考号贴',
+    seoDescription:
+      `考场座签在线生成工具：上传考务 Excel 名单，批量生成考场座位贴、桌贴、考号贴与考场门贴，支持普通 A4 沿裁切线自裁或 ${PAPER_COUNT} 种不干胶纸型自动对版。免费、不用注册，学生名单只在本机浏览器本地处理。`,
+    cta: { label: '立即生成考场座签', to: '/studio?template=standard' },
+    secondaryCta: { label: '先看考场演示数据', to: '/studio?template=standard&demo=1' },
+    howToName: '上传考务 Excel 名单批量生成考场座签打印页',
+    steps: [
+      {
+        name: '选考场座签模板',
+        text: `从标准考场桌贴、考号贴、人证核验带照片座签、考场门贴等 ${TEMPLATE_COUNT} 款模板里选一款，支持普通 A4 或不干胶纸型。`,
+      },
+      {
+        name: '导入考务 Excel 名单',
+        text: '直接上传教务导出的 Excel/CSV，姓名、考场、座位号、准考证号、班级等列自动匹配，保留前导零不变成科学计数法。',
+      },
+      {
+        name: '核对分页并导出打印',
+        text: '按考场快速核对每页枚数与裁切线，导出 100% 实际大小 PDF 或直接矢量打印，普通纸裁切、不干胶纸撕下即贴。',
+      },
+    ],
+    features: [
+      { title: '前导零与准考证号保真', text: '15 位以上考号与 001 座位号完整保留文本格式，避免 Excel 科学计数法失真。' },
+      { title: '同名单出整套考务物料', text: '上传一次名单，可切换模板连续导出桌贴、答题卡考号贴、考场门贴与签到核验表。' },
+      { title: `${PAPER_COUNT} 种不干胶自动对版`, text: '常见 2×8、3×7、3×8、3×10 等 A4 不干胶分切纸型直接锁定行列边距，配合校准向导误差 ≤0.35mm。' },
+      { title: '照片按考号自动匹配', text: '需要人证核验座签时，拖入以准考证号或姓名命名的证件照文件夹即可自动逐行配对。' },
+      { title: '生僻字姓名不缺字', text: '自动识别学生姓名里的冷僻汉字并加载扩展字库，打印不出现方块空缺。' },
+      { title: '学生信息本机本地处理', text: '名单、身份证后几位与证件照只在本机浏览器内完成解析与排版，不上传服务器。' },
+    ],
+    faqs: [
+      {
+        q: '普通 A4 纸和不干胶标签纸分别怎么打印考场座签？',
+        a: '用普通 A4 纸时选带裁切线的考场桌贴模板（如 3 列×8 行 24 枚/页），100% 实际大小打印后沿灰线裁切；用市售 A4 不干胶纸时先选对应切数纸型，系统自动锁定边距，撕下即可贴课桌。',
+      },
+      {
+        q: 'Excel 里的准考证号和 01 座位号导入后会乱码吗？',
+        a: '不会。内置解析器读取原始单元格文本并自动保持前导零与长数字字符串，导入前也可在名单预览表里逐列检查。',
+      },
+      {
+        q: '如何避免不同考场的座签混在同一张 A4 纸上？',
+        a: '在导出与分页设置中支持按考场字段分页，每个考场自动从新页起打，发给各考场监考老师更清晰。',
+      },
+      {
+        q: '考场座签支持批量带考生证件照吗？',
+        a: '支持。选带照片位的考场座签模板，把照片文件名按准考证号或姓名命名后批量选入，系统按对应列自动逐行匹配。',
+      },
+    ],
+    relatedLinks: [
+      { label: '考场座位贴 5 步批量打印教程', to: '/guides/exam-seat-label-batch-print' },
+      { label: '一份 Excel 出桌贴、考号贴与门贴', to: '/guides/class-teacher-exam-workflow' },
+      { label: 'Excel 名单格式清理避坑', to: '/guides/excel-list-format-cleanup' },
+      { label: '浏览考场标准模板', to: '/templates/standard' },
+    ],
+  },
+  {
+    path: '/seat-card-generator',
+    shortName: '席位卡在线生成器',
+    heading: '席位卡在线生成器：婚礼与会议席卡 Excel 批量排版打印',
+    subheading:
+      '输入宾客或参会名单，批量生成中式婚礼席位卡、西式婚宴席卡、晚宴桌号卡与商务会议坐席卡。支持 A4 对折双面镜像、裁切线与多桌号字段，免费、不用注册，名单只在本机浏览器里处理。',
+    seoTitle: '席位卡在线生成器：婚礼会议席卡批量打印',
+    seoDescription:
+      `席位卡在线生成器：上传宾客 Excel 名单或直接粘贴姓名，批量排版婚礼席位卡、婚宴桌号卡与会议坐席卡打印页。支持对折双面镜像、裁切线与 ${TEMPLATE_COUNT} 款免费模板，数据只在本机浏览器本地处理。`,
+    cta: { label: '立即制作席位卡', to: '/studio?template=meetingTent' },
+    secondaryCta: { label: '去婚宴排座工具', to: '/banquet' },
+    howToName: '使用宾客名单在线批量生成席位卡并打印',
+    steps: [
+      {
+        name: '挑席位卡版式与风格',
+        text: '按场合选择中式喜庆、极简线条、商务会议、晚宴对折或立式桌号卡模板，尺寸按毫米预设好。',
+      },
+      {
+        name: '导入宾客与桌号名单',
+        text: '上传 Excel 宾客表或直接粘贴姓名，姓名、桌号、单位、职务、饮食备注等字段自动对应到卡面。',
+      },
+      {
+        name: '导出高清 PDF 打印裁折',
+        text: '每页自动附带对折中线与外框裁切线，导出 A4 PDF 后建议用 180g–250g 卡纸 100% 实际大小打印。',
+      },
+    ],
+    features: [
+      { title: '与婚宴排座表同源联动', text: '在宴会排座工具里分好圆桌或长桌后，同一份带桌号名单可直接带入工坊出配套席位卡。' },
+      { title: '对折双面自动镜像', text: '立式对折席卡自动将背面旋转 180°，对折摆上餐桌或会议桌后前后两面都能正向阅读。' },
+      { title: '长短姓名自动排版', text: '两字、三字与四字及英文宾客姓名保持居中平衡，支持手调字号、字距与中英双语行。' },
+      { title: '中式与商务多套配色', text: '红金婚宴、米白极简、深蓝商务、暗金颁奖等风格可直接在模板设计器里微调文字与边框。' },
+      { title: '纸张利用率高', text: 'A4/A5/A3 按毫米精确拼版，小尺寸席卡一页可拼 4–8 枚，自己打印或送打印店都省纸。' },
+      { title: '宾客隐私本机处理', text: '婚礼亲友名单与重要嘉宾信息只在本机浏览器内解析生成 PDF，不上传云端。' },
+    ],
+    faqs: [
+      {
+        q: '席位卡打印用多少克的纸比较合适？',
+        a: '桌面立式对折席位卡推荐 180g–250g 铜版纸、白卡纸或珠光特种纸，折后挺括不倒；放入亚克力席卡座时用 120g–160g 纸即可。',
+      },
+      {
+        q: '可以把桌号和宾客姓名一起印在席位卡上吗？',
+        a: '可以。只要 Excel 名单里包含「姓名」和「桌号」两列，在字段映射步骤把对应列连到卡片文字框，每张席卡就会自动带出宾客姓名与所在桌号。',
+      },
+      {
+        q: '临时增减宾客需要重做整套席位卡吗？',
+        a: '不需要。修改 Excel 或在名单表里增删几行后立即重新渲染，可只勾选打印新增宾客所在的那一页，模板与样式全部保留。',
+      },
+      {
+        q: '支持英文和中英双语婚礼席位卡吗？',
+        a: '支持。名单中可分别放中文名与英文名两列，或在设计器里增加副标题字段，中文字体与西文字体均可自由切换。',
+      },
+    ],
+    relatedLinks: [
+      { label: '婚礼席位卡制作完整指南', to: '/guides/wedding-place-card-guide' },
+      { label: '免费席位卡打印模板说明', to: '/guides/free-place-card-print-template' },
+      { label: '在线婚宴圆桌排座工具', to: '/banquet' },
+      { label: '席卡生成器使用教程', to: '/guides/place-card-generator-online' },
+    ],
+  },
+  {
+    path: '/badge-maker',
+    shortName: '证卡胸卡在线制作',
+    heading: '证卡胸卡在线制作：工作证、学生证、活动胸卡带照片批量打印',
+    subheading:
+      '上传员工、学生或参会人员 Excel 名单并拖入证件照文件夹，按文件名自动匹配每张证卡。内置 54×86mm 标准卡、90×125mm 展会胸卡等多种规格，带裁切线直接打印装卡套，免费、不用注册。',
+    seoTitle: '证卡胸卡在线制作：工作证学生证胸卡批量打印',
+    seoDescription:
+      '证卡胸卡在线制作工具：导入 Excel 名单与证件照文件夹，按文件名自动匹配生成工作证、学生证、访客证、展会参会胸卡打印页。支持 54×86mm 标准卡与大号挂绳胸卡，名单与照片只在本机浏览器本地处理。',
+    cta: { label: '立即批量制作证卡', to: '/studio?template=badge' },
+    secondaryCta: { label: '先看演示效果', to: '/studio?template=badge&demo=1' },
+    howToName: '上传名单与证件照批量生成工作证与活动胸卡',
+    steps: [
+      {
+        name: '选证卡或胸卡尺寸模板',
+        text: '按卡套规格选 54×86mm 竖版/横版标准卡、90×125mm 展会大号胸卡、学生证或访客证模板，也可自定义毫米宽高。',
+      },
+      {
+        name: '导入名单并匹配照片',
+        text: '上传 Excel 名单，若需带头像则批量选入以「姓名」或「工号/学号」命名的照片，系统自动逐行匹配并显示覆盖率。',
+      },
+      {
+        name: '预览核验并导出打印',
+        text: '逐页检查姓名、部门/班级、职务与头像裁剪位置，导出 A4 高清 PDF 沿裁切线裁开装入挂绳卡套，或逐张导出 PNG。',
+      },
+    ],
+    features: [
+      { title: '照片按文件名自动对应', text: '把证件照按姓名、工号或学号命名后批量导入，自动绑定到对应名单行，省去逐张插图。' },
+      { title: '标准卡套尺寸齐全', text: '覆盖 54×86mm 银行卡标准、70×100mm 中号胸牌、90×125mm 展会挂绳证，打印裁切后正好装套。' },
+      { title: '支持二维码与工号字段', text: '可在设计器里添加签到二维码或条码字段，按名单中的编号或链接每张卡独立生成。' },
+      { title: '一页多枚或逐张导图', text: '既可拼成带裁切线的 A4 矢量打印页自印，也可按人员姓名批量导出高清单张 PNG 打包 ZIP 交印厂。' },
+      { title: '企业 Logo 与配色可改', text: '内置可视化模板设计器，替换公司/学校 Logo、修改顶栏色带与角色标识（VIP/嘉宾/工作人员）。' },
+      { title: '证件照与花名册不上传', text: '员工花名册、学生信息与人像照片全部在本机浏览器内完成合成，符合学校与政企保密要求。' },
+    ],
+    faqs: [
+      {
+        q: '批量制作带照片的胸卡，照片文件应该怎么命名？',
+        a: '只要照片文件名（不含扩展名）与 Excel 里的任意一列完全一致即可，例如「张三.jpg」匹配姓名列，或「2026001.png」匹配工号/学号列；有重名时推荐用工号或学号列匹配。',
+      },
+      {
+        q: '常见的活动胸卡和工作证分别选多大尺寸？',
+        a: '公司工作证、学生证、门禁卡套多为 54×86mm（竖版或横版，A4 可拼 8–9 枚）；会议与展会挂绳胸卡常用 90×125mm 或 100×140mm（A4 可拼 4 枚），远距离也能看清姓名。',
+      },
+      {
+        q: '需要交印刷厂单张制卡怎么导出？',
+        a: '除了 A4 拼版 PDF，还支持在工坊里选择按单张标签逐枚导出 PNG 并打包成 ZIP，每张图片自动以对应人员姓名或工号命名。',
+      },
+      {
+        q: '证件照和员工名单会被传到你们服务器吗？',
+        a: '不会。图片读取、人脸区域裁剪与 PDF 合成全部在你的本机浏览器内存中执行，不产生任何名单或照片上传请求。',
+      },
+    ],
+    relatedLinks: [
+      { label: '工作证、访客证与胸卡批量指南', to: '/guides/badge-visitor-card-batch' },
+      { label: '展会参展胸卡尺寸与挂绳指南', to: '/guides/expo-badge-lanyard-guide' },
+      { label: '学生证与校园卡批量制作教程', to: '/guides/student-id-card-batch' },
+      { label: '按文件名批量匹配证件照教程', to: '/guides/batch-photo-naming-guide' },
     ],
   },
 
@@ -452,7 +629,7 @@ export const topicPages: TopicPage[] = [
     heading: 'Classroom Label Maker: Desk Tags, Cubby Labels & Name Cards',
     subheading:
       'Paste your class list once and batch every label the room needs — desk name tags, cubby labels, supply bins, name cards — sized for US Letter and ready to laminate. Free, private, no sign-up.',
-    seoTitle: 'Free Classroom Label Maker: Desk Tags & Cubby Labels',
+    seoTitle: 'Classroom Label Maker: Desk Tags & Cubby Labels',
     seoDescription:
       'Free classroom label maker: paste a class list to batch-print desk name tags, cubby labels and supply labels on US Letter. No per-name typing, data stays local.',
     cta: { label: 'Make classroom labels', to: '/en/studio' },
