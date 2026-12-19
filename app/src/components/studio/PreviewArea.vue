@@ -27,6 +27,7 @@ import {
   printAndWaitUntilDone,
 } from '@/utils/printing'
 import { copyToClipboard } from '@/utils/share'
+import { isWeChatBrowser, openWeChatExportSheet } from '@/utils/wechat'
 import type { DataRow } from '@/types/template'
 import {
   adaptiveRasterScale,
@@ -145,12 +146,65 @@ const ZOOM_OPTIONS = computed<SelectOption[]>(() => [
   { value: '2', label: '200%' },
 ])
 
-/** 小屏（<sm）：预览默认「适应单枚」、导出弹窗高级选项默认折叠 */
+/** 小屏（<sm）：导出弹窗高级选项默认折叠；预览全端默认「适应宽度」保证手机/微信 0 横滑看到整页效果 */
 const isSmallViewport =
   typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 639px)').matches
-const zoomMode = ref(isSmallViewport ? 'fitLabel' : 'fit')
-/** <xl（1280）把低频显示选项（裁切线/高亮缺失/裁切排序/对折双联/打印校准）收进「显示选项」，避免 640–1279 工具栏折成三四行 */
+const zoomMode = ref('fit')
+const displayOptionsRef = ref<HTMLElement | null>(null)
 const displayOptionsOpen = ref(false)
+const mobileOptionsOpen = ref(false)
+
+function stepZoom(dir: -1 | 1) {
+  const numericSteps = [0.5, 0.75, 1, 1.5, 2]
+  const cur = scale.value
+  if (dir > 0) {
+    const next = numericSteps.find((v) => v > cur + 0.04) ?? numericSteps[numericSteps.length - 1]!
+    zoomMode.value = String(next)
+  } else {
+    const prev = [...numericSteps].reverse().find((v) => v < cur - 0.04) ?? numericSteps[0]!
+    zoomMode.value = String(prev)
+  }
+}
+
+function onToolbarDocClick(e: MouseEvent) {
+  if (displayOptionsOpen.value && displayOptionsRef.value && !displayOptionsRef.value.contains(e.target as Node)) {
+    displayOptionsOpen.value = false
+  }
+}
+
+function onPreviewKeydown(e: KeyboardEvent) {
+  if (exportChoiceOpen.value || calibrationOpen.value || duplexGuideOpen.value || editRow.value) return
+  const target = e.target as HTMLElement | null
+  const editing =
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+    if (workspace.excel.rows.length) {
+      e.preventDefault()
+      openExportChoice('print')
+    }
+    return
+  }
+  if (editing || e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.key === 'Escape') {
+    displayOptionsOpen.value = false
+    mobileOptionsOpen.value = false
+  } else if (e.key === 'ArrowLeft' && workspace.previewPage > 1) {
+    workspace.previewPage--
+  } else if (e.key === 'ArrowRight' && workspace.previewPage < workspace.totalPages) {
+    workspace.previewPage++
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', onToolbarDocClick)
+  window.addEventListener('keydown', onPreviewKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onToolbarDocClick)
+  window.removeEventListener('keydown', onPreviewKeydown)
+})
 const displayOptionsActiveCount = computed(() =>
   [
     workspace.showCutLines,
@@ -642,12 +696,25 @@ async function rebuildHost() {
   await nextTick()
 }
 
-function openExportChoice(action: 'pdf' | 'print' | 'png') {
+function openExportChoiceDirect(action: 'pdf' | 'print' | 'png') {
   if (!workspace.excel.rows.length) return
   pendingAction.value = action
   unmappedAcknowledged.value = false
   duplicateAcknowledged.value = false
   exportChoiceOpen.value = true
+}
+
+function openExportChoice(action: 'pdf' | 'print' | 'png') {
+  if (!workspace.excel.rows.length) return
+  // 微信内置浏览器下载 PDF 受限：点击 PDF/打印时弹专属三路分流抽屉（长按存高清图 / 复制发电脑 / 浏览器打开）
+  if (isWeChatBrowser() && action !== 'png') {
+    openWeChatExportSheet({
+      onExportPng: () => openExportChoiceDirect('png'),
+      onContinuePdf: () => openExportChoiceDirect(action),
+    })
+    return
+  }
+  openExportChoiceDirect(action)
 }
 
 /** 无水印导出：配额只在导出成功后消耗，失败/取消不扣次数 */
@@ -1061,289 +1128,210 @@ const hintKey = ref<HintKey | null>(null)
 </script>
 
 <template>
-  <section class="flex h-full flex-col">
+  <section class="relative flex h-full min-h-0 flex-col overflow-hidden">
+    <!-- 单行精密工具栏：桌面端 48px 容纳文档信息 + 画布选项弹层 + 唯一主 CTA「导出 PDF」；移动端压缩为轻巧 36px 摘要条 -->
     <div
       ref="toolbarEl"
-      class="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-card backdrop-blur sm:px-4"
+      class="no-print sticky top-0 z-20 flex h-9 shrink-0 items-center justify-between gap-2 border-b border-slate-900/[0.07] bg-white/95 px-3 backdrop-blur-md md:h-12 md:px-4"
       data-testid="preview-toolbar"
     >
-      <div class="flex min-w-0 flex-wrap items-center gap-2 md:max-xl:contents" data-testid="preview-toolbar-left">
-        <div class="flex items-center gap-1.5 text-xs">
-          <span
-            class="rounded-full bg-slate-100 px-2.5 py-1 font-bold whitespace-nowrap text-slate-600 md:max-lg:hidden xl:hidden"
-            data-testid="preview-toolbar-summary"
-          >
-            {{ toolbarSummary }}
-          </span>
-          <span
-            v-if="workspace.excel.rows.length"
-            class="hidden rounded-full bg-brand-50 px-2.5 py-1 font-bold text-brand-700 xl:inline"
-          >
-            {{ workspace.excel.rows.length }} {{ t('个标签') }}
-          </span>
-          <span
-            v-if="workspace.totalPages > 0"
-            class="hidden rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600 xl:inline"
-          >
-            {{ workspace.totalPages }} {{ t('页') }}
-          </span>
-          <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 font-bold text-slate-600 xl:inline">
-            {{ currentPaperLabel }}
-          </span>
-        </div>
-
-        <div v-if="workspace.totalPages > 0" class="flex items-center gap-1.5">
+      <div class="flex min-w-0 items-center gap-2" data-testid="preview-toolbar-left">
+        <span class="hidden max-w-36 truncate text-sm font-semibold tracking-tight text-slate-900 2xl:inline">
+          {{ t(workspace.template.name) }}
+        </span>
+        <span class="hidden h-3.5 w-px bg-slate-200 2xl:inline-block" aria-hidden="true"></span>
+        <span
+          class="truncate text-xs font-medium tabular-nums text-slate-600"
+          data-testid="preview-toolbar-summary"
+        >
+          {{ toolbarSummary }}
+        </span>
+        <span
+          v-if="workspace.isDemoData"
+          class="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700"
+          data-testid="studio-demo-pill"
+        >
+          <span>{{ t('演示数据') }}</span>
           <button
             type="button"
-            class="btn btn-secondary btn-sm !px-2 max-sm:min-h-9 max-sm:min-w-9"
-            :aria-label="t('上一页')"
-            :disabled="workspace.previewPage <= 1"
-            @click="workspace.previewPage--"
+            class="cursor-pointer font-semibold text-brand-600 hover:text-brand-800 hover:underline"
+            @click="workspace.clearData()"
           >
-            <svg
-              class="size-3.5"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m10 4-4 4 4 4" />
-            </svg>
+            {{ t('清空') }}
           </button>
-          <div class="flex items-center gap-1 text-xs text-slate-600">
-            <input
-              v-model="pageInput"
-              type="number"
-              min="1"
-              :max="workspace.totalPages"
-              :aria-label="t('跳转到页码')"
-              class="input-field w-14 text-center max-sm:min-h-9"
-              @change="jumpToPage"
-              @keyup.enter="jumpToPage"
-            />
-            <span>/ {{ workspace.totalPages }}</span>
-          </div>
-          <button
-            type="button"
-            class="btn btn-secondary btn-sm !px-2 max-sm:min-h-9 max-sm:min-w-9"
-            :aria-label="t('下一页')"
-            :disabled="workspace.previewPage >= workspace.totalPages"
-            @click="workspace.previewPage++"
-          >
-            <svg
-              class="size-3.5"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m6 4 4 4-4 4" />
-            </svg>
-          </button>
-        </div>
+        </span>
       </div>
 
-      <div class="ml-auto flex flex-wrap items-center gap-2 md:max-xl:contents">
-        <SelectField
-          v-model="zoomMode"
-          class="w-20 md:max-lg:hidden xl:w-24"
-          size="sm"
-          :options="ZOOM_OPTIONS"
-          data-testid="preview-zoom-select"
-        />
-        <button
-          type="button"
-          class="btn btn-secondary btn-sm min-h-9 xl:hidden"
-          data-testid="display-options-toggle"
-          :aria-expanded="displayOptionsOpen"
-          @click="displayOptionsOpen = !displayOptionsOpen"
-        >
-          {{ t('显示选项') }}<span
-            v-if="displayOptionsActiveCount"
-            class="ml-0.5 rounded-full bg-brand-100 px-1.5 text-[11px] font-bold text-brand-700"
-          >{{ displayOptionsActiveCount }}</span>
-          <svg
-            class="size-3 transition-transform"
-            :class="{ 'rotate-180': displayOptionsOpen }"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </button>
-        <div
-          class="w-full flex-wrap items-center gap-2 xl:contents"
-          :class="displayOptionsOpen ? 'flex' : 'hidden'"
-          data-testid="display-options-panel"
-        >
-        <div
-          class="hidden w-full items-center gap-2 text-xs md:max-lg:flex"
-          data-testid="display-options-md-row"
-        >
-          <SelectField
-            v-model="zoomMode"
-            class="md:max-lg:w-24"
-            size="sm"
-            :options="ZOOM_OPTIONS"
-            data-testid="preview-zoom-select-md"
-          />
-          <span
-            class="rounded-full bg-slate-100 px-2.5 py-1 font-bold whitespace-nowrap text-slate-600"
-            data-testid="display-options-md-summary"
-          >
-            {{ toolbarSummary }}
-          </span>
-        </div>
-        <CheckboxField
-          v-model="workspace.showCutLines"
-          class="text-xs font-semibold text-slate-600"
-          :label="t('裁切线')"
-        />
-        <CheckboxField
-          v-model="workspace.highlightMissing"
-          tone="amber"
-          class="text-xs font-semibold text-slate-600"
-          :label="t('高亮缺失')"
-        />
-        <span
-          v-if="workspace.totalPages > 1 || workspace.cutStackSort"
-          class="flex items-center gap-0.5"
-        >
-          <CheckboxField
-            v-model="workspace.cutStackSort"
-            class="text-xs font-semibold text-slate-600"
-            :title="HINTS.cutSort.text"
-            :label="t('裁切排序')"
-          />
+      <!-- 桌面端右侧动作区：次级动作一律去边框轻盈排列，右侧唯一实心主 CTA 为「导出 PDF」 -->
+      <div class="hidden shrink-0 items-center gap-1 md:flex">
+        <div ref="displayOptionsRef" class="relative">
           <button
             type="button"
-            class="grid size-4 place-items-center rounded-full text-slate-600 hover:text-slate-600"
-            :aria-label="t('裁切排序说明')"
-            @click="hintKey = 'cutSort'"
+            class="btn btn-ghost btn-sm"
+            :class="displayOptionsOpen ? 'bg-slate-900/[0.06] text-slate-900' : ''"
+            data-testid="display-options-toggle"
+            :aria-expanded="displayOptionsOpen"
+            @click.stop="displayOptionsOpen = !displayOptionsOpen"
           >
-            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="8" cy="8" r="6.4" />
-              <path d="M6.4 6.2a1.6 1.6 0 1 1 2.4 1.4c-.5.3-.8.6-.8 1.2m0 2h.01" />
+            <svg
+              class="size-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
             </svg>
+            <span>{{ t('显示选项') }}</span>
+            <span
+              v-if="displayOptionsActiveCount"
+              class="rounded bg-brand-50 px-1 text-[10px] font-semibold tabular-nums text-brand-700"
+            >{{ displayOptionsActiveCount }}</span>
           </button>
-        </span>
-        <span v-if="workspace.hasMirrorFields" class="flex items-center gap-0.5">
-          <CheckboxField
-            v-model="workspace.showMirror"
-            class="text-xs font-semibold text-slate-600"
-            :title="HINTS.mirror.text"
-            :label="t('对折双联（镜像）')"
-          />
-          <button
-            type="button"
-            class="grid size-4 place-items-center rounded-full text-slate-600 hover:text-slate-600"
-            :aria-label="t('对折双联说明')"
-            @click="hintKey = 'mirror'"
+
+          <!-- 画布选项悬浮面板：收纳低频开关与打印校准，永不撑高工具栏 -->
+          <div
+            v-if="displayOptionsOpen"
+            class="absolute right-0 top-full z-40 mt-1.5 w-64 rounded-xl border border-slate-900/[0.08] bg-white p-3.5 shadow-pop"
+            data-testid="display-options-panel"
           >
-            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="8" cy="8" r="6.4" />
-              <path d="M6.4 6.2a1.6 1.6 0 1 1 2.4 1.4c-.5.3-.8.6-.8 1.2m0 2h.01" />
-            </svg>
-          </button>
-        </span>
-        <button
-          type="button"
-          class="btn btn-secondary btn-sm max-sm:min-h-9"
-          :title="calibrationStore.active ? t('打印校准已生效：导出与打印自动应用偏移/缩放补偿') : t('打印跑偏、尺寸不准？打印一页标尺校准页，量两下即可全局补偿')"
-          @click="calibrationOpen = true"
-        >
-          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 17 17 3l4 4L7 21H3v-4zM14 6l4 4M9 11l1.5 1.5M11.5 8.5 13 10" />
-          </svg>
-          {{ t('打印校准') }}<span
-            v-if="calibrationStore.active"
-            class="ml-0.5 size-1.5 rounded-full bg-emerald-500"
-            :aria-label="t('校准已生效')"
-          ></span>
-        </button>
+            <p class="mb-2.5 text-[11px] font-semibold tracking-wide text-slate-400">
+              {{ t('画布与排版选项') }}
+            </p>
+            <div class="space-y-2.5">
+              <CheckboxField
+                v-model="workspace.showCutLines"
+                class="text-xs font-medium text-slate-700"
+                :label="t('裁切线')"
+              />
+              <CheckboxField
+                v-model="workspace.highlightMissing"
+                tone="amber"
+                class="text-xs font-medium text-slate-700"
+                :label="t('高亮缺失')"
+              />
+              <div
+                v-if="workspace.totalPages > 1 || workspace.cutStackSort"
+                class="flex items-center justify-between gap-1"
+              >
+                <CheckboxField
+                  v-model="workspace.cutStackSort"
+                  class="text-xs font-medium text-slate-700"
+                  :title="HINTS.cutSort.text"
+                  :label="t('裁切排序')"
+                />
+                <button
+                  type="button"
+                  class="grid size-5 place-items-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  :aria-label="t('裁切排序说明')"
+                  @click="hintKey = 'cutSort'; displayOptionsOpen = false"
+                >
+                  <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="8" r="6.4" />
+                    <path d="M6.4 6.2a1.6 1.6 0 1 1 2.4 1.4c-.5.3-.8.6-.8 1.2m0 2h.01" />
+                  </svg>
+                </button>
+              </div>
+              <div v-if="workspace.hasMirrorFields" class="flex items-center justify-between gap-1">
+                <CheckboxField
+                  v-model="workspace.showMirror"
+                  class="text-xs font-medium text-slate-700"
+                  :title="HINTS.mirror.text"
+                  :label="t('对折双联（镜像）')"
+                />
+                <button
+                  type="button"
+                  class="grid size-5 place-items-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  :aria-label="t('对折双联说明')"
+                  @click="hintKey = 'mirror'; displayOptionsOpen = false"
+                >
+                  <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="8" r="6.4" />
+                    <path d="M6.4 6.2a1.6 1.6 0 1 1 2.4 1.4c-.5.3-.8.6-.8 1.2m0 2h.01" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="mt-3 border-t border-slate-100 pt-2.5">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm w-full justify-between"
+                :title="calibrationStore.active ? t('打印校准已生效：导出与打印自动应用偏移/缩放补偿') : t('打印跑偏、尺寸不准？打印一页标尺校准页，量两下即可全局补偿')"
+                @click="calibrationOpen = true; displayOptionsOpen = false"
+              >
+                <span class="inline-flex items-center gap-1.5">
+                  <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17 17 3l4 4L7 21H3v-4zM14 6l4 4M9 11l1.5 1.5M11.5 8.5 13 10" />
+                  </svg>
+                  {{ t('打印校准') }}
+                </span>
+                <span
+                  v-if="calibrationStore.active"
+                  class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
+                  :aria-label="t('校准已生效')"
+                >{{ t('已启用') }}</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <span class="hidden h-5 w-px bg-slate-200 xl:block" aria-hidden="true"></span>
+
+        <span class="mx-0.5 h-4 w-px bg-slate-200" aria-hidden="true"></span>
+
         <button
           type="button"
-          class="btn btn-primary btn-sm relative max-sm:min-h-9"
+          class="btn btn-ghost btn-sm"
           :aria-label="`${t('打印')} / ${t('矢量 PDF')}`"
           :title="t('直接打印或交印刷厂（文字可选中、最清晰）：经浏览器打印对话框输出，选「另存为 PDF」即得矢量 PDF；直接打印请用对应纸张、无边距、缩放 100%')"
           :disabled="!workspace.excel.rows.length"
           @click="openExportChoice('print')"
         >
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3m-10-3h10v7H7v-7z" />
           </svg>
-          {{ t('打印') }}<span class="hidden sm:inline md:max-xl:hidden"> / {{ t('矢量 PDF') }}</span>
+          <span>{{ t('打印') }}</span><span class="hidden 2xl:inline text-slate-400">/ {{ t('矢量 PDF') }}</span>
         </button>
+
         <button
           type="button"
-          class="btn btn-secondary btn-sm relative whitespace-nowrap max-sm:min-h-9"
-          data-testid="export-pdf-button"
-          :aria-label="`${t('图片版 PDF')}${t('（推荐）')}`"
-          :title="t('发给别人打印的 PDF（保留排版，文件较大）：逐页渲染为高清图片后合成，任何设备打开都一致；文字不可选中，如需矢量文字请用「打印 / 矢量 PDF」')"
-          :disabled="!workspace.excel.rows.length || workspace.loading.active"
-          @click="openExportChoice('pdf')"
-        >
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16" />
-          </svg>
-          <span class="md:hidden xl:inline">{{ t('图片版 PDF') }}</span><span class="hidden md:inline xl:hidden">PDF</span><span class="hidden md:inline md:max-xl:hidden">{{ t('（推荐）') }}</span>
-          <span
-            v-if="!sharePromptVisible"
-            class="ml-1 whitespace-nowrap rounded-full px-1.5 py-px text-[11px] font-semibold"
-            :class="exportBadge.cls"
-            :title="exportBadgeTitle"
-            data-testid="export-quota-badge"
-          >{{ exportBadge.text }}</span>
-        </button>
-        <button
-          type="button"
-          class="btn btn-secondary btn-sm max-sm:min-h-9"
+          class="btn btn-ghost btn-sm"
           data-testid="export-png-button"
           :aria-label="t('图片 PNG')"
           :title="t('发群/发朋友圈的图片（每张一图，多张打包 zip）：每一张标签单独成图；电子座签模板支持精确 800×480 像素输出')"
           :disabled="!workspace.excel.rows.length || workspace.loading.active"
           @click="openExportChoice('png')"
         >
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2" />
             <circle cx="8.5" cy="8.5" r="1.5" />
             <path d="m21 15-5-5L5 21" />
           </svg>
-          <span class="md:hidden xl:inline">{{ t('图片 PNG') }}</span><span class="hidden md:inline xl:hidden">PNG</span>
+          <span class="hidden 2xl:inline">{{ t('图片 PNG') }}</span>
+          <span class="2xl:hidden">PNG</span>
+        </button>
+
+        <!-- 唯一实心主 CTA：导出图片版 PDF（推荐） -->
+        <button
+          type="button"
+          class="btn btn-primary btn-sm ml-1 whitespace-nowrap"
+          data-testid="export-pdf-button"
+          :aria-label="`${t('图片版 PDF')}${t('（推荐）')}`"
+          :title="t('发给别人打印的 PDF（保留排版，文件较大）：逐页渲染为高清图片后合成，任何设备打开都一致；文字不可选中，如需矢量文字请用「打印 / 矢量 PDF」')"
+          :disabled="!workspace.excel.rows.length || workspace.loading.active"
+          @click="openExportChoice('pdf')"
+        >
+          <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16" />
+          </svg>
+          <span>{{ t('导出 PDF') }}</span>
+          <span
+            v-if="!sharePromptVisible"
+            class="ml-0.5 rounded bg-white/20 px-1.5 py-px text-[10px] font-semibold tabular-nums text-white"
+            :title="exportBadgeTitle"
+            data-testid="export-quota-badge"
+          >{{ exportBadge.text }}</span>
         </button>
       </div>
     </div>
@@ -1352,7 +1340,7 @@ const hintKey = ref<HintKey | null>(null)
       v-if="unmappedBannerVisible"
       data-testid="unmapped-preview-banner"
       role="status"
-      class="no-print mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900"
+      class="no-print mx-3 mt-2.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-amber-200/90 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 md:mx-4"
     >
       <p class="min-w-0 flex-1">
         {{ t('有 {n} 个字段未匹配到名单列，导出时会留空').replace('{n}', String(unmappedNotice!.count)) }}
@@ -1383,7 +1371,7 @@ const hintKey = ref<HintKey | null>(null)
 
     <div
       v-if="sharePromptVisible"
-      class="no-print mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3 py-2.5"
+      class="no-print mx-3 mt-2.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-3 py-2.5 md:mx-4"
     >
       <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white">
         <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1432,6 +1420,7 @@ const hintKey = ref<HintKey | null>(null)
       </div>
     </div>
 
+    <!-- 沉浸式工坊画布区（沉稳中性冷灰底面，让纯白实体纸张与裁切线成为视觉主角） -->
     <div
       ref="previewContainer"
       tabindex="0"
@@ -1439,7 +1428,7 @@ const hintKey = ref<HintKey | null>(null)
       data-testid="preview-scroll"
       @scroll.passive="onPreviewInteract"
       @click="onPreviewInteract"
-      class="no-print relative mt-3 flex-1 overflow-auto rounded-lg border border-slate-200/80 bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] bg-slate-100/70 bg-[size:16px_16px] p-3 shadow-[inset_0_1px_3px_rgba(15,23,42,0.05)]"
+      class="no-print studio-canvas-surface relative min-h-0 flex-1 overflow-auto p-3 pb-6 md:p-6 md:pb-20"
     >
       <div v-if="!workspace.excel.rows.length" class="flex h-full items-center justify-center py-12">
         <div class="max-w-xs text-center">
@@ -1472,7 +1461,7 @@ const hintKey = ref<HintKey | null>(null)
         <div
           v-if="editOneHintVisible"
           data-testid="edit-one-hint"
-          class="absolute top-2 left-2 z-10 flex max-w-xs items-start gap-2 rounded-lg border border-brand-200 bg-white/95 px-3 py-2.5 shadow-pop backdrop-blur"
+          class="fixed right-4 bottom-16 z-30 flex max-w-xs items-start gap-2 rounded-xl border border-slate-900/[0.08] bg-white/95 px-3.5 py-2.5 shadow-float backdrop-blur-md max-md:hidden"
         >
           <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600">
             <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1519,6 +1508,196 @@ const hintKey = ref<HintKey | null>(null)
             />
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 桌面端画布底部居中悬浮控制条（Figma/Canva 范式：翻页 + 缩放，彻底解放顶部工具栏） -->
+    <div
+      v-if="workspace.excel.rows.length"
+      class="no-print pointer-events-auto absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/92 px-2 py-1 shadow-float backdrop-blur-md md:flex"
+      data-testid="canvas-floating-bar"
+    >
+      <template v-if="workspace.totalPages > 0">
+        <button
+          type="button"
+          class="grid size-7 cursor-pointer place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35"
+          :aria-label="t('上一页')"
+          :disabled="workspace.previewPage <= 1"
+          @click="workspace.previewPage--"
+        >
+          <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m10 4-4 4 4 4" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-1 px-1 text-xs font-medium tabular-nums text-slate-600">
+          <input
+            v-model="pageInput"
+            type="number"
+            min="1"
+            :max="workspace.totalPages"
+            :aria-label="t('跳转到页码')"
+            class="w-9 rounded-md border border-transparent bg-slate-900/[0.04] py-0.5 text-center text-xs font-semibold tabular-nums text-slate-800 outline-none focus:border-brand-400 focus:bg-white"
+            @change="jumpToPage"
+            @keyup.enter="jumpToPage"
+          />
+          <span class="text-slate-400">/</span>
+          <span>{{ workspace.totalPages }}</span>
+        </div>
+        <button
+          type="button"
+          class="grid size-7 cursor-pointer place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35"
+          :aria-label="t('下一页')"
+          :disabled="workspace.previewPage >= workspace.totalPages"
+          @click="workspace.previewPage++"
+        >
+          <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 4 4 4-4 4" />
+          </svg>
+        </button>
+        <span class="mx-1 h-4 w-px bg-slate-200" aria-hidden="true"></span>
+      </template>
+      <button
+        type="button"
+        class="grid size-7 cursor-pointer place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900"
+        :aria-label="t('缩小预览')"
+        @click="stepZoom(-1)"
+      >
+        <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 8h8" />
+        </svg>
+      </button>
+      <SelectField
+        v-model="zoomMode"
+        class="w-24"
+        size="sm"
+        :options="ZOOM_OPTIONS"
+        data-testid="preview-zoom-select"
+      />
+      <button
+        type="button"
+        class="grid size-7 cursor-pointer place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900"
+        :aria-label="t('放大预览')"
+        @click="stepZoom(1)"
+      >
+        <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M8 4v8M4 8h8" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 移动端 / 微信端吸底拇指操作栏（56px + 安全区，告别 4 行折行工具栏与吸顶裁切） -->
+    <div
+      class="no-print relative z-20 flex shrink-0 items-center justify-between gap-2 border-t border-slate-900/[0.08] bg-white/95 px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden"
+      data-testid="mobile-preview-bar"
+    >
+      <!-- 向上展开的移动端显示/缩放抽屉 -->
+      <div
+        v-if="mobileOptionsOpen"
+        class="absolute right-3 bottom-full left-3 mb-2 rounded-2xl border border-slate-900/[0.08] bg-white p-4 shadow-pop"
+      >
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-800">{{ t('画布与排版选项') }}</span>
+          <button
+            type="button"
+            class="text-xs font-medium text-slate-500"
+            @click="mobileOptionsOpen = false"
+          >
+            {{ t('收起') }}
+          </button>
+        </div>
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <span class="text-xs font-medium text-slate-600">{{ t('缩放比例') }}</span>
+          <SelectField v-model="zoomMode" class="w-32" size="sm" :options="ZOOM_OPTIONS" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <CheckboxField v-model="workspace.showCutLines" class="text-xs font-medium text-slate-700" :label="t('裁切线')" />
+          <CheckboxField v-model="workspace.highlightMissing" tone="amber" class="text-xs font-medium text-slate-700" :label="t('高亮缺失')" />
+          <CheckboxField
+            v-if="workspace.totalPages > 1 || workspace.cutStackSort"
+            v-model="workspace.cutStackSort"
+            class="text-xs font-medium text-slate-700"
+            :label="t('裁切排序')"
+          />
+          <CheckboxField
+            v-if="workspace.hasMirrorFields"
+            v-model="workspace.showMirror"
+            class="text-xs font-medium text-slate-700"
+            :label="t('对折双联（镜像）')"
+          />
+        </div>
+        <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm flex-1"
+            @click="calibrationOpen = true; mobileOptionsOpen = false"
+          >
+            {{ t('打印校准') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm flex-1"
+            :disabled="!workspace.excel.rows.length"
+            @click="mobileOptionsOpen = false; openExportChoice('print')"
+          >
+            {{ t('打印') }} / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <template v-if="workspace.totalPages > 1">
+          <button
+            type="button"
+            class="grid size-9 place-items-center rounded-lg border border-slate-900/10 text-slate-600 disabled:opacity-35"
+            :aria-label="t('上一页')"
+            :disabled="workspace.previewPage <= 1"
+            @click="workspace.previewPage--"
+          >
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 4-4 4 4 4" /></svg>
+          </button>
+          <span class="min-w-9 text-center text-xs font-semibold tabular-nums text-slate-700">
+            {{ workspace.previewPage }}/{{ workspace.totalPages }}
+          </span>
+          <button
+            type="button"
+            class="grid size-9 place-items-center rounded-lg border border-slate-900/10 text-slate-600 disabled:opacity-35"
+            :aria-label="t('下一页')"
+            :disabled="workspace.previewPage >= workspace.totalPages"
+            @click="workspace.previewPage++"
+          >
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4" /></svg>
+          </button>
+        </template>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm min-h-9 px-2"
+          :aria-expanded="mobileOptionsOpen"
+          @click="mobileOptionsOpen = !mobileOptionsOpen"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+          </svg>
+          <span>{{ t('选项') }}</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm min-h-9 px-2.5"
+          :disabled="!workspace.excel.rows.length || workspace.loading.active"
+          @click="openExportChoice('png')"
+        >
+          PNG
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm min-h-9 px-3.5"
+          :disabled="!workspace.excel.rows.length || workspace.loading.active"
+          @click="openExportChoice('pdf')"
+        >
+          {{ t('导出 PDF') }}
+        </button>
       </div>
     </div>
 

@@ -15,13 +15,14 @@ import { setLocale } from '@/i18n'
 
 const CJK = /[\u4e00-\u9fff]/
 
-/** 允许残留的中文：语言切换入口与 ICP 备案号 */
+/** 允许残留的中文：语言切换入口、ICP 备案号与公安联网备案号 */
 function stripWhitelist(text: string): string {
   return text
     .replace(/切换到中文/g, '')
     .replace(/中文/g, '')
     .replace(/[\u4e00-\u9fff]ICP备\s*\d+号(-\d+)?/g, '')
     .replace(/[\u4e00-\u9fff]{1,2}ICP[^\s<]*/g, '')
+    .replace(/[\u4e00-\u9fff]公网安备\s*\d+号/g, '')
 }
 
 function attrValues(html: string, attr: string): string[] {

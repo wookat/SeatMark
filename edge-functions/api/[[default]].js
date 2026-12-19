@@ -1974,28 +1974,33 @@ async function handleRequest(context) {
 
   // ----- 访客统计（自建口径：IP+日去重，按国家/一级页面计数，不受广告拦截与 GFW 影响） -----
   if (path === '/api/analytics/pv' && method === 'POST') {
-    // IP + 日去重：同客户端当日重复上报只计一次（NAT 共享出口会低估，与 share/visit 同口径）
-    const ipHash = await sha256Hex(clientIp(request))
-    const dedupeKey = `pvdedupe:${ipHash}:${today()}`
-    if (await kv.get(dedupeKey)) {
+    // 统计写入属于旁路遥测：边缘存储瞬态波动时静默降级返回 200，避免污染前端控制台
+    try {
+      // IP + 日去重：同客户端当日重复上报只计一次（NAT 共享出口会低估，与 share/visit 同口径）
+      const ipHash = await sha256Hex(clientIp(request))
+      const dedupeKey = `pvdedupe:${ipHash}:${today()}`
+      if (await kv.get(dedupeKey)) {
+        return json({ ok: true, counted: false }, 200, storageHeader)
+      }
+      await kv.put(dedupeKey, '1', dailyTtl)
+
+      const cc = pvCountryCode(request)
+      const page = pvPageKey((await readBody())?.path)
+      const date = today()
+      await deferWrite(async () => {
+        for (const key of [
+          `ana:pv:${date}:total`,
+          `ana:pv:${date}:cc:${cc}`,
+          `ana:pv:${date}:p:${page}`,
+        ]) {
+          const n = await getCounter(kv, key)
+          await kv.put(key, String(n + 1), anaTtl)
+        }
+      })
+      return json({ ok: true, counted: true, country: cc }, 200, storageHeader)
+    } catch {
       return json({ ok: true, counted: false }, 200, storageHeader)
     }
-    await kv.put(dedupeKey, '1', dailyTtl)
-
-    const cc = pvCountryCode(request)
-    const page = pvPageKey((await readBody())?.path)
-    const date = today()
-    await deferWrite(async () => {
-      for (const key of [
-        `ana:pv:${date}:total`,
-        `ana:pv:${date}:cc:${cc}`,
-        `ana:pv:${date}:p:${page}`,
-      ]) {
-        const n = await getCounter(kv, key)
-        await kv.put(key, String(n + 1), anaTtl)
-      }
-    })
-    return json({ ok: true, counted: true, country: cc }, 200, storageHeader)
   }
 
   // ----- 团队版预订 -----
@@ -2028,7 +2033,12 @@ async function handleRequest(context) {
     const cacheHeader = { ...storageHeader, 'Cache-Control': ANNOUNCEMENT_CACHE_CONTROL }
     // 账号服务可用性随公告一并下发：首页等匿名页面不额外探测 /api/auth/me 也能收起「注册送 7 天」利益点
     const authService = hasAuthSecret(env) || isDevAllowed(env) ? 'ok' : 'auth_secret_missing'
-    const raw = await kv.get('announcement')
+    let raw = null
+    try {
+      raw = await kv.get('announcement')
+    } catch {
+      raw = null
+    }
     let res
     if (!raw) res = json({ announcement: null, authService }, 200, cacheHeader)
     else {

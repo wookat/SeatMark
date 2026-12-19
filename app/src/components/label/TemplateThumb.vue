@@ -58,6 +58,11 @@ onMounted(() => {
     revealed.value = true
     return
   }
+  const rect = container.value.getBoundingClientRect()
+  if (rect.width > 0 && rect.top < window.innerHeight + 900) {
+    revealed.value = true
+    return
+  }
   observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {

@@ -7,6 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import FitSuggestionBanner from '@/components/studio/FitSuggestionBanner.vue'
 import QuotaLimitDialog from '@/components/ui/QuotaLimitDialog.vue'
 import WeChatGuideOverlay from '@/components/ui/WeChatGuideOverlay.vue'
+import { closeWeChatExportSheet, openWeChatExportSheet } from '@/utils/wechat'
 import { findLabelPaper } from '@/data/labelPapers'
 import { setLocale } from '@/i18n'
 import { QUOTA_USER_DAILY, useQuotaStore } from '@/stores/quota'
@@ -149,37 +150,47 @@ describe('第 341 轮：FitSuggestionBanner 与 paperFit 展示层翻译', () =>
   })
 })
 
-describe('第 341 轮：WeChatGuideOverlay 英文化', () => {
+describe('第 341 轮：WeChatGuideOverlay 英文化（按需导出底单）', () => {
   afterEach(async () => {
+    closeWeChatExportSheet()
     vi.unstubAllGlobals()
     sessionStorage.clear()
     await setLocale('zh')
   })
 
   function mountInWeChat() {
+    setActivePinia(createPinia())
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 MicroMessenger/8.0' })
     return mount(WeChatGuideOverlay, { global: { stubs: { Teleport: true } } })
   }
 
-  it('en：标题/说明/按钮/aria-label 无 CJK', async () => {
+  it('en：挂载不阻断浏览；按需唤起后标题/说明/按钮/aria-label 无 CJK', async () => {
     await setLocale('en')
-    sessionStorage.clear()
     const w = mountInWeChat()
+    await w.vm.$nextTick()
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+
+    openWeChatExportSheet({ onExportPng: vi.fn() })
     await w.vm.$nextTick()
     expect(w.find('[role="dialog"]').exists()).toBe(true)
-    expect(w.text()).toContain('You are viewing SeatMark inside WeChat')
-    expect(w.text()).toContain('Got it, keep browsing')
+    expect(w.text()).toContain('Export and print in WeChat')
+    expect(w.text()).toContain('Export HD images (PNG)')
     expect(w.text()).not.toMatch(CJK)
-    expect(ariaLabels(w.html())).toContain('WeChat in-app browser notice')
+    expect(ariaLabels(w.html())).toContain('WeChat export and print guide')
   })
 
-  it('zh：文案与现状一致', async () => {
+  it('zh：挂载不阻断浏览；按需唤起后展示 PNG / 发电脑 / 系统浏览器三路径', async () => {
     await setLocale('zh')
-    sessionStorage.clear()
     const w = mountInWeChat()
     await w.vm.$nextTick()
-    expect(w.text()).toContain('你正在微信中打开 SeatMark')
-    expect(w.text()).toContain('我知道了，继续浏览')
-    expect(ariaLabels(w.html())).toContain('微信内浏览提示')
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+
+    openWeChatExportSheet({ onExportPng: vi.fn() })
+    await w.vm.$nextTick()
+    expect(w.find('[role="dialog"]').exists()).toBe(true)
+    expect(w.text()).toContain('微信内导出与打印')
+    expect(w.text()).toContain('导出高清图片（PNG）')
+    expect(w.text()).toContain('复制链接发到电脑打印')
+    expect(ariaLabels(w.html())).toContain('微信内导出与打印指引')
   })
 })

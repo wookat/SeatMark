@@ -414,7 +414,8 @@ describe('第 358 轮：<md 预览按钮并入底部操作条 + 反馈 FAB 页�
     wrapper.unmount()
   })
 
-  it('FeedbackButton：页脚进入视口且页面可滚动时淡出（opacity-0 + aria-hidden），离开视口恢复', async () => {
+  it('FeedbackButton：页脚进入视口且页面可滚动时淡出（opacity-60 + size-9），离开视口恢复', async () => {
+    vi.useFakeTimers()
     const footer = document.createElement('footer')
     document.body.appendChild(footer)
     Object.defineProperty(document.documentElement, 'scrollHeight', { value: 3000, configurable: true })
@@ -429,6 +430,7 @@ describe('第 358 轮：<md 预览按钮并入底部操作条 + 反馈 FAB 页�
     expect(btn.attributes('data-footer-visible')).toBe('false')
 
     intersect(footer, true)
+    vi.advanceTimersByTime(200)
     await fab.vm.$nextTick()
     expect(btn.attributes('data-footer-visible')).toBe('true')
     // 页脚区收缩为半透明小圆钮，可点可及、不挡页脚链接
@@ -438,12 +440,14 @@ describe('第 358 轮：<md 预览按钮并入底部操作条 + 反馈 FAB 页�
     expect(btn.attributes('aria-hidden')).toBeUndefined()
 
     intersect(footer, false)
+    vi.advanceTimersByTime(200)
     await fab.vm.$nextTick()
     expect(btn.attributes('data-footer-visible')).toBe('false')
     expect(btn.classes()).not.toContain('opacity-60')
     expect(btn.attributes('aria-hidden')).toBeUndefined()
     fab.unmount()
     footer.remove()
+    vi.useRealTimers()
   })
 
   it('FeedbackButton：短页面（不可滚动）页脚常驻可见时不淡出，反馈入口保留', async () => {

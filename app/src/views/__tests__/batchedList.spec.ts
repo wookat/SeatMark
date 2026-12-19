@@ -48,11 +48,11 @@ describe('TemplatesView 分批加载', () => {
     expect(wrapper.text()).toContain('已显示')
   })
 
-  it('筛选栏在移动端 sticky 且保留白底细边框', async () => {
+  it('筛选栏在移动端与桌面端均 sticky 且保留白底细边框', async () => {
     const wrapper = await mountView(TemplatesView, '/templates')
     const bar = wrapper.find('[data-testid="templates-filter-bar"]')
     expect(bar.classes()).toEqual(
-      expect.arrayContaining(['sticky', 'top-14', 'bg-white', 'border-b', 'border-slate-200', 'min-[769px]:static']),
+      expect.arrayContaining(['sticky', 'top-14', 'bg-white', 'border-b']),
     )
   })
 })

@@ -354,17 +354,17 @@ function confirmDelete() {
     />
 
     <div
-      class="mb-3 flex flex-wrap items-center gap-1.5"
+      class="mb-3 flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none"
       role="group"
       :aria-label="tr('按场景找模板')"
       data-testid="scene-chips"
     >
-      <span class="text-[11px] font-semibold text-slate-600">{{ tr('按场景') }}</span>
+      <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-slate-500">{{ tr('按场景') }}</span>
       <button
         v-for="chip in SCENE_CHIPS"
         :key="chip.id"
         type="button"
-        class="cursor-pointer rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:text-brand-600"
+        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-slate-50/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600"
         :data-scene="chip.id"
         @click="openScene(chip.id)"
       >
@@ -372,15 +372,15 @@ function confirmDelete() {
       </button>
     </div>
 
-    <div class="grid gap-3">
+    <div class="grid gap-2.5">
       <article
         v-for="t in visibleTemplates"
         :key="t.id"
-        class="relative cursor-pointer rounded-lg border-2 p-3 transition-all duration-150"
+        class="relative cursor-pointer rounded-xl border p-3 transition-all duration-150"
         :class="
           workspace.selectedTemplateId === t.id
-            ? 'border-brand-500 bg-brand-50/60 shadow-sm'
-            : 'border-slate-200 bg-white hover:border-brand-300 hover:shadow-sm'
+            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500/40 shadow-card'
+            : 'border-slate-900/[0.08] bg-white hover:border-slate-900/[0.16] hover:shadow-card'
         "
         @click="workspace.selectTemplate(t)"
       >
@@ -444,10 +444,10 @@ function confirmDelete() {
             >
               {{ fitOf(t)?.reason }}
             </p>
-            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+            <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] tabular-nums text-slate-500">
               <span>{{ t.label.width }} × {{ t.label.height }} mm</span>
               <span>{{ t.page.cols * t.page.rows }} {{ tr('枚 / 页') }}</span>
-              <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold">{{ paperName(t.page) }}</span>
+              <span class="rounded-md bg-slate-100/90 px-1.5 py-0.5 font-semibold text-slate-600">{{ paperName(t.page) }}</span>
               <span v-if="t.scenario">{{ tr(t.scenario) }}</span>
             </div>
             <div class="mt-2 flex gap-1.5">

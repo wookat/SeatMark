@@ -734,16 +734,18 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     return currentLocale() === 'en' ? localizeDemoExcel(demo, tr) : demo
   }
 
-  function useDemoData() {
+  function useDemoData(options?: { silent?: boolean }) {
     const demo = localizedDemoExcel()
     applyExcel(demo)
     // 演示数据自带精确映射（含模板专属补充列），覆盖自动匹配可能漏掉的槽位
     Object.assign(mapping, demo.mapping)
     isDemoData.value = true
-    toast.info(
-      tr('已载入「{name}」演示数据').replace('{name}', demo.sheetName),
-      tr('体验完整流程后可清空并上传自己的 Excel'),
-    )
+    if (!options?.silent) {
+      toast.info(
+        tr('已载入「{name}」演示数据').replace('{name}', demo.sheetName),
+        tr('体验完整流程后可清空并上传自己的 Excel'),
+      )
+    }
   }
 
   function clearData() {

@@ -1537,16 +1537,20 @@ function toDeskLabels() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[1480px] px-4 py-6 pb-fixed-layers sm:py-8">
-    <div class="text-center">
-      <p class="text-xs font-bold tracking-widest text-brand-600 uppercase">Seating Chart</p>
-      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        {{ tr('教室座位表打印') }}
-      </h1>
-      <p class="mx-auto mt-2 max-w-2xl text-sm leading-7 text-slate-600">
-        {{ tr('班主任、监考老师用：粘贴名单、设行列与过道，得到可直接打印张贴的 A4 座位表；随机或男女混排，点选就能换位。名单只留在这台设备的浏览器里，不上传。') }}
-      </p>
-      <p class="mt-2 text-xs text-slate-500">
+  <div class="mx-auto w-full max-w-[1480px] px-4 py-4 pb-fixed-layers sm:py-5">
+    <div class="flex flex-col gap-2 border-b border-slate-900/[0.06] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            {{ tr('教室座位表打印') }}
+          </h1>
+          <span class="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">Seating Chart</span>
+        </div>
+        <p class="mt-1 line-clamp-2 max-w-3xl text-xs leading-5 text-slate-500 sm:line-clamp-none">
+          {{ tr('班主任、监考老师用：粘贴名单、设行列与过道，得到可直接打印张贴的 A4 座位表；随机或男女混排，点选就能换位。名单只留在这台设备的浏览器里，不上传。') }}
+        </p>
+      </div>
+      <p class="shrink-0 text-xs text-slate-500">
         {{ tr('要排婚宴、年会圆桌？用') }}
         <RouterLink :to="localePath('/banquet')" class="font-semibold text-brand-600 hover:underline">
           {{ tr('宴会座位表生成器') }}
@@ -1554,7 +1558,7 @@ function toDeskLabels() {
       </p>
     </div>
 
-    <div class="mt-6 grid items-start gap-5 lg:grid-cols-[290px_minmax(0,1fr)_300px]">
+    <div class="mt-4 grid items-start gap-5 lg:grid-cols-[290px_minmax(0,1fr)_300px]">
       <!-- 设置面板 -->
       <aside class="no-print flex min-w-0 flex-col gap-4">
         <div

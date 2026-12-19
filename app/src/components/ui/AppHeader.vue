@@ -145,45 +145,30 @@ async function onLogout() {
 
 <template>
   <header
-    class="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur-md"
+    class="no-print sticky top-0 z-40 border-b border-slate-900/[0.07] bg-white/92 backdrop-blur-md"
   >
-    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3">
+    <div
+      class="mx-auto flex h-[var(--sm-header-h)] w-full items-center gap-2 sm:gap-3"
+      :class="routeName === 'studio' ? 'max-w-none px-3 md:h-12' : 'max-w-6xl px-4'"
+    >
       <RouterLink
         :to="localePath('/')"
         class="group flex shrink-0 items-center gap-2.5 max-md:min-h-11 max-md:min-w-11"
         :aria-label="t('返回首页')"
         data-testid="brand-link"
       >
-        <BrandMark class="size-8 shrink-0 text-brand-600" />
-        <span class="brand-wordmark text-base font-bold tracking-tight whitespace-nowrap text-slate-900">
+        <BrandMark class="size-7.5 shrink-0 text-brand-600 transition-transform duration-150 group-hover:scale-[1.03] sm:size-8" />
+        <span class="brand-wordmark text-[15px] font-bold tracking-tight whitespace-nowrap text-slate-900 sm:text-base">
           <template v-if="locale === 'en'"><span class="hidden max-md:inline lg:inline" data-testid="brand-wordmark-en">Seat<span class="text-brand-600">Mark</span></span></template>
           <template v-else><span class="brand-wordmark hidden md:inline">SeatMark </span><span class="text-brand-600">座签</span></template>
         </span>
       </RouterLink>
 
-      <nav class="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-        <span
-          v-if="routeName !== 'home'"
-          class="hidden items-center gap-1 rounded bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200"
-          :class="locale === 'en' ? 'xl:inline-flex' : 'lg:inline-flex'"
-        >
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" />
-          </svg>
-          {{ t('数据不出浏览器') }}
-        </span>
+      <nav class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
         <RouterLink
           :to="localePath('/')"
           class="btn btn-ghost btn-sm hidden sm:inline-flex"
-          :class="{ 'bg-slate-100 text-brand-600': routeName === 'home' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'home' }"
         >
           {{ t('首页') }}
         </RouterLink>
@@ -191,7 +176,7 @@ async function onLogout() {
           :to="localePath('/templates')"
           class="btn btn-ghost btn-sm max-md:min-h-11 max-md:min-w-11 max-sm:px-1.5"
           :class="{
-            'bg-slate-100 text-brand-600':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'templates' || routeName === 'template-detail',
           }"
         >
@@ -201,7 +186,7 @@ async function onLogout() {
           :to="localePath('/papers')"
           class="btn btn-ghost btn-sm hidden md:inline-flex"
           :class="{
-            'bg-slate-100 text-brand-600':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'papers' || routeName === 'paper-detail',
           }"
         >
@@ -217,7 +202,7 @@ async function onLogout() {
           <button
             type="button"
             class="btn btn-ghost btn-sm whitespace-nowrap"
-            :class="{ 'bg-slate-100 text-brand-600': seatingActive || seatingOpen }"
+            :class="{ 'bg-slate-900/[0.05] text-brand-600': seatingActive || seatingOpen }"
             :aria-expanded="seatingOpen"
             aria-haspopup="true"
             @click.stop="onSeatingClick"
@@ -228,14 +213,14 @@ async function onLogout() {
             </svg>
           </button>
           <!-- 面板用外层容器 top-full + pt-1：视觉间距落在命中区内，按钮与面板间无 hover 死区 -->
-          <div v-if="seatingOpen" class="absolute left-0 top-full z-50 w-48 pt-1">
-            <div class="rounded-lg border border-slate-200 bg-white p-1.5 shadow-pop" role="menu">
+          <div v-if="seatingOpen" class="absolute left-0 top-full z-50 w-48 pt-1.5">
+            <div class="rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float" role="menu">
               <RouterLink
                 v-for="link in SEATING_LINKS"
                 :key="link.to"
                 :to="localePath(link.to)"
-                class="block rounded px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-                :class="{ 'text-brand-600': routeName === link.name }"
+                class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.04]"
+                :class="{ 'bg-brand-50/70 text-brand-600': routeName === link.name }"
                 role="menuitem"
                 @click="seatingOpen = false"
               >
@@ -248,7 +233,7 @@ async function onLogout() {
           :to="localePath('/guides')"
           class="btn btn-ghost btn-sm hidden max-md:min-h-11 max-md:min-w-11 sm:inline-flex"
           :class="{
-            'bg-slate-100 text-brand-600':
+            'bg-slate-900/[0.05] text-brand-600':
               routeName === 'guides' || routeName === 'guide-article',
           }"
         >
@@ -257,21 +242,21 @@ async function onLogout() {
         <RouterLink
           :to="localePath('/pricing')"
           class="btn btn-ghost btn-sm hidden sm:inline-flex"
-          :class="{ 'bg-slate-100 text-brand-600': routeName === 'pricing' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'pricing' }"
         >
           {{ t('定价') }}
         </RouterLink>
         <RouterLink
           :to="localePath('/about')"
           class="btn btn-ghost btn-sm hidden lg:inline-flex"
-          :class="{ 'bg-slate-100 text-brand-600': routeName === 'about' }"
+          :class="{ 'bg-slate-900/[0.05] text-brand-600': routeName === 'about' }"
         >
           {{ t('关于') }}
         </RouterLink>
         <!-- 工坊页内：CTA 变为当前页标识（非链接，aria-current=page），避免自链自己 -->
         <span
           v-if="routeName === 'studio'"
-          class="btn btn-sm btn-secondary pointer-events-none text-brand-600 max-sm:px-2"
+          class="btn btn-sm btn-secondary pointer-events-none ml-1 text-brand-600 max-sm:px-2"
           aria-current="page"
           data-testid="header-studio-current"
         >
@@ -280,7 +265,7 @@ async function onLogout() {
         <RouterLink
           v-else
           :to="localePath('/studio')"
-          class="btn btn-sm btn-primary max-md:min-h-11 max-sm:px-2"
+          class="btn btn-sm btn-primary ml-1 max-md:min-h-11 max-sm:px-2.5"
         >
           <template v-if="locale === 'en'">
             <span class="sm:hidden">Start</span>
@@ -299,14 +284,14 @@ async function onLogout() {
           <button
             type="button"
             class="btn btn-ghost btn-sm whitespace-nowrap"
-            :class="{ 'bg-slate-100 text-brand-600': langOpen }"
+            :class="{ 'bg-slate-900/[0.05] text-brand-600': langOpen }"
             :aria-expanded="langOpen"
             aria-haspopup="true"
             :aria-label="t('选择语言')"
             :title="t('选择语言')"
             @click.stop="onLangClick"
           >
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
@@ -315,9 +300,9 @@ async function onLogout() {
               <path d="m4 6 4 4 4-4" />
             </svg>
           </button>
-          <div v-if="langOpen" class="absolute right-0 top-full z-50 w-36 pt-1">
+          <div v-if="langOpen" class="absolute right-0 top-full z-50 w-36 pt-1.5">
             <div
-              class="rounded-lg border border-slate-200 bg-white p-1.5 shadow-pop"
+              class="rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float"
               role="menu"
               :aria-label="t('语言')"
             >
@@ -325,8 +310,8 @@ async function onLogout() {
                 v-for="l in LOCALES"
                 :key="l.code"
                 :to="localeTarget(l.code)"
-                class="flex items-center justify-between rounded px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-                :class="{ 'text-brand-600': locale === l.code }"
+                class="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-900/[0.04]"
+                :class="{ 'bg-brand-50/70 text-brand-600': locale === l.code }"
                 role="menuitem"
                 :aria-current="locale === l.code ? 'true' : undefined"
                 @click="onPickLocale(l.code)"
@@ -380,7 +365,7 @@ async function onLogout() {
           >
             <div
               v-if="menuOpen"
-              class="absolute right-0 top-10 z-50 w-56 rounded-lg border border-slate-200 bg-white p-1.5 shadow-pop"
+              class="absolute right-0 top-10 z-50 w-56 rounded-xl border border-slate-900/[0.08] bg-white p-1.5 shadow-float"
             >
               <div class="border-b border-slate-100 px-3 py-2">
                 <p class="truncate text-sm font-semibold text-slate-900">{{ auth.user.email }}</p>
@@ -442,7 +427,7 @@ async function onLogout() {
             <nav
               v-if="drawerOpen"
               id="mobile-nav-drawer"
-              class="absolute inset-x-0 top-14 z-50 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-slate-200 bg-white px-3 py-2 shadow-pop"
+              class="absolute inset-x-0 top-[var(--sm-header-h)] z-50 max-h-[calc(100dvh-var(--sm-header-h))] overflow-y-auto border-b border-slate-900/[0.08] bg-white/98 px-3 py-2 shadow-float backdrop-blur-md"
               :aria-label="t('站点导航')"
             >
               <RouterLink

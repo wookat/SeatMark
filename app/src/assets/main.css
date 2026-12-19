@@ -16,11 +16,20 @@
   --color-brand-900: #312e81;
   --color-brand-950: #1e1b4b;
 
-  /* 阴影层级（仅 3 级）：card 常驻卡片 / card-hover 悬浮 / pop 弹层 */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
+  /* 表面层级：工作台画布冷灰 & 模板画廊展台浅灰 */
+  --color-canvas: #eaeef3;
+  --color-stage: #f4f5f7;
+
+  /* 阴影层级：card 常驻 / card-hover 悬停 / paper 实体纸张 / float 悬浮条 / pop 弹层 */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
   --shadow-card-hover:
-    0 2px 4px rgba(15, 23, 42, 0.05), 0 8px 20px -8px rgba(15, 23, 42, 0.12);
-  --shadow-pop: 0 4px 12px rgba(15, 23, 42, 0.08), 0 16px 40px -16px rgba(15, 23, 42, 0.2);
+    0 4px 12px -2px rgba(15, 23, 42, 0.07), 0 12px 28px -8px rgba(15, 23, 42, 0.11);
+  --shadow-paper:
+    0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -6px rgba(15, 23, 42, 0.12),
+    0 20px 44px -16px rgba(15, 23, 42, 0.14);
+  --shadow-float:
+    0 4px 16px -2px rgba(15, 23, 42, 0.1), 0 12px 28px -8px rgba(15, 23, 42, 0.14);
+  --shadow-pop: 0 6px 20px -4px rgba(15, 23, 42, 0.1), 0 20px 44px -16px rgba(15, 23, 42, 0.2);
 
   /* 缓动：全站统一标准曲线，无回弹 */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -54,12 +63,26 @@
 }
 
 @layer base {
+  :root {
+    --sm-header-h: 3.5rem;
+  }
+
+  /* 短视口自适应（微信内置浏览器 375×635 / 小屏横屏）：自动切换紧凑头高与垂直密度 */
+  @media (max-height: 700px) and (max-width: 767px) {
+    :root {
+      --sm-header-h: 2.75rem;
+    }
+    .sticky-below-header {
+      top: var(--sm-header-h);
+    }
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
+    @apply bg-[#fafbfc] text-slate-800 antialiased;
   }
 
   /* Windows 默认滚动条粗笨，统一为细圆角样式（Firefox/新 Chromium 走标准属性，Safari 走 webkit 后备） */
@@ -102,7 +125,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-transparent font-semibold transition-colors duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-transparent font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-md {
@@ -110,39 +133,61 @@
   }
 
   .btn-sm {
-    @apply px-2.5 py-1.5 text-xs;
+    @apply px-3 py-1.5 text-xs;
   }
 
   .btn-lg {
-    @apply px-6 py-3 text-base;
+    @apply px-6 py-3 text-[15px];
   }
 
   .btn-primary {
-    @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
+    @apply bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_1px_2px_rgba(79,70,229,0.22)] hover:bg-brand-700 active:bg-brand-800;
   }
 
   .btn-secondary {
-    @apply border-slate-300 bg-white text-slate-700 shadow-sm hover:border-brand-400 hover:text-brand-600 active:bg-slate-50;
+    @apply border-slate-900/12 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-900/20 hover:bg-slate-50/80 hover:text-slate-900 active:bg-slate-100/80;
   }
 
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-700 active:bg-slate-200/70;
+    @apply text-slate-600 hover:bg-slate-900/[0.045] hover:text-slate-900 active:bg-slate-900/[0.08];
   }
 
   .btn-danger {
-    @apply border-red-200 bg-white text-red-600 shadow-sm hover:bg-red-50 active:bg-red-100/70;
+    @apply border-red-200/90 bg-white text-red-600 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:bg-red-50 active:bg-red-100/70;
   }
 
   .panel-card {
-    @apply rounded-lg border border-slate-200 bg-white p-5 shadow-card;
+    @apply rounded-xl border border-slate-900/[0.07] bg-white p-4 shadow-card sm:p-5;
+  }
+
+  /* 工坊左侧焦点抽屉内的面板去重框：直接平铺在纯白抽屉表面，消除“框套框” */
+.studio-drawer .panel-card {
+  border-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* 移动端/微信端工坊隐藏右下角反馈悬浮球，避免与底部预览操作栏碰撞 */
+@media (width <= 768px) {
+  [data-studio-route] .feedback-fab {
+    display: none !important;
+  }
+}
+
+.studio-canvas-surface {
+    background-color: var(--color-canvas);
+    background-image: radial-gradient(circle, rgba(15, 23, 42, 0.085) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 
   .field-label {
-    @apply mb-1 block text-xs font-semibold tracking-wide text-slate-600;
+    @apply mb-1.5 block text-xs font-medium text-slate-600;
   }
 
   .input-field {
-    @apply w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition-[border-color,box-shadow] duration-150 hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none;
+    @apply w-full rounded-lg border border-slate-900/12 bg-white px-3 py-1.5 text-sm text-slate-800 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] transition-[border-color,box-shadow] duration-150 hover:border-slate-900/25 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 focus:outline-none;
   }
 
   /* 数字输入隐藏原生步进按钮（Windows 上常驻且粗糙），键盘上下键仍可微调 */
@@ -256,33 +301,30 @@
 
   /* ---------- 营销页排版层级 ---------- */
   .section-eyebrow {
-    @apply text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase;
+    @apply text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase;
   }
 
   .section-heading {
-    @apply mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl;
+    @apply mt-2 text-2xl leading-[1.2] font-bold tracking-[-0.025em] text-slate-900 sm:text-3xl;
   }
 
   .section-sub {
-    @apply mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600;
+    @apply mx-auto mt-3 max-w-2xl text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600;
+    @apply inline-flex items-center gap-1 rounded-lg border border-slate-900/[0.08] bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600;
   }
 
-  /* 滚动显现（配合 v-reveal 指令）：进入视口前下移隐藏，进入后上浮显现 */
+  /* 滚动显现：默认保持可见，彻底避免快速滚动或首屏加载时出现空白区块 */
   .reveal-init {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity 0.3s var(--ease-standard),
-      transform 0.3s var(--ease-standard);
+    opacity: 1;
+    transform: none;
   }
 
   .reveal-init.reveal-in {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -446,10 +488,9 @@
 }
 
 .sheet-page--screen {
-  border-radius: 6px;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.1),
-    0 12px 32px -12px rgba(15, 23, 42, 0.25);
+  border-radius: 4px;
+  box-shadow: var(--shadow-paper);
+  outline: 1px solid rgba(15, 23, 42, 0.06);
 }
 
 .cut-layer {
@@ -483,6 +524,12 @@
   display: flex;
   overflow: hidden;
   box-sizing: border-box;
+  font-weight: normal;
+  text-align: center;
+  line-height: 1.15;
+  justify-content: center;
+  border: none;
+  border-radius: 0mm;
 }
 
 .label-field--text {

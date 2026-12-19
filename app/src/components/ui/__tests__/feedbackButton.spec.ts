@@ -119,6 +119,7 @@ describe('第 353 轮：窄屏向下滚动收起反馈气泡（不常驻压住�
 
   beforeEach(() => {
     setActivePinia(createPinia())
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true, writable: true })
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true })
   })
 
@@ -202,6 +203,7 @@ describe('第 366 轮：让位范围扩到 ≤768px（tablet-down 变体，match
 
   beforeEach(() => {
     setActivePinia(createPinia())
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true, writable: true })
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true })
   })
 

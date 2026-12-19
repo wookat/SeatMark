@@ -9,6 +9,11 @@ export function useElementSize(target: Ref<HTMLElement | null>) {
   const observe = (el: HTMLElement | null) => {
     observer?.disconnect()
     if (!el) return
+    const initial = el.getBoundingClientRect()
+    if (initial.width > 0) {
+      width.value = initial.width
+      height.value = initial.height
+    }
     observer = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect
       if (rect) {

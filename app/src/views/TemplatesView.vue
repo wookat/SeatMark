@@ -249,20 +249,20 @@ const recommendedItems = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl px-4 py-10 sm:py-14">
+  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-12">
     <div class="text-center">
-      <p class="text-xs font-bold tracking-widest text-brand-600 uppercase">Templates</p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      <p class="section-eyebrow">Templates</p>
+      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
         {{ t('标签模板库') }}
       </h1>
-      <p class="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600">
+      <p class="mx-auto mt-2 line-clamp-2 max-w-2xl text-xs leading-6 text-slate-500 sm:mt-3 sm:line-clamp-none sm:text-sm sm:leading-7">
         {{ fill('{n} 款免费内置模板覆盖考场座签、考号贴、课桌姓名贴、会议桌牌、出入证、学生证、工作证等场景，含按不干胶版型设计的专用模板，全部以毫米为单位精确排版，点击任意模板查看详情，或直接开始生成。', { n: items.length }) }}
       </p>
       <ZhOnlyNotice variant="templates" />
     </div>
 
     <div
-      class="sticky top-14 z-20 -mx-4 mt-8 flex flex-col items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 min-[769px]:static min-[769px]:mx-0 min-[769px]:border-0 min-[769px]:bg-transparent min-[769px]:p-0"
+      class="sticky-below-header sticky top-14 z-20 -mx-4 mt-5 flex flex-col items-center gap-3 border-b border-slate-900/[0.06] bg-white px-4 py-3 backdrop-blur-md sm:mt-8 min-[769px]:mx-0 min-[769px]:bg-white/95 min-[769px]:px-0 min-[769px]:py-3"
       :class="isNarrow ? 'py-2' : ''"
       data-testid="templates-filter-bar"
     >
@@ -316,7 +316,7 @@ const recommendedItems = computed(() => {
           </div>
           <div
             v-show="chipsFadeVisible"
-            class="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white via-white/80 to-transparent"
+            class="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white via-white/95 to-transparent"
             data-testid="templates-chips-fade"
           >
             <button
@@ -516,60 +516,54 @@ const recommendedItems = computed(() => {
       </div>
     </div>
 
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
       <RouterLink
         v-for="(item, index) in visibleItems"
         :key="item.detail.slug"
         :to="`/templates/${item.detail.slug}`"
-        class="group relative flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-brand-300 hover:shadow-card-hover"
+        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-900/[0.14] hover:shadow-card-hover"
       >
-        <span
-          class="absolute inset-x-0 top-0 z-10 h-0.5 opacity-70"
-          :style="{ background: item.template!.accent }"
-        ></span>
-        <div
-          class="relative bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] bg-[size:12px_12px] px-8 pt-7 pb-5"
-        >
-          <div class="mx-auto max-w-56 ">
-            <div class="bg-white shadow-card">
+        <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
+          <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02]">
+            <div class="rounded-[3px] bg-white shadow-paper">
               <TemplateThumb
                 :template="item.template!"
                 :defer="index >= EAGER_THUMB_COUNT"
               />
             </div>
           </div>
-          <div class="absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-1">
+          <div
+            v-if="locale === 'en'"
+            class="absolute top-3 right-3 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-1"
+          >
             <span
-              v-if="cardText(item.template!.scenario)"
-              class="rounded bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200"
-            >
-              {{ cardText(item.template!.scenario) }}
-            </span>
-            <span
-              v-if="locale === 'en'"
               lang="en"
-              class="rounded bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200"
+              class="rounded bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200 backdrop-blur-sm"
               data-testid="lang-badge-zh"
             >Chinese</span>
           </div>
         </div>
-        <div class="flex flex-1 flex-col p-4">
-          <h2 class="text-sm font-bold text-slate-900 group-hover:text-brand-600">
-            {{ t(item.template!.name) }}
-          </h2>
-          <p v-if="cardText(item.template!.description)" class="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">
+        <div class="flex flex-1 flex-col px-4.5 pt-3.5 pb-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-brand-600">
+              {{ t(item.template!.name) }}
+            </h2>
+            <span
+              v-if="cardText(item.template!.scenario)"
+              class="shrink-0 text-[11px] font-medium text-slate-500"
+            >
+              {{ cardText(item.template!.scenario) }}
+            </span>
+          </div>
+          <p v-if="cardText(item.template!.description)" class="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
             {{ cardText(item.template!.description) }}
           </p>
-          <div class="mt-auto flex flex-wrap gap-1.5 pt-3">
-            <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              {{ item.template!.label.width }} × {{ item.template!.label.height }} mm
-            </span>
-            <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              {{ item.template!.page.cols * item.template!.page.rows }} {{ t('枚 / 页') }}
-            </span>
-            <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              {{ paperName(item.template!.page) }}
-            </span>
+          <div class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-[11px] font-medium tabular-nums text-slate-500">
+            <span>{{ item.template!.label.width }} × {{ item.template!.label.height }} mm</span>
+            <span aria-hidden="true" class="text-slate-300">·</span>
+            <span>{{ item.template!.page.cols * item.template!.page.rows }} {{ t('枚 / 页') }}</span>
+            <span aria-hidden="true" class="text-slate-300">·</span>
+            <span class="text-slate-600">{{ paperName(item.template!.page) }}</span>
           </div>
         </div>
       </RouterLink>
@@ -582,9 +576,26 @@ const recommendedItems = computed(() => {
       <p class="text-xs text-slate-500">{{ shownNote }}</p>
     </div>
 
+    <!-- 轻量全量模板直达索引：保证爬虫可直接抓取全部模板链接，同时保持首屏 HTML 轻量 -->
+    <details
+      v-if="locale !== 'en'"
+      class="mt-8 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600"
+    >
+      <summary class="cursor-pointer font-semibold text-slate-700 select-none">
+        全部 {{ items.length }} 款模板快速目录
+      </summary>
+      <nav aria-label="全部模板目录" class="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 leading-5 [&_a]:text-slate-600 [&_a]:hover:text-brand-600 [&_a]:hover:underline">
+        <RouterLink
+          v-for="item in items"
+          :key="item.detail.slug"
+          :to="`/templates/${item.detail.slug}`"
+        >{{ item.template!.name }}</RouterLink>
+      </nav>
+    </details>
+
     <!-- CTA -->
     <div
-      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-lg border border-brand-200 bg-brand-50/60 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-900/[0.07] bg-stage/70 px-6 py-6 text-center sm:flex-row sm:text-left"
     >
       <div>
         <h2 class="text-base font-bold text-slate-900">{{ t('没有完全合适的？') }}</h2>

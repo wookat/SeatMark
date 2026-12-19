@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import AnnouncementBar from '@/components/ui/AnnouncementBar.vue'
 import AppFooter from '@/components/ui/AppFooter.vue'
@@ -26,8 +26,15 @@ import {
 
 const auth = useAuthStore()
 const toast = useToastStore()
+const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+
+/** 工作台 App Shell 路由（/studio 与 /en/studio）：锁定 100dvh 视口、隐藏官网页脚 */
+const isStudioRoute = computed(() => {
+  const name = String(route.name ?? '').replace(/^en-/, '')
+  return name === 'studio'
+})
 
 /** 跳过头部直达主内容（键盘用户 skip-link） */
 function focusMain() {
@@ -101,7 +108,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <div
+    class="flex flex-col"
+    :class="isStudioRoute ? 'h-dvh overflow-hidden print:h-auto print:overflow-visible' : 'min-h-screen'"
+    :data-studio-route="isStudioRoute ? '' : undefined"
+  >
     <a
       href="#main-content"
       class="sr-only rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
@@ -112,11 +123,16 @@ onMounted(() => {
     <AnnouncementBar />
     <AppHeader />
     <ShareWelcomeBanner :open="shareWelcomeOpen" @close="shareWelcomeOpen = false" />
-    <!-- min-h 让 footer 首帧远离顶部，异步路由内容撑开时减少可见位移（CLS）；不用整屏高，避免短页面 CTA 与页脚之间留白 -->
-    <main id="main-content" tabindex="-1" class="min-h-[60svh] flex-1 outline-none print:min-h-0">
+    <!-- 官网页用 min-h-[60svh] 减少异步内容 CLS；工坊 App Shell 锁定 min-h-0 flex-1 overflow-hidden 实现 100dvh 沉浸工作区 -->
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 outline-none print:min-h-0 print:overflow-visible"
+      :class="isStudioRoute ? 'min-h-0 overflow-hidden' : 'min-h-[60svh]'"
+    >
       <RouterView />
     </main>
-    <AppFooter />
+    <AppFooter v-if="!isStudioRoute" />
     <ToastHost />
     <LoadingOverlay />
     <FeedbackButton />

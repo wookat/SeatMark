@@ -2514,4 +2514,47 @@ export const en: Record<string, string> = {
     'This page is generated straight from repository commits: each merge is classified as a feature, improvement or fix by its conventional-commit type and listed by date. Entries are shown in their original commit language (mostly Chinese).',
   '提交哈希用于内部溯源；仅统计 feat / fix / perf / refactor 类型的提交，文档、构建与运维类合入不在此列。':
     'Commit hashes are for internal traceability; only feat / fix / perf / refactor commits are listed — docs, build and ops merges are excluded.',
+
+  // Studio App Shell & WeChat export bottom sheet
+  '链接已复制': 'Link copied',
+  '发给「文件传输助手」，在电脑打开即可直接打印或导出 PDF':
+    'Send it to File Transfer Assistant and open on desktop to print or export PDF.',
+  '请点击右上角「···」选择「复制链接」': 'Tap "···" in the top-right corner and choose "Copy Link".',
+  '微信内导出与打印指引': 'WeChat export and print guide',
+  '微信内导出与打印': 'Export and print in WeChat',
+  '微信内置浏览器限制直接下载 PDF，推荐下面任一方式立即拿到成品：':
+    'WeChat built-in browser blocks direct PDF downloads. Use any option below to get your files right away:',
+  '导出高清图片（PNG）': 'Export HD images (PNG)',
+  '微信推荐': 'Best in WeChat',
+  '微信内即可生成，长按保存相册或直接发给打印店':
+    'Generates inside WeChat — long-press to save to Photos or forward to a print shop.',
+  '已复制链接，去粘贴给电脑': 'Link copied — paste on desktop',
+  '复制链接发到电脑打印': 'Copy link to print on desktop',
+  '发给「文件传输助手」，电脑浏览器打开直接导出 PDF':
+    'Send to File Transfer Assistant and open in a desktop browser for direct PDF export.',
+  '在系统浏览器打开下载 PDF': 'Open in system browser for PDF',
+  '点击右上角「···」菜单 → 选择「在浏览器打开」，即可完整下载与打印 PDF。':
+    'Tap "···" in the top-right corner and choose "Open in Browser" to download and print PDF.',
+  '仍尝试继续导出 PDF': 'Try exporting PDF anyway',
+  '知道了': 'Got it',
+  '映射': 'Map',
+  '工坊步骤切换': 'Studio step switcher',
+  '工坊步骤': 'Studio steps',
+  '打开可视化模板设计器': 'Open visual template designer',
+  '设计': 'Design',
+  '导入名单后自动匹配字段': 'Import a list to auto-map fields',
+  '支持 Excel、CSV 或直接粘贴，先在「名单」一步导入即可核对字段。':
+    'Supports Excel, CSV, or pasting directly. Import in the List step first to review field mapping.',
+  '去导入名单': 'Go to List step',
+  '查看整页预览与导出': 'Preview & export',
+  '上一步': 'Previous',
+  '数据全程本地处理': 'Processed locally in browser',
+  '下一步': 'Next',
+  '画布与排版选项': 'Canvas & print options',
+  '已启用': 'active',
+  '缩小预览': 'Zoom out',
+  '放大预览': 'Zoom in',
+  '收起': 'Close',
+  '缩放比例': 'Zoom level',
+  '选项': 'Options',
 }

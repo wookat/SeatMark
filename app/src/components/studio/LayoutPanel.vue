@@ -256,17 +256,11 @@ function onCenterLayout() {
           >
             <path d="M8 1.5 9.9 5.6l4.4.5-3.3 3 1 4.4L8 11.2l-4 2.3 1-4.4-3.3-3 4.4-.5z" />
           </svg>
-          <span>
-            {{ t('推荐纸型：') }}
-            <button
+          <span>{{ t('推荐纸型：') }}<button
               type="button"
               class="cursor-pointer font-semibold text-brand-600 hover:underline"
               @click="labelPaperSlug = recommendedPaper.spec.slug"
-            >
-              {{ t(recommendedPaper.spec.name) }}
-            </button>
-            {{ t('，') }}{{ tFitReason(recommendedPaper.fit.reason) }}
-          </span>
+            >{{ t(recommendedPaper.spec.name) }}</button>{{ t('，') }}{{ tFitReason(recommendedPaper.fit.reason) }}</span>
         </p>
       </div>
       <div class="col-span-2">

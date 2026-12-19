@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 /**
- * 第 361 轮：预览工具栏 md–lg（768–1023）从 3 行收敛到 2 行——
- * 汇总 chip 与缩放选择在 md:max-lg 隐藏，移入「显示选项」折叠面板首行（面板内复制一份缩放控件 + 汇总文本）；
- * <768 与 ≥1024 布局不变。
+ * PreviewArea 缩放默认值与跨端操作栏：全端默认「适应宽度」消除横向滚动条，
+ * 桌面端通过底部悬浮药丸切换缩放，移动端提供拇指热区底栏。
  */
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -24,66 +23,33 @@ function mountPreview() {
   })
 }
 
-describe('PreviewArea md–lg 工具栏收敛到 2 行（r361）', () => {
+describe('PreviewArea 全端适应宽度与底部控制栏', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
     localStorage.clear()
     setActivePinia(createPinia())
   })
 
-  it('汇总 chip 在 md:max-lg 隐藏，xl 仍隐藏（由三枚原 chip 承载）', async () => {
-    const wrapper = mountPreview()
-    await wrapper.vm.$nextTick()
-    const summary = wrapper.get('[data-testid="preview-toolbar-summary"]')
-    expect(summary.classes()).toEqual(expect.arrayContaining(['md:max-lg:hidden', 'xl:hidden']))
-    expect(summary.classes()).not.toContain('hidden')
-    wrapper.unmount()
-  })
-
-  it('工具栏缩放选择在 md:max-lg 隐藏；面板首行复制一份缩放控件 + 汇总文本，仅 md:max-lg 显示', async () => {
+  it('默认缩放为「适应宽度」并可通过悬浮条切换缩放比例', async () => {
     const wrapper = mountPreview()
     await wrapper.vm.$nextTick()
     const zoom = wrapper.get('[data-testid="preview-zoom-select"]')
-    expect(zoom.classes()).toEqual(expect.arrayContaining(['w-20', 'md:max-lg:hidden', 'xl:w-24']))
+    expect(zoom.get('button').text()).toContain('适应宽度')
 
-    const panel = wrapper.get('[data-testid="display-options-panel"]')
-    const row = panel.get('[data-testid="display-options-md-row"]')
-    expect(row.classes()).toEqual(expect.arrayContaining(['hidden', 'md:max-lg:flex', 'w-full']))
-    expect(panel.element.firstElementChild).toBe(row.element)
-
-    const zoomMd = row.get('[data-testid="preview-zoom-select-md"]')
-    expect(zoomMd.classes()).toContain('md:max-lg:w-24')
-    expect(zoomMd.classes()).not.toContain('xl:w-24')
-    expect(row.get('[data-testid="display-options-md-summary"]').text()).toBe(
-      wrapper.get('[data-testid="preview-toolbar-summary"]').text(),
-    )
-    wrapper.unmount()
-  })
-
-  it('面板内缩放控件与工具栏缩放控件共用同一 zoomMode', async () => {
-    const wrapper = mountPreview()
-    await wrapper.vm.$nextTick()
-    const zoom = wrapper.get('[data-testid="preview-zoom-select"]')
-    const zoomMd = wrapper.get('[data-testid="preview-zoom-select-md"]')
-    expect(zoom.get('button').text()).toBe(zoomMd.get('button').text())
-
-    await zoomMd.get('button').trigger('click')
-    const option = zoomMd.findAll('[role="option"]').find((o) => o.text().includes('200%'))!
+    await zoom.get('button').trigger('click')
+    const option = zoom.findAll('[role="option"]').find((o) => o.text().includes('200%'))!
     await option.trigger('click')
     expect(zoom.get('button').text()).toContain('200%')
-    expect(zoomMd.get('button').text()).toContain('200%')
     wrapper.unmount()
   })
 
-  it('折叠面板 xl 起 display:contents，不含面板首行以外的新增控件；md 仍在面板内', async () => {
+  it('移动端预览底栏包含选项、PNG 与主导出 PDF 按钮', async () => {
     const wrapper = mountPreview()
     await wrapper.vm.$nextTick()
-    const panel = wrapper.get('[data-testid="display-options-panel"]')
-    expect(panel.classes()).toEqual(expect.arrayContaining(['w-full', 'xl:contents', 'hidden']))
-    const toggle = wrapper.get('[data-testid="display-options-toggle"]')
-    await toggle.trigger('click')
-    expect(panel.classes()).toContain('flex')
-    expect(panel.classes()).not.toContain('hidden')
+    const bar = wrapper.get('[data-testid="mobile-preview-bar"]')
+    expect(bar.text()).toContain('选项')
+    expect(bar.text()).toContain('PNG')
+    expect(bar.text()).toContain('导出 PDF')
     wrapper.unmount()
   })
 })

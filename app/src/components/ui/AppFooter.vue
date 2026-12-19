@@ -127,7 +127,7 @@ const GROUPS = computed(() => [
       </div>
 
       <div
-        class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-600 sm:flex-row"
+        class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-600 sm:flex-row lg:pr-14"
       >
         <span>{{ t('© 2026 SeatMark 座签 · 版权所有') }}</span>
         <BeianInfo />

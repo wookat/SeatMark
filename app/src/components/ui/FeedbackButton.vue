@@ -73,7 +73,10 @@ function syncFocus() {
 
 function onScroll() {
   const y = window.scrollY
-  if (y < TOP_RESTORE_PX) collapsed.value = false
+  if (window.innerWidth > 768) {
+    // 收起仅 ≤768px 生效（tablet-down）；宽屏上跳过方向判定，避免 data-collapsed 无效翻动
+    if (collapsed.value) collapsed.value = false
+  } else if (y < TOP_RESTORE_PX) collapsed.value = false
   else if (y > lastScrollY + SCROLL_DELTA_PX) collapsed.value = true
   else if (y < lastScrollY - SCROLL_DELTA_PX) collapsed.value = false
   lastScrollY = y
@@ -85,6 +88,10 @@ function onScroll() {
  */
 const footerVisible = ref(false)
 let footerObserver: IntersectionObserver | null = null
+let footerTimer: ReturnType<typeof setTimeout> | undefined
+
+/** 页脚边界迟滞：新状态需稳定 150ms 才应用，防止滚动到页脚边缘时按钮在缩小/正常态之间抖动 */
+const FOOTER_HYSTERESIS_MS = 150
 
 function pageScrollable() {
   return document.documentElement.scrollHeight > window.innerHeight + 8
@@ -96,7 +103,11 @@ function observeFooter() {
   footerObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[entries.length - 1]
-      if (entry) footerVisible.value = entry.isIntersecting && pageScrollable()
+      if (!entry) return
+      const next = entry.isIntersecting && pageScrollable()
+      clearTimeout(footerTimer)
+      if (next === footerVisible.value) return
+      footerTimer = setTimeout(() => { footerVisible.value = next }, FOOTER_HYSTERESIS_MS)
     },
     { threshold: 0 },
   )
@@ -113,6 +124,7 @@ onMounted(() => {
   document.addEventListener('focusout', syncFocus)
 })
 onBeforeUnmount(() => {
+  clearTimeout(footerTimer)
   footerObserver?.disconnect()
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
@@ -169,7 +181,7 @@ function submitErrorMessage(err: unknown): string {
   <!-- 浮动按钮：画布页（html.has-canvas-safe-area）在 ≥md 缩为 size-10 并贴边 right-3，配合预览列的 md:pr-16 与底部固定层留白不压座位图；
        底部操作条在场时按实际条高 --sm-nextstep-h + 12px 抬高 -->
   <button
-    class="no-print fixed right-5 bottom-5 z-50 flex size-12 items-center justify-center rounded-full bg-brand-600 text-white transition-all hover:bg-brand-700 tablet-down:right-3 tablet-down:size-10 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-12 lg:w-auto lg:gap-1.5 lg:px-3.5 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
+    class="feedback-fab no-print fixed right-5 bottom-5 z-50 flex size-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-float transition-all hover:bg-brand-700 tablet-down:right-3 tablet-down:size-10 md:[.has-canvas-safe-area_&]:right-3 md:[.has-canvas-safe-area_&]:size-10 lg:h-12 lg:w-auto lg:gap-1.5 lg:px-3.5 md:[.has-canvas-safe-area_&]:w-10 md:[.has-canvas-safe-area_&]:gap-0 md:[.has-canvas-safe-area_&]:px-0 lg:[.has-canvas-safe-area_&]:w-10 lg:[.has-canvas-safe-area_&]:gap-0 lg:[.has-canvas-safe-area_&]:px-0 [.has-next-step-bar_&]:bottom-[calc(var(--sm-nextstep-h,3rem)_+_0.75rem)] [.has-sticky-actions_&]:bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))]"
     :class="[
       hiddenOnNarrow && 'tablet-down:pointer-events-none tablet-down:translate-y-2 tablet-down:opacity-0',
       hiddenForFooter && 'right-3 bottom-3 size-9 lg:!w-9 lg:!gap-0 lg:!px-0 opacity-60 hover:opacity-100',
@@ -212,7 +224,7 @@ function submitErrorMessage(err: unknown): string {
         v-if="open"
         class="fixed bottom-0 right-0 z-[61] w-full max-w-md p-4 sm:bottom-auto sm:right-1/2 sm:top-1/2 sm:translate-x-1/2 sm:-translate-y-1/2"
       >
-        <div class="rounded-lg bg-white shadow-pop">
+        <div class="rounded-2xl border border-slate-900/[0.08] bg-white shadow-float">
           <!-- 头部 -->
           <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <h3 class="text-base font-bold text-slate-900">{{ t('意见反馈') }}</h3>

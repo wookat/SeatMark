@@ -79,19 +79,14 @@ describe('第 346 轮：Studio 侧栏提示层收敛（FirstVisitGuide × FitSug
     await setLocale('zh')
   })
 
-  it('无错配：只有完整新手引导，没有错配条', async () => {
-    const workspace = useWorkspaceStore()
-    workspace.useDemoData()
+  it('空工作区无错配：展示单行紧凑新手引导，没有错配条', async () => {
     const wrapper = await mountStudio()
-    expect(wrapper.find('[data-testid="first-visit-guide"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(true)
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('同屏两提示 → 仅错配条一条完整展开，新手引导折叠为单行；错配消失后自动恢复完整引导', async () => {
-    const workspace = useWorkspaceStore()
-    workspace.useDemoData()
+  it('空工作区有错配 → 错配条完整展开，新手引导保持紧凑单行；错配消失后错配条收起', async () => {
     forceMismatch()
     const wrapper = await mountStudio()
 
@@ -99,17 +94,15 @@ describe('第 346 轮：Studio 侧栏提示层收敛（FirstVisitGuide × FitSug
     expect(banner.exists()).toBe(true)
     expect(banner.text()).toContain('适配度')
     expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="first-visit-guide"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('新手四步引导')
 
-    // 点错配条的「换成推荐纸型」→ mismatch 消失 → 引导恢复完整态
+    // 点错配条的「换成推荐纸型」→ mismatch 消失
     const switchBtn = banner.findAll('button').find((b) => b.text().includes('推荐纸型'))
     expect(switchBtn).toBeTruthy()
     await switchBtn!.trigger('click')
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="first-visit-guide"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(true)
     wrapper.unmount()
   })
 })
@@ -131,7 +124,7 @@ describe('第 352 轮：Studio 手机端首屏引导默认折叠', () => {
     await setLocale('zh')
   })
 
-  it('<md 且无错配：引导为单行折叠态并带演示数据按钮；点击演示按钮后导入数据、按钮消失、仍保持折叠', async () => {
+  it('<md 且无错配：引导为单行折叠态并带演示数据按钮；点击演示按钮后导入数据并自动收起引导', async () => {
     const wrapper = await mountStudio()
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(true)
@@ -141,12 +134,12 @@ describe('第 352 轮：Studio 手机端首屏引导默认折叠', () => {
     await wrapper.vm.$nextTick()
     expect(useWorkspaceStore().excel.rows.length).toBeGreaterThan(0)
     expect(wrapper.find('[data-testid="first-visit-guide-demo"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="first-visit-guide-compact"]').exists()).toBe(false)
     wrapper.unmount()
   })
 })
 
-describe('第 355 轮：Studio 侧栏步骤编号 1-2-3-4 连续', () => {
+describe('第 355 轮：Studio 左侧步骤导航与映射占位', () => {
   beforeEach(async () => {
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
     vi.stubGlobal(
@@ -163,12 +156,11 @@ describe('第 355 轮：Studio 侧栏步骤编号 1-2-3-4 连续', () => {
     await setLocale('zh')
   })
 
-  it('无数据时渲染折叠占位「3 字段映射 · 导入名单后出现」；导入名单后占位消失、真正的 MappingPanel 出现', async () => {
+  it('无数据时映射步展示清晰空态引导；导入名单后占位消失、真正的 MappingPanel 出现', async () => {
     const wrapper = await mountStudio()
     const placeholder = wrapper.find('[data-testid="mapping-placeholder"]')
     expect(placeholder.exists()).toBe(true)
-    expect(placeholder.text().replace(/\s+/g, ' ')).toBe('3字段映射 · 导入名单后出现')
-    expect(placeholder.find('.step-chip').text()).toBe('3')
+    expect(placeholder.text()).toContain('导入名单后自动匹配字段')
     expect(wrapper.findComponent({ name: 'MappingPanel' }).exists()).toBe(false)
 
     useWorkspaceStore().excel.rows = [{ 姓名: '张伟' }]
@@ -182,12 +174,12 @@ describe('第 355 轮：Studio 侧栏步骤编号 1-2-3-4 连续', () => {
     await setLocale('en')
     const wrapper = await mountStudio()
     const placeholder = wrapper.find('[data-testid="mapping-placeholder"]')
-    expect(placeholder.text().replace(/\s+/g, ' ')).toBe('3Field mapping · appears after you import a list')
+    expect(placeholder.text()).toContain('Import a list to auto-map fields')
     wrapper.unmount()
   })
 })
 
-describe('第 372 轮：Studio 可见紧凑 h1', () => {
+describe('Studio 100dvh 沉浸式外壳语义 h1 与步骤轨', () => {
   beforeEach(async () => {
     vi.stubGlobal('ResizeObserver', ResizeObserverStub)
     vi.stubGlobal(
@@ -203,19 +195,13 @@ describe('第 372 轮：Studio 可见紧凑 h1', () => {
     await setLocale('zh')
   })
 
-  it('唯一 h1 可见（非 sr-only）、最多两行不省略、不吸顶；中文文案沿用原字符串、英文缩短', async () => {
+  it('保留唯一语义 h1（不挤占画布垂直高度）及 4 步左侧轨道', async () => {
     const wrapper = await mountStudio()
     const h1s = wrapper.findAll('h1')
     expect(h1s.length).toBe(1)
-    const h1 = h1s[0]!
-    expect(h1.attributes('data-testid')).toBe('studio-title')
-    expect(h1.classes()).not.toContain('sr-only')
-    for (const cls of ['line-clamp-2', 'text-balance', 'text-sm', 'font-semibold', 'text-slate-800', 'leading-5', 'sm:leading-6', 'md:w-[320px]', 'lg:w-[400px]']) {
-      expect(h1.classes()).toContain(cls)
-    }
-    expect(h1.classes()).not.toContain('truncate')
-    expect(h1.classes().some((c) => c.startsWith('sticky'))).toBe(false)
-    expect(h1.text()).toBe('SeatMark 标签工坊：批量生成桌牌 / 座签 / 席位卡')
+    expect(h1s[0]!.attributes('data-testid')).toBe('studio-title')
+    expect(h1s[0]!.text()).toBe('SeatMark 标签工坊：批量生成桌牌 / 座签 / 席位卡')
+    expect(wrapper.findAll('[data-testid="studio-step-rail"] [data-testid^="studio-step-"]')).toHaveLength(4)
     wrapper.unmount()
 
     await setLocale('en')
