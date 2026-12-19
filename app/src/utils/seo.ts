@@ -20,6 +20,8 @@ export async function applySeo(path: string): Promise<void> {
 
   document.title = seo.title
   setMeta('name', 'description', seo.description)
+  if (seo.keywords) setMeta('name', 'keywords', seo.keywords)
+  if (seo.dateModified) setMeta('name', 'dateUpdate', seo.dateModified)
   setMeta('name', 'robots', seo.robots ?? 'index,follow')
   setMeta('property', 'og:title', seo.title)
   setMeta('property', 'og:description', seo.description)

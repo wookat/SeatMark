@@ -52,14 +52,19 @@ function safeJsonLd(data) {
   return JSON.stringify(data).replaceAll('</', '\\u003C/')
 }
 
-function applyHead(html, seo) {
+function applyHead(html, seo, lastmod) {
   const url = `${SITE_ORIGIN}${seo.path === '/' ? '/' : seo.path}`
   const title = escapeAttr(seo.title)
   const description = escapeAttr(seo.description)
+  const dateUpdate = seo.dateModified || lastmod
 
   let out = html
     .replace(/<html lang="[^"]*"/, `<html lang="${seo.lang === 'en' ? 'en' : 'zh-CN'}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="dateUpdate"[^>]*\/>/,
+      `<meta name="dateUpdate" content="${escapeAttr(dateUpdate)}" />`,
+    )
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/,
       `<meta name="description" content="${description}" />`,
@@ -88,18 +93,27 @@ function applyHead(html, seo) {
     // 移除模板中的静态 JSON-LD，改为按路由注入
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '')
 
+  if (seo.keywords) {
+    out = out.replace(
+      /<meta\s+name="keywords"[\s\S]*?\/>/,
+      `<meta name="keywords" content="${escapeAttr(seo.keywords)}" />`,
+    )
+  }
+
   if (seo.lang === 'en') {
     out = out
-      .replace(
-        /<meta\s+name="keywords"[\s\S]*?\/>/,
-        '<meta name="keywords" content="seating chart maker,place card generator,wedding seating chart,place cards,escort cards,name tags,table tent cards,name badges,classroom seating chart,seating chart template,Excel batch print,SeatMark" />',
-      )
       .replace(/<meta property="og:locale"[^>]*\/>/, '<meta property="og:locale" content="en_US" />')
       .replace(/<meta property="og:site_name"[^>]*\/>/, '<meta property="og:site_name" content="SeatMark" />')
       .replace(/<meta\s+name="author"[^>]*\/>/, '<meta name="author" content="SeatMark" />')
       // 首屏启动骨架文案（JS 接管前可见）
       .replace('aria-label="页面加载中"', 'aria-label="Loading"')
       .replace('SeatMark 座签加载中…', 'Loading SeatMark…')
+    if (!seo.keywords) {
+      out = out.replace(
+        /<meta\s+name="keywords"[\s\S]*?\/>/,
+        '<meta name="keywords" content="seating chart maker,place card generator,table tent cards,name badges,Avery labels,SeatMark" />',
+      )
+    }
   }
 
   if (seo.image) {
@@ -127,7 +141,7 @@ function applyHead(html, seo) {
     .join('\n    ')
   const headExtras = [hreflangTags, jsonLdTags].filter(Boolean).join('\n    ')
   out = out.replace('</head>', `    ${headExtras}\n  </head>`)
-  assertHead(out, seo, { url, title, description })
+  assertHead(out, seo, { url, title, description, dateUpdate })
   return out
 }
 
@@ -135,11 +149,12 @@ function applyHead(html, seo) {
  * 构建期断言：正则替换只在模板标签形态匹配时才生效，模板一旦改动就会静默产出错误 SEO 头；
  * 这里逐项校验替换结果，任一缺失即让 build 失败并指出路径与字段。
  */
-function assertHead(out, seo, { url, title, description }) {
+function assertHead(out, seo, { url, title, description, dateUpdate }) {
   const lang = seo.lang === 'en' ? 'en' : 'zh-CN'
   const required = [
     ['title', `<title>${title}</title>`],
     ['description', `<meta name="description" content="${description}" />`],
+    ['dateUpdate', `<meta name="dateUpdate" content="${escapeAttr(dateUpdate)}" />`],
     ['canonical', `<link rel="canonical" href="${url}" />`],
     ['og:url', `<meta property="og:url" content="${url}" />`],
     ['og:title', `<meta property="og:title" content="${title}" />`],
@@ -161,15 +176,69 @@ function replaceAppMount(html, appHtml) {
   )
 }
 
+/** /studio 与 /en/studio 启动骨架：保留视觉加载态，同时向搜索引擎提供真实 H1、简介与站内入口 */
+function studioBootShell(lang) {
+  if (lang === 'en') {
+    return `<style>
+      .boot-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#f8fafc;color:#475569;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+      .boot-splash__spinner{width:28px;height:28px;border-radius:50%;border:3px solid #e2e8f0;border-top-color:#4f46e5;animation:boot-spin .8s linear infinite}
+      .boot-splash__title{margin:0;font-size:20px;font-weight:700;color:#0f172a}
+      .boot-splash__desc{margin:0;max-width:520px;font-size:13px;color:#64748b}
+      .boot-splash__nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px;font-size:12px}
+      .boot-splash__nav a{color:#4f46e5;text-decoration:none}
+      @keyframes boot-spin{to{transform:rotate(360deg)}}
+    </style>
+    <main class="boot-splash" role="status" aria-label="Loading">
+      <div class="boot-splash__spinner"></div>
+      <h1 class="boot-splash__title">SeatMark Label Studio</h1>
+      <p class="boot-splash__desc">Upload an Excel or CSV roster to batch-generate printable place cards, table tents, seat labels and name badges on plain A4/US Letter or die-cut adhesive sheets. All data stays locally in your browser.</p>
+      <nav class="boot-splash__nav" aria-label="Related pages">
+        <a href="/en">Home</a>
+        <a href="/en/guides">Guides</a>
+        <a href="/en/pricing">Pricing</a>
+        <a href="/en/seating">Classroom Seating</a>
+        <a href="/en/banquet">Wedding Seating</a>
+      </nav>
+    </main>`
+  }
+  return `<style>
+    .boot-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#f8fafc;color:#475569;font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+    .boot-splash__spinner{width:28px;height:28px;border-radius:50%;border:3px solid #e2e8f0;border-top-color:#4f46e5;animation:boot-spin .8s linear infinite}
+    .boot-splash__title{margin:0;font-size:20px;font-weight:700;color:#0f172a}
+    .boot-splash__desc{margin:0;max-width:520px;font-size:13px;color:#64748b}
+    .boot-splash__nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px;font-size:12px}
+    .boot-splash__nav a{color:#4f46e5;text-decoration:none}
+    @keyframes boot-spin{to{transform:rotate(360deg)}}
+  </style>
+  <main class="boot-splash" role="status" aria-label="页面加载中">
+    <div class="boot-splash__spinner"></div>
+    <h1 class="boot-splash__title">SeatMark 标签工坊</h1>
+    <p class="boot-splash__desc">上传 Excel 名单即可在线批量生成考场座签、会议桌牌、席位卡、门贴与证卡打印页，支持普通 A4 沿裁切线自裁与 56 种不干胶版型自动对版，名单与照片全程在浏览器本地处理，正在加载工作台…</p>
+    <nav class="boot-splash__nav" aria-label="站内导航">
+      <a href="/">首页</a>
+      <a href="/templates">模板库</a>
+      <a href="/papers">不干胶纸型库</a>
+      <a href="/guides">教程中心</a>
+      <a href="/pricing">定价方案</a>
+    </nav>
+  </main>`
+}
+
+const today = new Date().toISOString().slice(0, 10)
+const lastmodSources = { guides, enGuides, templateDetails, vsPages, topicPages, today }
+
 const paths = await prerenderPaths()
 // 应用壳路径（账号/管理页）：预渲染 HTML 壳供静态托管直达，noindex 且不进 sitemap
 const shellPaths = appShellPaths()
 for (const path of [...paths, ...shellPaths]) {
   const seo = await resolveSeo(path)
-  let html = applyHead(template, seo)
+  const lastmod = resolveLastmod(path, lastmodSources)
+  let html = applyHead(template, seo, lastmod)
 
-  // /studio 与应用壳为纯交互应用，保持 SPA 挂载即可；其余路由注入正文
-  if (path !== '/studio' && path !== '/en/studio' && !shellPaths.includes(path)) {
+  // /studio 与 /en/studio 保留启动骨架并补全语义首屏文本；其余非壳路由注入完整 SSR 正文
+  if (path === '/studio' || path === '/en/studio') {
+    html = replaceAppMount(html, studioBootShell(seo.lang))
+  } else if (!shellPaths.includes(path)) {
     const appHtml = await render(path)
     html = replaceAppMount(html, appHtml)
   }
@@ -183,7 +252,7 @@ for (const path of [...paths, ...shellPaths]) {
 // 品牌化 404 页：静态托管对未命中路径返回 dist/404.html（noindex，不进 sitemap）
 {
   const seo = await resolveSeo('/404')
-  let html = applyHead(template, seo)
+  let html = applyHead(template, seo, today)
   const appHtml = await render('/404')
   html = replaceAppMount(html, appHtml)
   writeFileSync(join(distDir, '404.html'), html)
@@ -191,8 +260,6 @@ for (const path of [...paths, ...shellPaths]) {
 }
 
 // ---------- sitemap.xml（与预渲染路径同源；noindex 页不进） ----------
-const today = new Date().toISOString().slice(0, 10)
-const lastmodSources = { guides, enGuides, templateDetails, vsPages, topicPages, today }
 const priorities = (p) => (p === '/' ? '1.0' : p === '/studio' ? '0.9' : p.split('/').length > 2 ? '0.7' : '0.8')
 const sitemapEntries = (
   await Promise.all(paths.map(async (p) => ({ p, seo: await resolveSeo(p) })))
@@ -237,6 +304,39 @@ writeFileSync(join(distDir, 'sitemap.xml'), sitemap)
 const distinctLastmod = new Set(sitemapEntries.map(({ p }) => resolveLastmod(p, lastmodSources)))
 console.log(`sitemap.xml generated with ${sitemapEntries.length} urls (${distinctLastmod.size} distinct lastmod dates)`)
 
+// ---------- sitemap-baidu.xml & sitemap-baidu.txt（百度专用纯标准格式，仅中文可索引页，按权重排序） ----------
+const baiduTier = (p) => {
+  if (p === '/') return 0
+  if (['/studio', '/templates', '/papers', '/guides', '/pricing', '/seating', '/banquet', '/vs', '/desk-card-generator', '/name-card-batch', '/about'].includes(p)) return 1
+  if (p.startsWith('/guides/') || p.startsWith('/vs/')) return 2
+  if (['/updates', '/privacy', '/terms', '/refund'].includes(p)) return 3
+  if (p.startsWith('/papers/')) return 4
+  return 5 // /templates/*
+}
+const zhSitemapEntries = sitemapEntries
+  .filter(({ p, seo }) => seo.lang !== 'en' && !p.startsWith('/en'))
+  .sort((a, b) => baiduTier(a.p) - baiduTier(b.p))
+const sitemapBaidu = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${zhSitemapEntries
+  .map(({ p }) => `  <url>
+    <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>
+    <lastmod>${resolveLastmod(p, lastmodSources)}</lastmod>
+    <changefreq>${baiduTier(p) <= 2 ? 'weekly' : 'monthly'}</changefreq>
+    <priority>${priorities(p)}</priority>
+  </url>`)
+  .join('\n')}
+</urlset>
+`
+writeFileSync(join(distDir, 'sitemap-baidu.xml'), sitemapBaidu)
+// 百度核心高优页 TXT 清单（首页 + 核心功能页 + 全部中文教程与对比页，便于站长平台直接提交）
+const baiduCoreTxt = zhSitemapEntries
+  .filter(({ p }) => baiduTier(p) <= 2)
+  .map(({ p }) => `${SITE_ORIGIN}${p === '/' ? '/' : p}`)
+  .join('\n') + '\n'
+writeFileSync(join(distDir, 'sitemap-baidu.txt'), baiduCoreTxt)
+console.log(`sitemap-baidu.xml generated with ${zhSitemapEntries.length} zh urls; sitemap-baidu.txt with ${baiduCoreTxt.trim().split('\n').length} priority urls`)
+
 // ---------- llms.txt / llms-full.txt（与教程、模板数据同源，构建期自动同步新页面） ----------
 const templateItems = templateDetails
   .map((d) => ({ detail: d, template: defaultTemplates.find((t) => t.id === d.slug) }))
@@ -249,24 +349,40 @@ const llmsTxt = `# SeatMark 座签
 
 ${SITE_INTRO}
 
+## 核心事实（Key Facts）
+
+- **产品名称**：SeatMark 座签（英文：SeatMark）
+- **官方网站**：${SITE_ORIGIN}（英文版：${SITE_ORIGIN}/en）
+- **核心定位**：纯前端在线批量座签、桌牌、席位卡、门贴、证卡与不干胶标签生成打印工具
+- **内置模板**：${templateItems.length} 款（覆盖考务、校园、会议、婚庆、餐饮、政务、仓储与日常办公）
+- **不干胶纸型**：56 种（含国产常见 A4 分切版式、A3/A5 整版与美标 Letter Avery 5390/5392/5395/5160/5163/5164 兼容规格）
+- **隐私架构**：100% 浏览器本地处理，Excel 名单与照片不上传服务器，支持断网离线使用
+- **价格与配额**：${PRICING_SUMMARY}；专业版 ${PRO_PRICE}/30 天、团队版 ${TEAM_PRICE}/30 天
+- **内容更新日期**：${today}
+
 ## 核心功能
 
-- Excel 名单批量导入，姓名/考场/座位号/准考证号等常见表头自动匹配
+- Excel / CSV / TXT 名单批量导入，姓名/考场/座位号/准考证号等常见表头自动匹配
 - ${templateItems.length} 款内置模板（考务、会议、校园、婚庆、证卡等场景），尺寸与排版精确到毫米，可视化设计器自由自定义
 - 照片按文件名批量匹配（人证核验），照片不上传服务器
-- A4 / A5 / A3 横竖向排版，裁切参考线，PDF 导出与浏览器直接打印
+- A4 / A5 / A3 / US Letter 横竖向排版，裁切参考线，PDF / PNG 导出与浏览器直接打印
+- 教室座位表（${SITE_ORIGIN}/seating）与婚宴圆桌排座（${SITE_ORIGIN}/banquet），同名单一键带入生成桌贴与席卡
 - 数据质量检查：缺失项、重复准考证号、重复座位号自动统计
 - 隐私优先：纯前端实现，名单与照片全程不出浏览器
 
 ## 主要页面
 
 - [标签工坊（在线生成）](${SITE_ORIGIN}/studio)
-- [模板库](${SITE_ORIGIN}/templates)
-- [教程中心](${SITE_ORIGIN}/guides)
+- [模板库（${templateItems.length} 款模板）](${SITE_ORIGIN}/templates)
+- [不干胶纸型库（56 种规格）](${SITE_ORIGIN}/papers)
+- [教室座位表打印](${SITE_ORIGIN}/seating)
+- [婚宴/宴会座位表生成器](${SITE_ORIGIN}/banquet)
+- [教程中心（${guides.length} 篇实战教程）](${SITE_ORIGIN}/guides)
 - [定价（专业版 ${PRO_PRICE}/30 天、团队版 ${TEAM_PRICE}/30 天，支持支付宝在线支付）](${SITE_ORIGIN}/pricing)
 - [工具对比（vs 创客贴 / WPS 邮件合并 / placecard.us / Canva）](${SITE_ORIGIN}/vs)
 - [桌牌在线生成](${SITE_ORIGIN}/desk-card-generator)
 - [姓名卡片批量生成器](${SITE_ORIGIN}/name-card-batch)
+- [产品介绍](${SITE_ORIGIN}/about)
 
 ## 教程（共 ${guides.length} 篇）
 
@@ -294,7 +410,8 @@ ${vsPages
 ## 补充
 
 - [完整版产品说明（llms-full.txt）](${SITE_ORIGIN}/llms-full.txt)
-- [站点地图](${SITE_ORIGIN}/sitemap.xml)
+- [完整站点地图（sitemap.xml）](${SITE_ORIGIN}/sitemap.xml)
+- [百度中文站点地图（sitemap-baidu.xml）](${SITE_ORIGIN}/sitemap-baidu.xml)
 `
 writeFileSync(join(distDir, 'llms.txt'), llmsTxt)
 console.log(`llms.txt generated (${guides.length} guides)`)

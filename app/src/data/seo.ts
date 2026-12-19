@@ -6,7 +6,7 @@
  */
 
 
-import { PAPER_COUNT } from './templateMeta'
+import { PAPER_COUNT, TEMPLATE_COUNT } from './templateMeta'
 
 export const SITE_ORIGIN = 'https://www.seatmark.cn'
 export const SITE_NAME = 'SeatMark 座签'
@@ -15,6 +15,10 @@ export interface PageSeo {
   /** 完整 <title> */
   title: string
   description: string
+  /** 页面级精简关键词（3–6 个，避免全站重复堆砌） */
+  keywords?: string
+  /** 页面级内容更新日期（YYYY-MM-DD，用于 <meta name="dateUpdate">） */
+  dateModified?: string
   /** 规范路径（以 / 开头，不含域名） */
   path: string
   /** 页面级 JSON-LD 对象列表 */
@@ -27,6 +31,75 @@ export interface PageSeo {
   alternates?: { hreflang: string; path: string }[]
   /** 页面级 og:image / twitter:image 路径（以 / 开头），默认 /og-image.png */
   image?: string
+}
+
+/** 按 Unicode 字符数将中文页面 title 控制在 32 字以内（适配百度搜索展现规范，避免被截断） */
+function fitZhSeoTitle(core: string): string {
+  const len = (s: string) => [...s].length
+  const full = `${core} - ${SITE_NAME}`
+  if (len(full) <= 32) return full
+  const shortBrand = `${core} - SeatMark`
+  if (len(shortBrand) <= 32) return shortBrand
+  return core
+}
+
+/** 超过 32 字的长标题教程：保留完整语义的精简 SEO title（正文 H1 与站内导航标题不变） */
+const ZH_GUIDE_SEO_TITLES: Record<string, string> = {
+  'exam-seat-label-batch-print': '考场座位贴怎么批量打印？A4 一页 24 枚座签 5 步教程',
+  'wps-word-mail-merge-vs-online': 'WPS 邮件合并做标签 vs 在线批量生成工具怎么选？',
+  'wps-mail-merge-desk-card-steps': 'WPS 邮件合并做桌牌步骤与 SeatMark 对照',
+  'online-label-tools-review': '座签桌牌在线工具对比：Canva、WPS 与 SeatMark',
+  'class-teacher-exam-workflow': '一份 Excel 批量出座位贴、考号贴、门贴：班主任考务流程',
+  'excel-list-format-cleanup': 'Excel 名单导入前避开 5 个格式坑：科学计数法与前导零',
+  'badge-visitor-card-batch': '工作证、访客证、活动胸卡批量制作：54×86 标准卡指南',
+  'data-privacy-offline-usage': '名单数据不出浏览器：SeatMark 隐私机制与离线指南',
+  'exam-system-vs-seatmark': '考务系统能打座位贴吗？与 SeatMark 分工配合指南',
+  'classroom-seating-chart-print': '班级座位表怎么在线制作打印？粘贴名单出 A4 座位表',
+  'roster-privacy-network-test': '实测网络面板：名单类工具零上传自查方法 - SeatMark',
+  'sticker-paper-size-picker': '不干胶标签纸怎么对版打印？A4 常见切数与纸型选择',
+  'wechat-browser-print-guide': '微信里打开 SeatMark 怎么下载 PDF 与打印？',
+  'archive-box-file-label': '档案盒标签怎么批量打印？盒脊尺寸规范与 Excel 排版',
+  'expo-badge-lanyard-guide': '展会胸卡怎么批量制作？参展证尺寸、挂绳与批量打印',
+  'government-service-window-plate': '政务大厅窗口牌怎么制作？岗位牌与工号牌批量打印',
+  'place-card-generator-online': '席卡生成器：Excel 在线批量制作坐席卡与席位卡',
+  'seat-back-sticker-batch': '座位背签怎么批量制作？椅背贴与座位签批量打印教程',
+  'eink-800x480-desk-card': '电子座签模板 800×480 制作教程：墨水屏桌牌批量导出',
+}
+
+/** 超过 32 字的中文对比页精简 SEO title */
+const ZH_VS_SEO_TITLES: Record<string, string> = {
+  chuangkit: 'SeatMark vs 创客贴：桌牌台签批量生成对比',
+  'wps-mail-merge': 'WPS 邮件合并 vs SeatMark：桌牌批量生成对比',
+  'placecard-us': 'SeatMark vs placecard.us 席位卡对比',
+  canva: 'Canva 可画 vs SeatMark：桌牌批量打印对比',
+}
+
+/** 不干胶纸型页 SEO title：优先附简短后缀，超长时按层级收缩，保证 ≤32 字且全站唯一 */
+function paperSeoTitle(name: string): string {
+  const len = (s: string) => [...s].length
+  for (const candidate of [
+    `${name}：规格与模板 - SeatMark`,
+    `${name}打印模板 - SeatMark`,
+    `${name}：规格与打印模板`,
+    `${name} - SeatMark`,
+  ]) {
+    if (len(candidate) <= 32) return candidate
+  }
+  return name
+}
+
+/** CollectionPage 精选列表（限制条目数避免 <head> JSON-LD 膨胀影响百度解析） */
+function featuredItemList(items: { name: string; url: string }[], totalCount: number): Record<string, unknown> {
+  return {
+    '@type': 'ItemList',
+    numberOfItems: totalCount,
+    itemListElement: items.slice(0, 12).map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      url: item.url,
+    })),
+  }
 }
 
 /** 从教程正文 HTML 提取全部 /guides/ 配图路径（供 Article image、og:image、image sitemap 使用） */
@@ -88,6 +161,71 @@ function hreflangFor(base: string): { hreflang: string; path: string }[] {
   ]
 }
 
+const ORGANIZATION_JSONLD: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  alternateName: 'SeatMark',
+  url: `${SITE_ORIGIN}/`,
+  logo: `${SITE_ORIGIN}/pwa-512x512.png`,
+  email: 'wookat@qq.com',
+  description:
+    'SeatMark 座签是纯前端在线批量标签与席位卡生成工具，支持 Excel 名单导入、毫米级 A4/A5/A3 及不干胶纸型自动对版与 PDF 导出，数据全程在用户浏览器本地处理。',
+}
+
+const WEBSITE_JSONLD: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: 'SeatMark',
+  url: `${SITE_ORIGIN}/`,
+  inLanguage: ['zh-CN', 'en'],
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
+}
+
+const ORGANIZATION_JSONLD_EN: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'SeatMark',
+  url: `${SITE_ORIGIN}/en`,
+  logo: `${SITE_ORIGIN}/pwa-512x512.png`,
+  email: 'wookat@qq.com',
+  description:
+    'SeatMark is a browser-local online batch label, place card, table tent and seating chart generator supporting A4/A5/A3 and US Letter Avery-compatible sheets.',
+}
+
+const WEBSITE_JSONLD_EN: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'SeatMark',
+  url: `${SITE_ORIGIN}/en`,
+  inLanguage: ['en', 'zh-CN'],
+  publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
+}
+
+const HOME_FAQS = [
+  {
+    q: '除了考场座签还能生成什么？',
+    a: `${TEMPLATE_COUNT} 款内置模板覆盖考场桌贴、座位号贴、考号贴、门贴门牌、会议桌牌、台签、席卡、学生证、工作证与胸卡出入证等场景，尺寸与字段均可在设计器中自定义。`,
+  },
+  {
+    q: 'Excel 应该怎么准备？',
+    a: '第一行为表头，建议包含姓名、考场、座位号、准考证号、班级、学号、部门、工号等列；系统会自动匹配常见表头，也可手动指定或下载示例文件。',
+  },
+  {
+    q: '数据会上传到服务器吗？',
+    a: '不会。Excel 解析、照片匹配与 PDF 生成全部在你的浏览器本地完成，关闭页面即清空，断网也可使用。',
+  },
+  {
+    q: '手上的不干胶标签纸可以直接打吗？',
+    a: `可以。内置 ${PAPER_COUNT} 种常见不干胶纸型，选好型号后行列、边距与间距自动对版，不在列表里的纸型也可手动输入尺寸自定义。`,
+  },
+  {
+    q: '最终输出是什么？',
+    a: '按所选纸张毫米级排版的 PDF 或浏览器直接矢量打印，普通 A4 沿裁切线自裁，不干胶版型打印后撕下即贴。',
+  },
+]
+
 const SOFTWARE_APP_JSONLD_EN: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -95,7 +233,7 @@ const SOFTWARE_APP_JSONLD_EN: Record<string, unknown> = {
   alternateName: 'Seating chart, place card & name tag batch generator',
   url: `${SITE_ORIGIN}/en`,
   description:
-    'Free online label maker: upload an Excel list to batch-create seating charts, place cards, table tent cards, name tags and badges. Print on plain paper and cut along crop marks, or pick a die-cut adhesive sheet layout for peel-and-stick labels. Millimetre-accurate layouts (A4/A5/A3), visual template designer, PDF export — all data processed locally in your browser, no sign-up required.',
+    'Free online label maker: upload an Excel list to batch-create seating charts, place cards, table tent cards, name tags and badges. Print on plain paper and cut along crop marks, or pick a die-cut adhesive sheet layout for peel-and-stick labels. Millimeter-accurate layouts (A4/A5/A3 and US Letter), visual template designer, PDF export — all data processed locally in your browser, no sign-up required.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   inLanguage: 'en',
@@ -106,10 +244,10 @@ const SOFTWARE_APP_JSONLD: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: SITE_NAME,
-  alternateName: '座签·桌牌席卡·门贴证卡批量生成',
+  alternateName: '座签·桌牌席卡·证卡批量生成',
   url: `${SITE_ORIGIN}/`,
   description:
-    '免费的 Excel 批量标签生成工具：上传名单即可制作考场座签、课桌桌贴、考号贴、会议桌牌、桌签、台签、席卡、门贴门牌、学生证、工作证、胸卡和出入证等，支持照片核验、可视化模板设计与 PDF 导出；普通 A4 沿裁切线自裁，或不干胶版型自动对版、即打即贴，数据全程本地处理。',
+    `免费的 Excel 批量标签生成工具：内置 ${TEMPLATE_COUNT} 款模板与 ${PAPER_COUNT} 种不干胶纸型，上传名单即可制作考场座签、课桌桌贴、考号贴、会议桌牌、台签、席卡、门贴门牌、学生证、工作证与胸卡出入证，支持照片核验、可视化模板设计与 PDF 导出，数据全程在浏览器本地处理。`,
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   inLanguage: 'zh-CN',
@@ -249,11 +387,10 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
           url: `${SITE_ORIGIN}/en/guides`,
           inLanguage: 'en',
           description: EN_GUIDES_INDEX_SEO.description,
-          hasPart: enGuides.map((g) => ({
-            '@type': 'Article',
-            headline: g.title,
-            url: `${SITE_ORIGIN}/en/guides/${g.slug}`,
-          })),
+          mainEntity: featuredItemList(
+            enGuides.map((g) => ({ name: g.title, url: `${SITE_ORIGIN}/en/guides/${g.slug}` })),
+            enGuides.length,
+          ),
         },
         breadcrumb([
           { name: 'Home', path: '/en' },
@@ -295,6 +432,8 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
     return {
       title: `${guide.title} | SeatMark`,
       description: guide.description,
+      keywords: guide.keywords.slice(0, 6).join(','),
+      dateModified: guide.dateModified,
       path,
       lang: 'en',
       alternates: [
@@ -361,6 +500,8 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
             headline: page.heading,
             description: page.seoDescription,
             inLanguage: 'en',
+            datePublished: '2026-11-06',
+            dateModified: '2026-12-18',
             author: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
             publisher: { '@type': 'Organization', name: 'SeatMark', url: `${SITE_ORIGIN}/en` },
             mainEntityOfPage: `${SITE_ORIGIN}${path}`,
@@ -391,7 +532,7 @@ async function resolveEnContentSeo(p: string): Promise<PageSeo | null> {
           { hreflang: 'x-default', path: topic.path },
         ],
         jsonLd: [
-          SOFTWARE_APP_JSONLD,
+          SOFTWARE_APP_JSONLD_EN,
           howToJsonLd(topic.howToName, topic.steps, 'en'),
           faqJsonLd(topic.faqs),
           breadcrumb([
@@ -452,7 +593,8 @@ function resolveEnSeo(base: string): PageSeo | null {
       title: 'Seating Chart Maker & Place Card Generator | SeatMark',
       description:
         'Free place card & label maker. Upload a list to batch-print seating charts, place cards and name tags — plain A4 or adhesive sheets. Data stays in your browser.',
-      jsonLd: [SOFTWARE_APP_JSONLD_EN],
+      keywords: 'seating chart maker,place card generator,table tent cards,name badges,Avery labels,SeatMark',
+      jsonLd: [ORGANIZATION_JSONLD_EN, WEBSITE_JSONLD_EN, SOFTWARE_APP_JSONLD_EN],
     }
   }
 
@@ -513,8 +655,10 @@ function resolveEnSeo(base: string): PageSeo | null {
       ...common,
       title: 'About SeatMark — Browser-based Label & Badge Generator',
       description:
-        'What SeatMark does: roster to mm-accurate print layouts, 226 templates, paper imposition, seating planners, AI-assisted design — all processed locally in your browser.',
+        `What SeatMark does: roster to mm-accurate print layouts, ${TEMPLATE_COUNT} templates, ${PAPER_COUNT} paper layouts, seating planners, AI-assisted design — all processed locally in your browser.`,
+      keywords: 'about SeatMark,batch label generator,local privacy,browser print tool',
       jsonLd: [
+        ORGANIZATION_JSONLD_EN,
         breadcrumb([
           { name: 'Home', path: '/en' },
           { name: 'About', path: '/en/about' },
@@ -613,19 +757,21 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
 
   if (p === '/' || p === '') {
     return {
-      title: '座签·桌牌席卡·门贴证卡批量生成 - SeatMark 座签 | Excel 批量打印',
+      title: '座签·桌牌席卡·证卡批量生成 - SeatMark 座签',
       description:
         `SeatMark 座签：上传 Excel 名单批量生成座签、桌牌席卡、门贴证卡与不干胶标签。普通 A4 打印沿裁切线自裁，或选 ${PAPER_COUNT} 种不干胶版型自动对版、即打即贴；支持纸型选购与按纸型定制模板，数据全程本地处理，无需注册。`,
+      keywords: '座签,考场桌贴,会议桌牌,席位卡,不干胶标签打印,SeatMark',
       path: '/',
-      jsonLd: [SOFTWARE_APP_JSONLD],
+      jsonLd: [ORGANIZATION_JSONLD, WEBSITE_JSONLD, SOFTWARE_APP_JSONLD, faqJsonLd(HOME_FAQS)],
     }
   }
 
   if (p === '/studio') {
     return {
-      title: '标签工坊：座签·台签·席卡·桌签在线制作 - SeatMark 座签',
+      title: '标签工坊：座签·桌牌·席卡在线制作 - SeatMark',
       description:
         `免费在线制作台签、席卡、桌签、座签与证卡：选择模板、上传 Excel 名单即批量生成打印页，普通 A4 自裁或 ${PAPER_COUNT} 种不干胶版型自动对版、横竖进纸皆可，支持 PDF 导出，数据全程在浏览器本地处理。`,
+      keywords: '标签工坊,座签在线制作,桌牌批量生成,席卡打印,Excel批量打印',
       path: '/studio',
       jsonLd: [SOFTWARE_APP_JSONLD],
     }
@@ -633,9 +779,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
 
   if (p === '/pricing') {
     return {
-      title: '定价：专业版 ¥5.9/30 天，带水印导出不限次 - SeatMark 座签',
+      title: '定价：专业版 ¥5.9/30天 · SeatMark 座签',
       description:
         'SeatMark 座签定价：带水印导出/打印不限次数；无水印导出每日有免费次数；专业版 ¥5.9/30 天（原价 ¥19/月）、团队版 ¥19.9/30 天（原价 ¥49/月），支持支付宝在线支付；专业版还支持兑换码开通。另有年度会员、纸型售卖与按纸型定制模板服务。数据不出浏览器。',
+      keywords: 'SeatMark定价,座签专业版,无水印PDF导出,团队版授权',
       path: '/pricing',
       jsonLd: [
         {
@@ -708,6 +855,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     return {
       title: '教程中心：座签·桌牌·标签打印教程 - SeatMark 座签',
       description: guideListDescription,
+      keywords: '座签打印教程,桌牌制作教程,Excel批量打印,不干胶对版指南',
       path: '/guides',
       jsonLd: [
         {
@@ -717,11 +865,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
           url: `${SITE_ORIGIN}/guides`,
           inLanguage: 'zh-CN',
           description: guideListDescription,
-          hasPart: guides.map((g) => ({
-            '@type': 'Article',
-            headline: g.title,
-            url: `${SITE_ORIGIN}/guides/${g.slug}`,
-          })),
+          mainEntity: featuredItemList(
+            guides.map((g) => ({ name: g.title, url: `${SITE_ORIGIN}/guides/${g.slug}` })),
+            guides.length,
+          ),
         },
         breadcrumb([
           { name: '首页', path: '/' },
@@ -760,9 +907,12 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
       ]
       if (guide.howTo) jsonLd.push(howToJsonLd(guide.howTo.name, guide.howTo.steps))
       if (guide.faqs.length) jsonLd.push(faqJsonLd(guide.faqs))
+      const rawTitle = ZH_GUIDE_SEO_TITLES[guide.slug] ?? guide.title
       return {
-        title: `${guide.title} - SeatMark 座签`,
+        title: fitZhSeoTitle(rawTitle),
         description: guide.description,
+        keywords: guide.keywords.slice(0, 6).join(','),
+        dateModified: guide.dateModified,
         path: `/guides/${guide.slug}`,
         image: firstImage,
         jsonLd,
@@ -775,6 +925,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     return {
       title: '标签模板库：座签·桌牌·证卡免费模板 - SeatMark 座签',
       description: `SeatMark 内置 ${templateDetails.length} 款免费标签模板：考场座签、考号贴、课桌姓名贴、会议桌牌、出入证、学生证、工作证等，含按不干胶版型设计的专用模板；毫米级排版，选择模板上传 Excel 即可批量生成打印页。`,
+      keywords: '座签模板,桌牌模板,考号贴模板,席位卡模板,证卡模板库',
       path: '/templates',
       jsonLd: [
         {
@@ -783,11 +934,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
           name: '标签模板库 - SeatMark 座签',
           url: `${SITE_ORIGIN}/templates`,
           inLanguage: 'zh-CN',
-          hasPart: templateDetails.map((t) => ({
-            '@type': 'WebPage',
-            name: t.seoTitle,
-            url: `${SITE_ORIGIN}/templates/${t.slug}`,
-          })),
+          mainEntity: featuredItemList(
+            templateDetails.map((t) => ({ name: t.seoTitle, url: `${SITE_ORIGIN}/templates/${t.slug}` })),
+            templateDetails.length,
+          ),
         },
         breadcrumb([
           { name: '首页', path: '/' },
@@ -807,8 +957,9 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     const template = defaultTemplates.find((t) => t.id === slug)
     if (detail && template) {
       return {
-        title: `${detail.seoTitle} - SeatMark 座签`,
+        title: fitZhSeoTitle(detail.seoTitle),
         description: detail.seoDescription,
+        keywords: `${template.name},${template.scenario ?? '标签模板'},批量打印,SeatMark`,
         path: `/templates/${slug}`,
         jsonLd: [
           SOFTWARE_APP_JSONLD,
@@ -829,6 +980,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     return {
       title: '不干胶纸型库：选型号自动对版 - SeatMark 座签',
       description: `收录 ${labelPapers.length} 种不干胶分切规格：国产常见 A4 版式与美标 Letter 的 Avery 兼容纸型。选好纸型行列边距自动锁定、即打即贴，每种版型配专用模板，详情页可下单同款纸包或定制模板。`,
+      keywords: '不干胶纸型,A4不干胶模板,标签纸规格,Avery兼容纸型',
       path: '/papers',
       jsonLd: [
         {
@@ -837,11 +989,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
           name: '不干胶纸型库 - SeatMark 座签',
           url: `${SITE_ORIGIN}/papers`,
           inLanguage: 'zh-CN',
-          hasPart: labelPapers.map((paper) => ({
-            '@type': 'WebPage',
-            name: paper.name,
-            url: `${SITE_ORIGIN}/papers/${paper.slug}`,
-          })),
+          mainEntity: featuredItemList(
+            labelPapers.map((paper) => ({ name: paper.name, url: `${SITE_ORIGIN}/papers/${paper.slug}` })),
+            labelPapers.length,
+          ),
         },
         breadcrumb([
           { name: '首页', path: '/' },
@@ -858,8 +1009,9 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     if (paper) {
       const sheet = sheetOf(paper)
       return {
-        title: `${paper.name}：规格参数与打印模板 - SeatMark 座签`,
+        title: paperSeoTitle(paper.name),
         description: `${paper.description}单枚 ${paper.labelWidth}×${paper.labelHeight} mm，${paper.cols} 列×${paper.rows} 行每页 ${paper.cols * paper.rows} 枚。在线选此纸型自动对版，上传 Excel 即可批量打印。`,
+        keywords: `${paper.name},${paper.labelWidth}x${paper.labelHeight}mm,不干胶打印模板,SeatMark`,
         path: `/papers/${slug}`,
         jsonLd: [
           {
@@ -869,6 +1021,14 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
             alternateName: paper.aliases,
             description: paper.description,
             url: `${SITE_ORIGIN}/papers/${paper.slug}`,
+            brand: { '@type': 'Brand', name: SITE_NAME },
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'CNY',
+              availability: 'https://schema.org/InStock',
+              description: '免费在线自动对版与模板打印；支持按需咨询同款纸包与定制模板',
+            },
             additionalProperty: [
               {
                 '@type': 'PropertyValue',
@@ -906,9 +1066,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     const { vsPagesFor } = await import('@/data/vsPages')
     const vsPages = vsPagesFor('zh')
     return {
-      title: '工具对比：SeatMark 与常见桌牌席卡做法逐项对照 - SeatMark 座签',
+      title: '工具对比：桌牌席卡在线工具实测对照 - SeatMark',
       description:
         'SeatMark 与创客贴、WPS 邮件合并、placecard.us、Canva 可画做桌牌席卡的实测对比合集：名单批量生成、打印拼版、校准精度、隐私与价格逐项对照，帮你按场景选对工具。',
+      keywords: '桌牌工具对比,席位卡工具对比,WPS邮件合并替代,创客贴替代',
       path: '/vs',
       jsonLd: [
         {
@@ -936,8 +1097,9 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     const page = findVsPage(p.slice('/vs/'.length), 'zh')
     if (page) {
       return {
-        title: `${page.seoTitle} - SeatMark 座签`,
+        title: fitZhSeoTitle(ZH_VS_SEO_TITLES[page.slug] ?? page.seoTitle),
         description: page.seoDescription,
+        keywords: `SeatMark,${page.competitorName},桌牌批量生成,席位卡工具对比`,
         path: `/vs/${page.slug}`,
         jsonLd: [
           {
@@ -946,6 +1108,8 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
             headline: page.heading,
             description: page.seoDescription,
             inLanguage: 'zh-CN',
+            datePublished: '2026-08-06',
+            dateModified: '2026-12-18',
             author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
             publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_ORIGIN}/` },
             mainEntityOfPage: `${SITE_ORIGIN}/vs/${page.slug}`,
@@ -966,8 +1130,15 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     const topic = findTopicPage(p)
     if (topic) {
       return {
-        title: `${topic.seoTitle} - SeatMark 座签`,
+        title: fitZhSeoTitle(
+          topic.path === '/desk-card-generator'
+            ? '桌牌在线生成：会议桌牌台签批量打印'
+            : topic.path === '/name-card-batch'
+              ? '姓名卡片批量生成器：姓名卡席卡打印'
+              : topic.seoTitle,
+        ),
         description: topic.seoDescription,
+        keywords: `${topic.shortName},Excel批量打印,A4排版,SeatMark`,
         path: topic.path,
         jsonLd: [
           SOFTWARE_APP_JSONLD,
@@ -984,9 +1155,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
 
   if (p === '/seating') {
     return {
-      title: '班级座位表在线制作打印，同名单生成桌贴 - SeatMark 座签',
+      title: '班级座位表在线制作打印，同名单出桌贴 - SeatMark',
       description:
         '免费在线生成教室座位表：粘贴学生名单、设置排列与过道、标注讲台，生成 A4 教室平面座位表直接打印；还能一键把同一份名单带入标签工坊批量生成课桌桌贴。数据不出浏览器。',
+      keywords: '班级座位表,教室座位表打印,排座位工具,课桌桌贴生成',
       path: '/seating',
       jsonLd: [
         SOFTWARE_APP_JSONLD,
@@ -1006,9 +1178,10 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
 
   if (p === '/banquet') {
     return {
-      title: '婚宴/宴会座位表在线制作，圆桌布局自动排座 - SeatMark 座签',
+      title: '婚宴宴会座位表在线制作，圆桌自动排座 - SeatMark',
       description:
         '免费在线生成婚宴、年会宴会座位表：粘贴宾客名单自动去重、按亲友/同事分组标色，选圆桌、长桌、U 形等场地布局，一键自动分配尽量不拆组、拖拽微调，导出 A4/A3 高清 PNG/PDF 直接打印。名单不出浏览器。',
+      keywords: '婚宴座位表,宴会排座工具,圆桌分桌图,婚礼席位表打印',
       path: '/banquet',
       jsonLd: [
         SOFTWARE_APP_JSONLD,
@@ -1030,9 +1203,11 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     return {
       title: '产品介绍 - SeatMark 座签',
       description:
-        'SeatMark 座签产品介绍：名单到毫米级打印排版、226 款内置模板、纸张实际尺寸排版、排座工具与 AI 辅助设计，名单与照片全部在浏览器本地处理。',
+        `SeatMark 座签产品介绍：名单到毫米级打印排版、${TEMPLATE_COUNT} 款内置模板、${PAPER_COUNT} 种不干胶纸型对版、排座工具与 AI 辅助设计，名单与照片全部在浏览器本地处理。`,
+      keywords: 'SeatMark介绍,座签工具,本地隐私打印,批量标签生成',
       path: '/about',
       jsonLd: [
+        ORGANIZATION_JSONLD,
         breadcrumb([
           { name: '首页', path: '/' },
           { name: '产品介绍', path: '/about' },
@@ -1045,7 +1220,8 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
     return {
       title: '用户协议 - SeatMark 座签',
       description:
-        'SeatMark 座签用户协议：服务内容、用户权利义务、知识产权与免责声明。核心功能全程在浏览器本地运行，Beta 期间限时免费。',
+        'SeatMark 座签用户协议：服务内容、用户权利义务、知识产权与免责声明。核心功能全程在浏览器本地运行，基础功能持续免费可用。',
+      keywords: 'SeatMark用户协议,服务条款',
       path: '/terms',
       jsonLd: [
         breadcrumb([
@@ -1061,6 +1237,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
       title: '隐私政策 - SeatMark 座签',
       description:
         'SeatMark 座签隐私政策：Excel 名单与照片全部在浏览器本地解析排版，不上传任何服务器，页面关闭即清空，可完全离线使用。',
+      keywords: 'SeatMark隐私政策,本地数据处理,名单零上传',
       path: '/privacy',
       jsonLd: [
         breadcrumb([
@@ -1076,6 +1253,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
       title: '退款政策 - SeatMark 座签',
       description:
         'SeatMark 座签退款政策：付费方案 14 天内未实质使用可全额退款，支付宝与国际收单均原路退回，邮件申请即可。',
+      keywords: 'SeatMark退款政策,14天退款',
       path: '/refund',
       jsonLd: [
         breadcrumb([
@@ -1091,6 +1269,7 @@ async function resolveZhSeo(p: string): Promise<PageSeo> {
       title: '更新记录 - SeatMark 座签',
       description:
         'SeatMark 座签更新记录：新功能、改进与修复按日期归档，内容由仓库提交记录直接生成，看到的每条记录都对应真实合入的代码。',
+      keywords: 'SeatMark更新记录,版本日志,产品迭代',
       path: '/updates',
       jsonLd: [
         breadcrumb([

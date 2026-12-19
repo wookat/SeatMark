@@ -391,6 +391,24 @@ const recommendedGuides = computed(() => {
       <p class="text-xs text-slate-500">{{ shownNote }}</p>
     </div>
 
+    <!-- 轻量全量教程直达目录：保证搜索引擎可直接发现全部教程内页，同时控制首屏 HTML 体积 -->
+    <details
+      v-if="locale !== 'en'"
+      class="mt-8 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs text-slate-600"
+    >
+      <summary class="cursor-pointer font-semibold text-slate-700 select-none">
+        全部 {{ guides.length }} 篇教程快速目录
+      </summary>
+      <nav aria-label="全部教程目录" class="mt-3 grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <RouterLink
+          v-for="g in guides"
+          :key="g.slug"
+          :to="`/guides/${g.slug}`"
+          class="truncate text-slate-600 hover:text-brand-600 hover:underline"
+        >{{ g.title }}</RouterLink>
+      </nav>
+    </details>
+
     <!-- CTA -->
     <div
       class="mt-12 flex flex-col items-center justify-between gap-4 rounded-lg border border-brand-200 bg-brand-50/60 px-6 py-6 text-center sm:flex-row sm:text-left"

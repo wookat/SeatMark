@@ -117,19 +117,25 @@ function resetFilters() {
   activeCount.value = '全部'
 }
 
-/** SVG 迷你版式示意（按 mm 比例，viewBox 即纸张尺寸） */
-function cells(spec: (typeof labelPapers)[number]) {
+/** 数值紧凑格式化（最多保留 1 位小数，减小预渲染 SVG 体积） */
+function n1(v: number): string {
+  return String(Math.round(v * 10) / 10)
+}
+
+/** SVG 迷你版式示意（64px 缩略图用紧凑矩形路径绘制，体积减少约 85% 且视觉清晰） */
+function gridPath(spec: (typeof labelPapers)[number]): string {
   const geo = labelPaperGeometry(spec)
-  const out: { x: number; y: number }[] = []
-  for (let r = 0; r < spec.rows; r++) {
-    for (let c = 0; c < spec.cols; c++) {
-      out.push({
-        x: geo.marginX + c * (spec.labelWidth + spec.gapX),
-        y: geo.marginY + r * (spec.labelHeight + spec.gapY),
-      })
+  const w = n1(Math.max(spec.labelWidth - 2, 2))
+  const h = n1(Math.max(spec.labelHeight - 2, 2))
+  const segs: string[] = []
+  for (let row = 0; row < spec.rows; row++) {
+    const y = n1(geo.marginY + row * (spec.labelHeight + spec.gapY) + 1)
+    for (let col = 0; col < spec.cols; col++) {
+      const x = n1(geo.marginX + col * (spec.labelWidth + spec.gapX) + 1)
+      segs.push(`M${x} ${y}h${w}v${h}h-${w}z`)
     }
   }
-  return out
+  return segs.join('')
 }
 </script>
 
@@ -289,14 +295,8 @@ function cells(spec: (typeof labelPapers)[number]) {
             role="img"
             :aria-label="`${p.name} ${t('版式示意')}`"
           >
-            <rect
-              v-for="(cell, i) in cells(p)"
-              :key="i"
-              :x="cell.x + 1"
-              :y="cell.y + 1"
-              :width="Math.max(p.labelWidth - 2, 2)"
-              :height="Math.max(p.labelHeight - 2, 2)"
-              :rx="p.corner === 'rounded' ? (p.cornerRadius ?? 2) * 2 : 0"
+            <path
+              :d="gridPath(p)"
               fill="#c7d2fe"
               stroke="#6366f1"
               stroke-width="0.8"

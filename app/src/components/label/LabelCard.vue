@@ -210,6 +210,15 @@ const decorSvg = computed(() => {
   return safe ? uniquifySvgIds(safe, decorUid) : null
 })
 
+const templateFontStack = computed(() =>
+  withRareCJKFallback(
+    combineFontStacks(
+      props.template.fontFamilyEn,
+      props.template.fontFamily ?? DEFAULT_FONT_STACK,
+    ),
+  ),
+)
+
 const rootStyle = computed<CSSProperties>(() => {
   const { label, showLabelBorder } = props.template
   return {
@@ -223,6 +232,8 @@ const rootStyle = computed<CSSProperties>(() => {
       : 'none',
     boxSizing: 'border-box',
     overflow: 'hidden',
+    // 模板级默认字体放在卡片根节点由各字段自然继承，避免每个字段内联重复数百字节的 font-family
+    fontFamily: templateFontStack.value,
   }
 })
 
@@ -287,41 +298,46 @@ function imageSrcOf(field: TemplateField): string | null {
 
 function fieldStyle(field: TemplateField): CSSProperties {
   const pad = field.padding ?? 0.8
+  const align = field.align ?? 'center'
+  const lineHeight = field.lineHeight ?? 1.15
+  const maxLines = field.maxLines ?? 1
   return {
     left: `${field.x}mm`,
     top: `${field.y}mm`,
     width: `${field.width}mm`,
     height: `${field.height}mm`,
     fontSize: `${field.fontSize ?? 12}pt`,
-    fontWeight: field.fontWeight ?? 'normal',
-    textAlign: field.align ?? 'center',
+    ...(field.fontWeight && field.fontWeight !== 'normal' ? { fontWeight: field.fontWeight } : {}),
+    ...(align !== 'center' ? { textAlign: align } : {}),
     // 分散对齐：最后一行（含单行姓名）也拉满字段宽度，两字名与三字名等宽对齐
-    ...(field.align === 'justify' ? { textAlignLast: 'justify' as const } : {}),
+    ...(align === 'justify' ? { textAlignLast: 'justify' as const } : {}),
     color: field.color ?? (field.fontWeight === 'bold' ? '#0f172a' : '#334155'),
-    // 西文字体在前仅覆盖英文/数字，中文字体兜底汉字；字段未设置时跟随模板；
-    // 末尾的生僻字扩展字库仅覆盖 CJK 扩展区码位，按需下载
-    fontFamily: withRareCJKFallback(
-      combineFontStacks(
-        field.fontFamilyEn ?? props.template.fontFamilyEn,
-        field.fontFamily ?? props.template.fontFamily ?? DEFAULT_FONT_STACK,
-      ),
-    ),
+    // 仅在字段覆盖模板默认字体时才输出内联 fontFamily，其余由卡片根节点继承
+    ...(field.fontFamily != null || field.fontFamilyEn != null
+      ? {
+          fontFamily: withRareCJKFallback(
+            combineFontStacks(
+              field.fontFamilyEn ?? props.template.fontFamilyEn,
+              field.fontFamily ?? props.template.fontFamily ?? DEFAULT_FONT_STACK,
+            ),
+          ),
+        }
+      : {}),
     ...(field.letterSpacing != null ? { letterSpacing: `${field.letterSpacing}em` } : {}),
-    lineHeight: String(field.lineHeight ?? 1.15),
+    ...(lineHeight !== 1.15 ? { lineHeight: String(lineHeight) } : {}),
     padding: `${pad}mm`,
-    border: field.border
-      ? `${field.borderWidth ?? 0.2}mm solid ${field.borderColor ?? '#64748b'}`
-      : 'none',
-    borderRadius: `${field.radius ?? 0}mm`,
+    ...(field.border
+      ? { border: `${field.borderWidth ?? 0.2}mm solid ${field.borderColor ?? '#64748b'}` }
+      : {}),
+    ...(field.radius ? { borderRadius: `${field.radius}mm` } : {}),
     ...(field.background ? { background: field.background } : {}),
     ...(field.rotate ? { transform: `rotate(${field.rotate}deg)` } : {}),
-    justifyContent:
-      field.verticalAlign === 'top'
-        ? 'flex-start'
-        : field.verticalAlign === 'bottom'
-          ? 'flex-end'
-          : 'center',
-    '--max-lines': String(field.maxLines ?? 1),
+    ...(field.verticalAlign === 'top'
+      ? { justifyContent: 'flex-start' }
+      : field.verticalAlign === 'bottom'
+        ? { justifyContent: 'flex-end' }
+        : {}),
+    ...(maxLines !== 1 ? { '--max-lines': String(maxLines) } : {}),
   }
 }
 
