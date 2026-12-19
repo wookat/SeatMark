@@ -386,6 +386,7 @@ interface DragState {
 let drag: DragState | null = null
 
 const snap = (v: number) => Math.round(v * 2) / 2
+const snapFine = (v: number) => Math.round(v * 100) / 100
 
 // ---------- 智能对齐（PPT 式参考线吸附） ----------
 /** 吸附判定距离（屏幕像素，换算成 mm 后随缩放变化） */
@@ -626,16 +627,16 @@ function onKeydown(event: KeyboardEvent) {
 
   switch (event.key) {
     case 'ArrowLeft':
-      for (const f of fields) f.x = snap(clamp(f.x - step, 0, Math.max(labelW - f.width, 0)))
+      for (const f of fields) f.x = snapFine(clamp(f.x - step, 0, Math.max(labelW - f.width, 0)))
       break
     case 'ArrowRight':
-      for (const f of fields) f.x = snap(clamp(f.x + step, 0, Math.max(labelW - f.width, 0)))
+      for (const f of fields) f.x = snapFine(clamp(f.x + step, 0, Math.max(labelW - f.width, 0)))
       break
     case 'ArrowUp':
-      for (const f of fields) f.y = snap(clamp(f.y - step, 0, Math.max(labelH - f.height, 0)))
+      for (const f of fields) f.y = snapFine(clamp(f.y - step, 0, Math.max(labelH - f.height, 0)))
       break
     case 'ArrowDown':
-      for (const f of fields) f.y = snap(clamp(f.y + step, 0, Math.max(labelH - f.height, 0)))
+      for (const f of fields) f.y = snapFine(clamp(f.y + step, 0, Math.max(labelH - f.height, 0)))
       break
     case 'Delete':
     case 'Backspace':
@@ -921,8 +922,8 @@ function addIconField(payload: { name: string; dataUrl: string }) {
     id,
     label: `图标 · ${payload.name}`,
     type: 'image',
-    x: snap(clamp(5 + offset, 0, Math.max(draft.value.label.width - 10, 0))),
-    y: snap(clamp(5 + offset, 0, Math.max(draft.value.label.height - 10, 0))),
+    x: snapFine(clamp(5 + offset, 0, Math.max(draft.value.label.width - 10, 0))),
+    y: snapFine(clamp(5 + offset, 0, Math.max(draft.value.label.height - 10, 0))),
     width: 10,
     height: 10,
     imageSrc: payload.dataUrl,
@@ -938,8 +939,8 @@ function addPreset(preset: FieldPreset) {
   const field = preset.make(id)
   // 依字段数量小幅错位，避免连续添加时完全重叠
   const offset = (draft.value.fields.length % 5) * 2
-  field.x = snap(clamp(field.x + offset, 0, Math.max(draft.value.label.width - field.width, 0)))
-  field.y = snap(clamp(field.y + offset, 0, Math.max(draft.value.label.height - field.height, 0)))
+  field.x = snapFine(clamp(field.x + offset, 0, Math.max(draft.value.label.width - field.width, 0)))
+  field.y = snapFine(clamp(field.y + offset, 0, Math.max(draft.value.label.height - field.height, 0)))
   draft.value.fields.push(field)
   selectOnly(id)
   addMenuOpen.value = false
@@ -1016,8 +1017,8 @@ function duplicateSelected() {
   const clones = fields.map((f) => {
     const clone = JSON.parse(JSON.stringify(f)) as TemplateField
     clone.id = uid(f.type === 'image' ? 'photo' : f.type === 'qr' ? 'qr' : 'field')
-    clone.x = snap(clamp(f.x + 2, 0, Math.max(labelW - f.width, 0)))
-    clone.y = snap(clamp(f.y + 2, 0, Math.max(labelH - f.height, 0)))
+    clone.x = snapFine(clamp(f.x + 2, 0, Math.max(labelW - f.width, 0)))
+    clone.y = snapFine(clamp(f.y + 2, 0, Math.max(labelH - f.height, 0)))
     return clone
   })
   draft.value.fields.push(...clones)
@@ -1037,11 +1038,11 @@ function alignField(mode: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bott
   if (fields.length === 1) {
     const field = fields[0]!
     if (mode === 'left') field.x = 0
-    else if (mode === 'center') field.x = snap(Math.max((labelW - field.width) / 2, 0))
-    else if (mode === 'right') field.x = snap(Math.max(labelW - field.width, 0))
+    else if (mode === 'center') field.x = snapFine(Math.max((labelW - field.width) / 2, 0))
+    else if (mode === 'right') field.x = snapFine(Math.max(labelW - field.width, 0))
     else if (mode === 'top') field.y = 0
-    else if (mode === 'middle') field.y = snap(Math.max((labelH - field.height) / 2, 0))
-    else field.y = snap(Math.max(labelH - field.height, 0))
+    else if (mode === 'middle') field.y = snapFine(Math.max((labelH - field.height) / 2, 0))
+    else field.y = snapFine(Math.max(labelH - field.height, 0))
     return
   }
 
@@ -1110,15 +1111,15 @@ function setFieldNumber(
   else if (prop === 'fontSize') field.fontSize = clamp(value, 4, 120)
   else if (prop === 'lineHeight') field.lineHeight = clamp(value, 0.8, 3)
   else if (prop === 'letterSpacing')
-    field.letterSpacing = Math.round(clamp(value, -0.2, 2) * 100) / 100
+    field.letterSpacing = snapFine(clamp(value, -0.2, 2))
   else if (prop === 'borderWidth')
-    field.borderWidth = Math.round(clamp(value, 0.05, 2) * 100) / 100
-  else field[prop] = snap(Math.max(value, 0))
+    field.borderWidth = snapFine(clamp(value, 0.05, 2))
+  else field[prop] = snapFine(Math.max(value, 0))
 }
 
 function setLabelNumber(prop: 'width' | 'height' | 'radius', value: number) {
-  if (prop === 'radius') draft.value.label.radius = snap(clamp(value, 0, 20))
-  else draft.value.label[prop] = snap(clamp(value, 10, 420))
+  if (prop === 'radius') draft.value.label.radius = snapFine(clamp(value, 0, 20))
+  else draft.value.label[prop] = snapFine(clamp(value, 10, 420))
 }
 
 function setPageNumber(
@@ -1127,7 +1128,7 @@ function setPageNumber(
 ) {
   if (prop === 'rows') draft.value.page.rows = Math.round(clamp(value, 1, 30))
   else if (prop === 'cols') draft.value.page.cols = Math.round(clamp(value, 1, 12))
-  else draft.value.page[prop] = snap(clamp(value, 0, 100))
+  else draft.value.page[prop] = snapFine(clamp(value, 0, 100))
 }
 
 // ---------- 保存 ----------
@@ -1773,7 +1774,7 @@ function save(asNew: boolean) {
               <NumberField
                 aria-label="X (mm)"
                 :model-value="selectedField.x"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 @update:model-value="setFieldNumber('x', $event)"
               />
@@ -1783,7 +1784,7 @@ function save(asNew: boolean) {
               <NumberField
                 aria-label="Y (mm)"
                 :model-value="selectedField.y"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 @update:model-value="setFieldNumber('y', $event)"
               />
@@ -1793,7 +1794,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('宽 (mm)')"
                 :model-value="selectedField.width"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 @update:model-value="setFieldNumber('width', $event)"
               />
@@ -1803,7 +1804,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('高 (mm)')"
                 :model-value="selectedField.height"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 @update:model-value="setFieldNumber('height', $event)"
               />
@@ -1872,7 +1873,7 @@ function save(asNew: boolean) {
                 <NumberField
                   :aria-label="t('内边距 (mm)')"
                   :model-value="selectedField.padding ?? 0.8"
-                  :step="0.2"
+                  :step="0.1"
                   :min="0"
                   @update:model-value="setFieldNumber('padding', $event)"
                 />
@@ -1940,7 +1941,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('圆角 (mm)')"
                 :model-value="selectedField.radius ?? 0"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 @update:model-value="setFieldNumber('radius', $event)"
               />
@@ -1969,6 +1970,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('标签宽 (mm)')"
                 :model-value="draft.label.width"
+                :step="0.1"
                 :min="10"
                 :max="420"
                 @update:model-value="setLabelNumber('width', $event)"
@@ -1979,6 +1981,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('标签高 (mm)')"
                 :model-value="draft.label.height"
+                :step="0.1"
                 :min="10"
                 :max="420"
                 @update:model-value="setLabelNumber('height', $event)"
@@ -1989,7 +1992,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('标签圆角 (mm)')"
                 :model-value="draft.label.radius ?? 0"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 :max="20"
                 @update:model-value="setLabelNumber('radius', $event)"
@@ -2022,7 +2025,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('横向间距 (mm)')"
                 :model-value="draft.page.gapX"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 :max="100"
                 @update:model-value="setPageNumber('gapX', $event)"
@@ -2033,7 +2036,7 @@ function save(asNew: boolean) {
               <NumberField
                 :aria-label="t('纵向间距 (mm)')"
                 :model-value="draft.page.gapY"
-                :step="0.5"
+                :step="0.1"
                 :min="0"
                 :max="100"
                 @update:model-value="setPageNumber('gapY', $event)"
