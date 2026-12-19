@@ -106,13 +106,16 @@ function paperShort(tpl: LabelTemplate): string {
   return `${w}×${h}`
 }
 
-/** 会议桌牌演示行：姓名 + 单位两列 */
+/** 会议桌牌演示行：姓名 + 单位 + 职务三列（适配质感系列会议桌牌） */
 const tentRows = computed<DataRow[]>(() => {
   const names = locale.value === 'en' ? HERO_EN_NAMES : heroRowsZh.map((r) => r['姓名']!)
-  const orgs = locale.value === 'en'
-    ? ['Pine Labs', 'Springfield High', 'BlueSky Health', 'City Library']
-    : ['云杉科技', '明诚中学', '蓝天医院', '市图书馆']
-  return names.slice(0, 8).map((name, i) => ({ 姓名: name, 单位: orgs[i % orgs.length]! }))
+  const orgs = locale.value === 'en' ? ['Pine Labs', 'Northstar Systems', 'BlueSky Health', 'Civic Institute'] : ['云杉科技', '明诚中学', '蓝天医院', '市图书馆']
+  const titles = locale.value === 'en' ? ['Chief Architect', 'Managing Director', 'Principal Researcher', 'Design Lead'] : ['首席技术官', '战略总经理', '特邀报告人', '设计总监']
+  return names.slice(0, 6).map((name, i) => ({
+    姓名: name,
+    单位: orgs[i % orgs.length]!,
+    职务: titles[i % titles.length]!,
+  }))
 })
 
 /** 婚宴席位卡演示行：姓名 + 桌号两列 */
@@ -120,7 +123,7 @@ const weddingRows = computed<DataRow[]>(() => {
   const names = locale.value === 'en' ? HERO_EN_NAMES : heroRowsZh.map((r) => r['姓名']!)
   return names.slice(0, 10).map((name, i) => ({
     姓名: name,
-    桌号: locale.value === 'en' ? `Table ${(i % 6) + 1}` : `${(i % 6) + 1} 号桌`,
+    桌号: locale.value === 'en' ? `Table ${(i % 6) + 1}` : `第 ${(i % 6) + 1} 桌`,
   }))
 })
 
@@ -154,24 +157,19 @@ function makeSlide(
   }
 }
 
-/** 轮播片：首张固定考场座签（SSR 即出），其余三品在模板 chunk 就绪后追加 */
+/** 轮播片：首张固定考场座签（SSR 即出），其余优先展示矢量质感系列代表作（峰会/婚礼/商务/森系/高对比考贴） */
 const heroSlides = computed<HeroSlide[]>(() => {
   const slides: HeroSlide[] = [makeSlide(heroTemplate.value, heroRows.value, HERO_MAPPING)]
   const list = allTemplates.value
   if (!list) return slides
   const byId = (id: string) => list.find((tpl) => tpl.id === id)
   const extras: [LabelTemplate | undefined, DataRow[], Record<string, string>, Record<string, string>?][] = [
-    [byId('meetingTent'), tentRows.value, { org: '单位', name: '姓名' }, { welcome: locale.value === 'en' ? 'WELCOME' : '欢迎莅临指导' }],
-    [byId('lectureGuest'), tentRows.value, { name: '姓名', org: '单位' }, { caption: locale.value === 'en' ? 'GUEST SPEAKER' : '主讲嘉宾', title: locale.value === 'en' ? 'Professor' : '教授 · 博士生导师' }],
+    [byId('deluxeConfAurora'), tentRows.value, { org: '单位', name: '姓名', title: '职务' }],
+    [byId('deluxeWedFoil'), weddingRows.value, { name: '姓名', table: '桌号' }],
+    [byId('deluxeConfLines'), tentRows.value, { org: '单位', name: '姓名', title: '职务' }],
+    [byId('deluxeWedBotanic'), weddingRows.value, { name: '姓名', table: '桌号' }],
+    [byId('deluxeExamFocus'), heroRows.value, { seatNo: '座位号', room: '考场', name: '姓名', examId: '准考证号' }],
     [byId('assetTag'), assetRows.value, { assetName: '资产名称', assetNo: '资产编号', dept: '使用部门' }],
-    [byId('weddingPlace'), weddingRows.value, { name: '姓名', tableNo: '桌号' }, { greeting: locale.value === 'en' ? 'Welcome' : '诚邀' }],
-    [byId('examDoor'), [{}], {}, {
-      caption: locale.value === 'en' ? 'EXAM ROOM' : '考场',
-      room: locale.value === 'en' ? 'Room 12' : '第 12 考场',
-      idRange: locale.value === 'en' ? 'Nos. 2026061001–2026061030' : '准考证号 2026061001–2026061030',
-      floorNote: locale.value === 'en' ? 'Teaching Building · 3F' : '教学楼 3 层',
-      silenceNote: locale.value === 'en' ? 'Quiet please' : '保持安静 · 禁止喧哗',
-    }],
   ]
   for (const [tpl, rows, map, consts] of extras) {
     if (tpl) slides.push(makeSlide(localizeTemplateForLocale(tpl, locale.value), rows, map, consts))
@@ -240,8 +238,14 @@ const vLoadTemplates: Directive<HTMLElement> = {
   },
 }
 
-/** 首页橱窗默认精选 5 款跨场景代表模板（考场 / 会议 / 婚宴 / 证卡 / 资产），直观展现覆盖广度与排印质感 */
-const FEATURED_SHOWCASE_IDS = ['standard', 'meetingTent', 'weddingPlace', 'studentCard', 'assetTag']
+/** 首页橱窗默认精选 5 款高质感跨场景模板（极光峰会 / 鎏金婚礼 / 建筑商务 / 森系席卡 / 高对比考贴），直展排印与矢量装帧水准 */
+const FEATURED_SHOWCASE_IDS = [
+  'deluxeConfAurora',
+  'deluxeWedFoil',
+  'deluxeConfLines',
+  'deluxeWedBotanic',
+  'deluxeExamFocus',
+]
 
 const shownTemplates = computed(() => {
   const list = allTemplates.value
@@ -402,35 +406,28 @@ const FAQS = computed(() => [
 
 <template>
   <div>
-    <!-- Hero：去光斑污染，回归克制的印务工作台质感 + 真实纸张展陈 -->
-    <section class="relative overflow-hidden border-b border-slate-900/[0.06] bg-gradient-to-b from-[#f6f8fc] via-white to-white">
+    <!-- Hero：温润印务纸底 + 建筑级排版张力 + 曜墨实体纸张展陈台 -->
+    <section class="relative overflow-hidden border-b border-slate-900/[0.08] bg-paper">
       <div aria-hidden="true" class="pointer-events-none absolute inset-0">
         <div
-          class="absolute inset-0 bg-[radial-gradient(circle,rgba(15,23,42,0.08)_1px,transparent_1px)] bg-[size:24px_24px] opacity-60 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_0%,black,transparent)]"
+          class="atelier-grid-paper absolute inset-0 opacity-80 [mask-image:radial-gradient(ellipse_78%_68%_at_50%_18%,black,transparent)]"
         ></div>
       </div>
       <div
-        class="relative mx-auto grid w-full max-w-6xl items-center gap-7 px-4 py-7 sm:py-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-16"
+        class="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-20"
       >
         <div class="min-w-0">
           <p
-            class="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+            class="inline-flex items-center gap-2 rounded-full border border-slate-900/[0.09] bg-white/90 px-3.5 py-1 text-xs font-medium text-slate-700 shadow-[0_1px_2px_rgba(14,16,21,0.05)] backdrop-blur-sm"
           >
-            <svg
-              class="size-3.5 text-emerald-600"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" />
-            </svg>
+            <span class="relative flex size-2" aria-hidden="true">
+              <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+            </span>
             {{ t('免费 · 不用注册 · 无需安装') }}
           </p>
           <h1
-            class="mt-4 text-[1.75rem] leading-[1.18] font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] xl:text-5xl"
+            class="mt-4 text-[1.7rem] leading-[1.15] font-bold tracking-[-0.035em] text-[#111319] sm:mt-5 sm:text-[2.25rem] lg:text-[2.55rem] xl:text-[2.85rem]"
           >
             <template v-if="locale === 'en'">
               Excel in, print-ready{{ ' ' }}<br />
@@ -441,7 +438,7 @@ const FAQS = computed(() => [
               <span class="text-brand-600"><span class="whitespace-nowrap">座签</span> · <span class="whitespace-nowrap">桌牌席卡</span> · <span class="whitespace-nowrap">门贴证卡</span></span>
             </template>
           </h1>
-          <p class="mt-3.5 max-w-lg text-[15px] leading-7 text-slate-600 sm:mt-4 sm:text-base" data-testid="hero-steps">
+          <p class="mt-4 max-w-lg text-[15px] leading-7 text-slate-600 sm:mt-5 sm:text-base sm:leading-[1.75]" data-testid="hero-steps">
             <template v-if="locale === 'en'">
               <span class="block">Paste a name list → pick paper and template → export print-ready pages.</span>
               <span class="block">{{ TEMPLATE_COUNT }} templates for plain A4 print-and-cut or {{ PAPER_COUNT }} die-cut adhesive sheets — peel and stick. Your list never leaves this device.</span>
@@ -451,10 +448,10 @@ const FAQS = computed(() => [
               <span class="block">{{ TEMPLATE_COUNT }} 款模板覆盖座签、桌牌、门贴、证卡：普通 A4 打印沿裁切线自裁，或选 {{ PAPER_COUNT }} 种不干胶版型即打即贴；名单不出浏览器。</span>
             </template>
           </p>
-          <div class="mt-6 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
+          <div class="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
             <RouterLink
               :to="localePath('/studio')"
-              class="group btn btn-primary btn-lg w-full sm:w-auto"
+              class="group btn btn-primary btn-lg w-full rounded-full sm:w-auto sm:px-7"
             >
               {{ t('开始生成标签') }}
               <svg
@@ -469,14 +466,14 @@ const FAQS = computed(() => [
                 <path d="M5 12h14m-6-6 6 6-6 6" />
               </svg>
             </RouterLink>
-            <RouterLink :to="localePath('/studio?demo=1')" class="btn btn-secondary btn-lg w-full sm:w-auto">
+            <RouterLink :to="localePath('/studio?demo=1')" class="btn btn-secondary btn-lg w-full rounded-full sm:w-auto sm:px-6">
               {{ t('用演示数据先试试') }}
             </RouterLink>
           </div>
-          <!-- 快捷入口：窄屏/微信端收敛为单行横滑，释放 ~110px 让真实 A4 纸张提前露面 -->
+          <!-- 快捷入口：窄屏/微信端收敛为单行横滑，释放垂直空间让实体纸张展台提前露面 -->
           <div
             v-if="locale !== 'en'"
-            class="mt-4 flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs text-slate-600 scrollbar-none sm:mt-5 sm:flex-wrap sm:gap-2"
+            class="mt-5 flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs text-slate-600 scrollbar-none sm:mt-6 sm:flex-wrap sm:gap-2"
           >
             <span class="shrink-0 font-medium text-slate-400">{{ t('快捷入口：') }}</span>
             <RouterLink
@@ -491,10 +488,10 @@ const FAQS = computed(() => [
               ]"
               :key="chip.to"
               :to="chip.to"
-              class="group inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white px-2.5 py-1 font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-700"
+              class="group inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/85 px-2.5 py-1 font-medium whitespace-nowrap text-slate-600 transition-colors hover:border-slate-900/25 hover:bg-white hover:text-[#111319]"
             >
               {{ t(chip.text) }}<svg
-                class="size-3 text-slate-400 transition-colors group-hover:text-brand-500"
+                class="size-3 text-slate-400 transition-colors group-hover:text-brand-600"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
@@ -506,14 +503,14 @@ const FAQS = computed(() => [
               </svg>
             </RouterLink>
           </div>
-          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500 sm:mt-6 sm:gap-x-5">
+          <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-medium text-slate-500 sm:mt-7">
             <span
               v-for="mark in [t('Excel 批量导入'), t('PDF / 直接打印'), 'A4 · A5 · A3', locale === 'en' ? `${PAPER_COUNT} adhesive layouts` : `${PAPER_COUNT} 种不干胶版型`]"
               :key="mark"
-              class="flex items-center gap-1"
+              class="flex items-center gap-1.5"
             >
               <svg
-                class="size-3.5 text-emerald-500"
+                class="size-3.5 text-[#111319]"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
@@ -528,17 +525,31 @@ const FAQS = computed(() => [
           </div>
         </div>
 
-        <!-- 右侧印务展台：柔和画廊托盘包裹真实 A4 纸张投影，支持即时切换多场景 -->
+        <!-- 右侧曜墨精密印务展台：毫米刻度顶栏 + 暗底聚光承托实体纯白 A4 纸张，一秒建立专业创作工具气场 -->
         <div
           ref="heroPanel"
-          class="relative mx-auto w-full max-w-md min-w-0 rounded-2xl border border-slate-900/[0.07] bg-stage p-1.5 shadow-card"
+          class="obsidian-stage relative mx-auto w-full max-w-[29rem] min-w-0 overflow-hidden rounded-[22px] border border-white/10 p-1.5 shadow-[0_24px_60px_-20px_rgba(14,16,21,0.42),0_0_0_1px_rgba(14,16,21,0.08)]"
           @mouseenter="heroHover = true"
           @mouseleave="heroHover = false"
           @focusin="heroHover = true"
           @focusout="heroHover = false"
         >
+          <!-- 顶部毫米精度标尺栏：用真实印务标尺语言替代传统 SaaS 装饰线 -->
           <div
-            class="hero-sheet relative max-h-96 overflow-hidden rounded-xl px-4 pt-4 mask-r-from-85% mask-b-from-72% sm:max-h-none sm:mask-b-from-100%"
+            aria-hidden="true"
+            class="atelier-ruler-dark flex h-7 items-center justify-between border-b border-white/[0.08] px-3.5 text-[10px] font-medium tracking-wider tabular-nums text-white/55"
+          >
+            <span class="flex items-center gap-1.5">
+              <span class="size-1.5 rounded-full bg-brand-400"></span>
+              <span>{{ activeSlide.tpl.page.paperWidth }} × {{ activeSlide.tpl.page.paperHeight }} mm</span>
+            </span>
+            <span class="font-mono text-[10px] text-white/45">
+              {{ locale === 'en' ? '100% PRINT SCALE' : '100% 物理缩放' }}
+            </span>
+          </div>
+
+          <div
+            class="hero-sheet relative max-h-96 overflow-hidden rounded-b-2xl px-4 pt-4 mask-r-from-85% mask-b-from-72% sm:max-h-none sm:mask-b-from-100%"
             data-testid="hero-sheet"
             :style="{ height: `${heroHeight}px` }"
           >
@@ -560,8 +571,9 @@ const FAQS = computed(() => [
               </div>
             </div>
           </div>
-          <!-- 轮播圆点（左）：点击切换；激活点拉长并走自动播放进度条，悬停时进度与轮换同步暂停 -->
-          <div class="absolute bottom-3.5 left-4 flex items-center gap-0 rounded-full bg-white/85 px-1.5 py-0.5 shadow-card backdrop-blur-sm" data-testid="hero-slide-nav">
+
+          <!-- 轮播圆点（左）：暗底毛玻璃悬浮胶囊，支持随时手动点切不同质感模板 -->
+          <div class="absolute bottom-3.5 left-4 flex items-center gap-0 rounded-full border border-white/15 bg-[#0e1015]/80 px-1.5 py-0.5 shadow-float backdrop-blur-md" data-testid="hero-slide-nav">
             <button
               v-for="(slide, i) in heroSlides"
               :key="slide.tpl.id"
@@ -576,9 +588,9 @@ const FAQS = computed(() => [
                 :class="
                   i === activeSlideIdx
                     ? heroSlides.length > 1
-                      ? 'w-6 bg-slate-200'
-                      : 'w-6 bg-brand-600'
-                    : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                      ? 'w-6 bg-white/25'
+                      : 'w-6 bg-white'
+                    : 'w-1.5 bg-white/35 hover:bg-white/65'
                 "
               >
                 <span
@@ -587,7 +599,7 @@ const FAQS = computed(() => [
                   class="absolute inset-0 overflow-hidden rounded-full"
                 >
                   <span
-                    class="hero-progress block h-full w-full origin-left rounded-full bg-brand-600 motion-reduce:hidden"
+                    class="hero-progress block h-full w-full origin-left rounded-full bg-white motion-reduce:hidden"
                     :class="{ '[animation-play-state:paused]': heroHover }"
                   ></span>
                 </span>
@@ -597,20 +609,20 @@ const FAQS = computed(() => [
           <!-- 右下：当前模板名 + 纸型角标；角标 hover/聚焦时展开层向左滑出，覆盖模板名 -->
           <div class="absolute right-4 bottom-3.5 flex items-center">
             <span
-              class="mr-1.5 max-w-40 truncate rounded-md bg-slate-900/85 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm"
+              class="mr-1.5 max-w-40 truncate rounded-lg border border-white/12 bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
               data-testid="hero-slide-name"
             >
               {{ activeSlide.name }}
             </span>
             <span
-              class="group relative inline-flex cursor-default items-center rounded-md bg-slate-900/85 px-2 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              class="group relative inline-flex cursor-default items-center rounded-lg border border-white/15 bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               tabindex="0"
               :aria-label="locale === 'en' ? `Actual ${activeSlide.paper} layout · ${activeSlide.perPage} labels per page` : `${activeSlide.paper} 实际排版效果 · ${activeSlide.perPage} 枚/页`"
               data-testid="hero-sheet-badge"
             >
               <span aria-hidden="true">{{ activeSlide.paper }}</span>
               <span
-                class="pointer-events-none absolute right-0 top-0 flex h-full max-w-0 items-center overflow-hidden whitespace-nowrap rounded-md bg-slate-900/95 opacity-0 transition-[max-width,opacity,padding] duration-300 group-hover:max-w-[17rem] group-hover:px-2 group-hover:opacity-100 group-focus-visible:max-w-[17rem] group-focus-visible:px-2 group-focus-visible:opacity-100"
+                class="pointer-events-none absolute right-0 top-0 flex h-full max-w-0 items-center overflow-hidden whitespace-nowrap rounded-lg bg-slate-900/95 opacity-0 transition-[max-width,opacity,padding] duration-300 group-hover:max-w-[17rem] group-hover:px-2.5 group-hover:opacity-100 group-focus-visible:max-w-[17rem] group-focus-visible:px-2.5 group-focus-visible:opacity-100"
                 aria-hidden="true"
               >
                 {{ locale === 'en' ? `${activeSlide.paper} · actual layout · ${activeSlide.perPage} labels per page` : `${activeSlide.paper} · 实际排版效果 · ${activeSlide.perPage} 枚/页` }}
@@ -621,354 +633,444 @@ const FAQS = computed(() => [
       </div>
     </section>
 
-    <!-- 信任要素条 -->
-    <section class="border-b border-slate-900/[0.06] bg-white">
-      <div class="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-7 sm:grid-cols-4 sm:divide-x sm:divide-slate-900/[0.06]">
+    <!-- 精密数据指标带 -->
+    <section class="border-b border-slate-900/[0.07] bg-white">
+      <div class="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:grid-cols-4 sm:divide-x sm:divide-slate-900/[0.07] sm:py-9">
         <div
           v-for="(stat, i) in TRUST_STATS"
           :key="stat.label"
           v-reveal="i * 70"
           class="text-center"
         >
-          <p class="text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">
+          <p class="text-2xl font-bold tracking-[-0.03em] tabular-nums text-[#111319] sm:text-[1.75rem]">
             {{ stat.value }}
           </p>
-          <p class="mt-0.5 text-xs font-medium text-slate-500">{{ stat.label }}</p>
+          <p class="mt-1 text-xs font-medium text-slate-500">{{ stat.label }}</p>
         </div>
       </div>
     </section>
 
-    <!-- 流程步骤（STEPS 数据驱动） -->
-    <section id="how" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-[#fafbfc]">
-      <div
-        class="mx-auto flex w-full max-w-6xl flex-col items-stretch gap-4 px-4 py-8 sm:flex-row sm:items-center sm:py-9"
-      >
-        <template v-for="(step, i) in STEPS" :key="step.num">
-          <div v-reveal="i * 90" class="group flex flex-1 items-start gap-3.5">
+    <!-- 流程步骤：编辑感编号索引条（01 / 02 / 03），告别传统彩色小图标盒 -->
+    <section id="how" class="scroll-mt-16 border-b border-slate-900/[0.07] bg-paper">
+      <div class="mx-auto grid w-full max-w-6xl gap-4 px-4 py-10 sm:grid-cols-3 sm:gap-6 sm:py-12">
+        <div
+          v-for="(step, i) in STEPS"
+          :key="step.num"
+          v-reveal="i * 90"
+          class="group relative flex flex-col justify-between rounded-2xl border border-slate-900/[0.07] bg-white p-5 shadow-card transition-all duration-200 hover:border-slate-900/[0.15]"
+        >
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center rounded-full bg-[#111319] px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white">
+              0{{ step.num }}
+            </span>
+            <svg
+              class="size-4.5 text-slate-400 transition-colors group-hover:text-brand-600"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.65"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path :d="step.icon" />
+            </svg>
+          </div>
+          <div class="mt-4">
+            <p class="text-[15px] font-bold tracking-tight text-[#111319]">
+              {{ step.title }}
+            </p>
+            <p class="mt-1.5 text-xs leading-5 text-pretty text-slate-500">{{ step.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模板展示（美术馆展陈语言：左侧编辑标题 + 暖石托盘 + 精选高质感矢量装帧模板） -->
+    <section
+      id="templates"
+      v-load-templates
+      class="bg-white"
+    >
+      <div class="mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-14 sm:py-20">
+        <div v-reveal class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-2xl">
+            <p class="section-eyebrow">Templates</p>
+            <h2 class="section-heading">{{ t('选择适合你的模板') }}</h2>
+            <p class="mt-3 text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7">
+              <template v-if="locale === 'en'">
+                {{ TEMPLATE_COUNT }} built-in templates cover seating charts, place cards, desk labels,
+                name badges, door signs and more — including designs made for specific adhesive sheet
+                layouts — or start from a blank canvas in the designer
+              </template>
+              <template v-else>
+                {{ TEMPLATE_COUNT }} 套内置模板覆盖座位标签、考场桌贴、考号贴、桌牌、学生证 /
+                工作证、胸卡出入证、门贴门牌等场景，含按不干胶版型设计的专用模板，也可以在设计器中从零开始
+              </template>
+            </p>
+          </div>
+          <RouterLink
+            :to="localePath('/templates')"
+            class="btn btn-secondary btn-md w-fit shrink-0 rounded-full"
+          >
+            {{ t('浏览模板库详情') }}
+            <svg
+              class="size-3.5"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 8h10m-4-4 4 4-4 4" />
+            </svg>
+          </RouterLink>
+        </div>
+        <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <RouterLink
+            v-for="(tpl, i) in shownTemplates"
+            :key="tpl.id"
+            v-reveal="(i % 3) * 80"
+            :to="localePath(`/studio?template=${tpl.id}`)"
+            class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-slate-900/[0.16] hover:shadow-card-hover"
+          >
+            <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
+              <div class="w-full max-w-[15rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.025]">
+                <div class="rounded-[3px] bg-white shadow-paper">
+                  <TemplateThumb :template="tpl" />
+                </div>
+              </div>
+              <span
+                class="pointer-events-none absolute top-3 right-3 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-slate-500 ring-1 ring-slate-900/[0.06] backdrop-blur-sm"
+              >
+                {{ tpl.label.width }}×{{ tpl.label.height }}mm
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col px-5 pt-4 pb-4.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="truncate text-[15px] font-bold tracking-tight text-[#111319] transition-colors group-hover:text-brand-600">
+                  {{ t(tpl.name) }}
+                </h3>
+                <span
+                  class="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-brand-600 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                >
+                  {{ t('使用') }}
+                  <svg
+                    class="size-3.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 8h10m-4-4 4 4-4 4" />
+                  </svg>
+                </span>
+              </div>
+              <p class="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-500">{{ t(tpl.description) }}</p>
+              <div class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3.5 text-[11px] font-medium tabular-nums text-slate-500">
+                <span v-if="tpl.scenario" class="rounded bg-paper px-1.5 py-0.5 text-slate-700">{{ t(tpl.scenario) }}</span>
+                <span>{{ locale === 'en' ? `${tpl.page.cols * tpl.page.rows} / page` : `${tpl.page.cols * tpl.page.rows} 枚/页` }}</span>
+              </div>
+            </div>
+          </RouterLink>
+
+          <div
+            v-for="n in showcaseSkeletonCount"
+            :key="`showcase-skeleton-${n}`"
+            class="min-h-64 animate-pulse rounded-2xl border border-slate-900/[0.07] bg-stage/70"
+            aria-hidden="true"
+          ></div>
+
+          <RouterLink
+            v-reveal="160"
+            :to="localePath('/studio?design=new')"
+            class="group atelier-grid-paper flex min-h-64 flex-col items-center justify-center gap-3.5 rounded-2xl border border-dashed border-slate-900/20 bg-paper p-6 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#111319] hover:bg-white hover:shadow-card-hover"
+          >
             <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-200/70 bg-brand-50/80 text-brand-600"
+              class="flex size-12 items-center justify-center rounded-2xl bg-[#111319] text-white shadow-card transition-transform duration-200 group-hover:scale-105"
             >
               <svg
-                class="size-5"
+                class="size-5.5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.8"
                 stroke-linecap="round"
-                stroke-linejoin="round"
               >
-                <path :d="step.icon" />
+                <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
             <div>
-              <p class="text-sm font-semibold text-slate-900">
-                <span class="mr-1 font-bold tabular-nums text-brand-600">{{ step.num }}.</span>{{ step.title }}
-              </p>
-              <p class="mt-0.5 text-xs leading-5 text-pretty text-slate-500">{{ step.desc }}</p>
-            </div>
-          </div>
-          <svg
-            v-if="i < STEPS.length - 1"
-            class="hidden size-4 shrink-0 text-slate-300 sm:block"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m6 4 4 4-4 4" />
-          </svg>
-        </template>
-      </div>
-    </section>
-
-    <!-- 模板展示（Canva 画廊卡片语言：纯净浅灰展台 + 真实纸张投影 + 克制元信息） -->
-    <section
-      id="templates"
-      v-load-templates
-      class="mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-12 sm:py-16"
-    >
-      <div v-reveal class="text-center">
-        <p class="section-eyebrow">Templates</p>
-        <h2 class="section-heading">{{ t('选择适合你的模板') }}</h2>
-        <p class="section-sub">
-          <template v-if="locale === 'en'">
-            {{ TEMPLATE_COUNT }} built-in templates cover seating charts, place cards, desk labels,
-            name badges, door signs and more — including designs made for specific adhesive sheet
-            layouts — or start from a blank canvas in the designer
-          </template>
-          <template v-else>
-            {{ TEMPLATE_COUNT }} 套内置模板覆盖座位标签、考场桌贴、考号贴、桌牌、学生证 /
-            工作证、胸卡出入证、门贴门牌等场景，含按不干胶版型设计的专用模板，也可以在设计器中从零开始
-          </template>
-        </p>
-      </div>
-      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <RouterLink
-          v-for="(tpl, i) in shownTemplates"
-          :key="tpl.id"
-          v-reveal="(i % 3) * 80"
-          :to="localePath(`/studio?template=${tpl.id}`)"
-          class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-900/[0.14] hover:shadow-card-hover"
-        >
-          <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
-            <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02]">
-              <div class="rounded-[3px] bg-white shadow-paper">
-                <TemplateThumb :template="tpl" />
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-1 flex-col px-4.5 pt-3.5 pb-4">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-brand-600">
-                {{ t(tpl.name) }}
+              <h3 class="text-[15px] font-bold tracking-tight text-[#111319]">
+                {{ t('从空白新建模板') }}
               </h3>
-              <span
-                class="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-brand-600 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-              >
-                {{ t('使用') }}
-                <svg
-                  class="size-3.5"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M3 8h10m-4-4 4 4-4 4" />
-                </svg>
-              </span>
+              <p class="mt-1.5 text-xs leading-5 text-slate-500">
+                <template v-if="locale === 'en'">Open the visual designer and lay out fields freely{{ ' ' }}<br />with sizes and margins set in millimetres</template>
+                <template v-else>打开可视化设计器，拖拽字段自由排版，<br />尺寸与边距按毫米自定义</template>
+              </p>
             </div>
-            <p class="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{{ t(tpl.description) }}</p>
-            <div class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-[11px] font-medium tabular-nums text-slate-500">
-              <span v-if="tpl.scenario" class="text-slate-600">{{ t(tpl.scenario) }}</span>
-              <span v-if="tpl.scenario" aria-hidden="true" class="text-slate-300">·</span>
-              <span>{{ tpl.label.width }} × {{ tpl.label.height }} mm</span>
-              <span aria-hidden="true" class="text-slate-300">·</span>
-              <span>{{ locale === 'en' ? `${tpl.page.cols * tpl.page.rows} / page` : `${tpl.page.cols * tpl.page.rows} 枚/页` }}</span>
-            </div>
-          </div>
-        </RouterLink>
+          </RouterLink>
+        </div>
 
-        <div
-          v-for="n in showcaseSkeletonCount"
-          :key="`showcase-skeleton-${n}`"
-          class="min-h-64 animate-pulse rounded-2xl border border-slate-900/[0.07] bg-stage/70"
-          aria-hidden="true"
-        ></div>
-
-        <RouterLink
-          v-reveal="160"
-          :to="localePath('/studio?design=new')"
-          class="group flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300/90 bg-stage/55 p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50/40"
-        >
-          <span
-            class="flex size-12 items-center justify-center rounded-xl bg-white text-slate-600 shadow-card ring-1 ring-slate-900/[0.06] transition-colors group-hover:text-brand-600"
+        <div v-if="hiddenTemplateCount > 0" class="mt-8 flex flex-wrap items-center justify-center gap-3 text-center">
+          <button
+            type="button"
+            class="btn btn-secondary btn-md rounded-full"
+            @click="toggleTemplates"
           >
+            {{ templatesExpanded ? t('收起模板列表') : (locale === 'en' ? `Show more templates (${hiddenTemplateCount} more)` : `查看更多模板（还有 ${hiddenTemplateCount} 款）`) }}
             <svg
-              class="size-6"
-              viewBox="0 0 24 24"
+              class="size-3.5 transition-transform"
+              :class="{ 'rotate-180': templatesExpanded }"
+              viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              <path d="M12 5v14M5 12h14" />
+              <path d="m4 6 4 4 4-4" />
             </svg>
-          </span>
-          <div>
-            <h3 class="text-sm font-semibold text-slate-800 group-hover:text-brand-700">
-              {{ t('从空白新建模板') }}
-            </h3>
-            <p class="mt-1 text-xs leading-5 text-slate-500">
-              <template v-if="locale === 'en'">Open the visual designer and lay out fields freely{{ ' ' }}<br />with sizes and margins set in millimetres</template>
-              <template v-else>打开可视化设计器，拖拽字段自由排版，<br />尺寸与边距按毫米自定义</template>
-            </p>
-          </div>
-        </RouterLink>
-      </div>
-
-      <div v-if="hiddenTemplateCount > 0" class="mt-7 flex flex-wrap items-center justify-center gap-3 text-center">
-        <button
-          type="button"
-          class="btn btn-secondary btn-md"
-          @click="toggleTemplates"
-        >
-          {{ templatesExpanded ? t('收起模板列表') : (locale === 'en' ? `Show more templates (${hiddenTemplateCount} more)` : `查看更多模板（还有 ${hiddenTemplateCount} 款）`) }}
-          <svg
-            class="size-3.5 transition-transform"
-            :class="{ 'rotate-180': templatesExpanded }"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </button>
-        <RouterLink :to="localePath('/templates')" class="btn btn-ghost btn-md text-brand-600">
-          {{ t('浏览模板库详情') }}
-          <svg
-            class="size-3.5"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 8h10m-4-4 4 4-4 4" />
-          </svg>
-        </RouterLink>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- 纸 × 模板：同一份名单的两种打印路径 -->
-    <section id="papers" class="scroll-mt-16 border-y border-slate-900/[0.06] bg-[#fafbfc]">
-      <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-        <div v-reveal class="text-center">
+    <!-- 纸 × 模板：带定制物理纸型插画的双路径对比卡 -->
+    <section id="papers" class="scroll-mt-16 border-y border-slate-900/[0.07] bg-paper">
+      <div class="mx-auto w-full max-w-6xl px-4 py-14 sm:py-20">
+        <div v-reveal class="max-w-2xl">
           <p class="section-eyebrow">{{ locale === 'en' ? 'Paper × Template' : '纸 × 模板' }}</p>
           <h2 class="section-heading">{{ t('一份名单，两种贴法') }}</h2>
-          <p class="section-sub">
+          <p class="mt-3 text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7">
             {{
               t('先决定用什么纸，再挑模板——两条路都从同一份 Excel 名单批量生成，排版都精确到毫米')
             }}
           </p>
         </div>
-        <div class="mt-8 grid gap-5 md:grid-cols-2">
+        <div class="mt-9 grid gap-6 md:grid-cols-2">
+          <!-- 路径 A：普通 A4 纸 + 裁切线示意图 -->
           <div
             v-reveal
-            class="flex flex-col rounded-2xl border border-slate-900/[0.07] bg-white p-6 shadow-card transition-shadow hover:shadow-card-hover"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.08] bg-white shadow-card transition-all duration-200 hover:shadow-card-hover"
           >
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="text-base font-bold text-slate-900">
-                {{ t('普通 A4 纸 · 打印自裁') }}
-              </h3>
-              <span
-                class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
-              >
-                {{ t('零额外耗材') }}
-              </span>
+            <div aria-hidden="true" class="relative flex h-44 items-center justify-center border-b border-slate-900/[0.06] bg-stage px-6">
+              <svg class="h-32 w-full max-w-[17rem] drop-shadow-[0_10px_20px_rgba(14,16,21,0.12)]" viewBox="0 0 260 128" fill="none">
+                <rect x="28" y="8" width="204" height="112" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                <!-- 裁切延长虚线 -->
+                <g stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 3">
+                  <line x1="20" y1="32" x2="240" y2="32" />
+                  <line x1="20" y1="64" x2="240" y2="64" />
+                  <line x1="20" y1="96" x2="240" y2="96" />
+                  <line x1="96" y1="2" x2="96" y2="126" />
+                  <line x1="164" y1="2" x2="164" y2="126" />
+                </g>
+                <!-- 3×2 标签格内容骨架 -->
+                <g fill="#111319">
+                  <rect x="44" y="42" width="32" height="5" rx="2" opacity="0.82" />
+                  <rect x="44" y="51" width="20" height="3" rx="1.5" opacity="0.25" />
+                  <rect x="112" y="42" width="34" height="5" rx="2" opacity="0.82" />
+                  <rect x="112" y="51" width="22" height="3" rx="1.5" opacity="0.25" />
+                  <rect x="180" y="42" width="30" height="5" rx="2" opacity="0.82" />
+                  <rect x="180" y="51" width="20" height="3" rx="1.5" opacity="0.25" />
+                  <rect x="44" y="74" width="30" height="5" rx="2" opacity="0.82" />
+                  <rect x="44" y="83" width="22" height="3" rx="1.5" opacity="0.25" />
+                  <rect x="112" y="74" width="32" height="5" rx="2" opacity="0.82" />
+                  <rect x="112" y="83" width="18" height="3" rx="1.5" opacity="0.25" />
+                  <rect x="180" y="74" width="34" height="5" rx="2" opacity="0.82" />
+                  <rect x="180" y="83" width="20" height="3" rx="1.5" opacity="0.25" />
+                </g>
+                <!-- 裁切十字准星标记 -->
+                <circle cx="96" cy="64" r="3.5" fill="#10b981" fill-opacity="0.18" stroke="#059669" stroke-width="1" />
+                <path d="M96 58v12M90 64h12" stroke="#059669" stroke-width="0.9" />
+              </svg>
             </div>
-            <p class="mt-2.5 text-sm leading-6 text-pretty text-slate-600">
-              {{
-                t('任意打印机加普通复印纸就能开始：导出页面自带裁切参考线，剪刀或裁纸刀裁开，胶带、图钉或插袋固定。适合门贴、公示、桌牌与席位卡。')
-              }}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              <span
-                v-for="chip in ['A4 · A5 · A3', t('裁切参考线'), t('横竖排版')]"
-                :key="chip"
-                class="rounded-md bg-slate-100/90 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+            <div class="flex flex-1 flex-col p-6">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold tracking-tight text-[#111319]">
+                  {{ t('普通 A4 纸 · 打印自裁') }}
+                </h3>
+                <span
+                  class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                >
+                  {{ t('零额外耗材') }}
+                </span>
+              </div>
+              <p class="mt-2.5 text-sm leading-6 text-pretty text-slate-600">
+                {{
+                  t('任意打印机加普通复印纸就能开始：导出页面自带裁切参考线，剪刀或裁纸刀裁开，胶带、图钉或插袋固定。适合门贴、公示、桌牌与席位卡。')
+                }}
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span
+                  v-for="chip in ['A4 · A5 · A3', t('裁切参考线'), t('横竖排版')]"
+                  :key="chip"
+                  class="rounded-md bg-paper px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
+                >
+                  {{ chip }}
+                </span>
+              </div>
+              <RouterLink
+                :to="localePath('/studio')"
+                class="group/link mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-[#111319] hover:text-brand-600"
               >
-                {{ chip }}
-              </span>
+                {{ t('开始制作') }}
+                <svg class="size-4 transition-transform group-hover/link:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10m-4-4 4 4-4 4" /></svg>
+              </RouterLink>
             </div>
-            <RouterLink
-              :to="localePath('/studio')"
-              class="group mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand-600 hover:text-brand-700"
-            >
-              {{ t('开始制作') }}
-              <svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10m-4-4 4 4-4 4" /></svg>
-            </RouterLink>
           </div>
+
+          <!-- 路径 B：A4 不干胶纸 + 模切卷角示意图 -->
           <div
             v-reveal="90"
-            class="flex flex-col rounded-2xl border border-brand-200/80 bg-white p-6 shadow-card ring-1 ring-brand-500/10 transition-shadow hover:shadow-card-hover"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-brand-500/25 bg-white shadow-card ring-1 ring-brand-500/10 transition-all duration-200 hover:shadow-card-hover"
           >
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="text-base font-bold text-slate-900">
-                {{ t('A4 不干胶纸 · 即打即贴') }}
-              </h3>
-              <span
-                class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700"
-              >
-                {{ t('撕下即贴 · 免裁剪') }}
-              </span>
+            <div aria-hidden="true" class="relative flex h-44 items-center justify-center border-b border-brand-500/12 bg-gradient-to-br from-[#edf2ff] via-[#f5f7ff] to-[#efeee9] px-6">
+              <svg class="h-32 w-full max-w-[17rem] drop-shadow-[0_12px_24px_rgba(37,67,245,0.14)]" viewBox="0 0 260 128" fill="none">
+                <!-- 不干胶硅油底纸 -->
+                <rect x="28" y="8" width="204" height="112" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1" />
+                <!-- 4 枚模切圆角不干胶贴片 -->
+                <rect x="38" y="18" width="88" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                <rect x="134" y="18" width="88" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                <rect x="38" y="68" width="88" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+                <!-- 右下角：正在撕起的模切贴片（露出底部浅蓝底纸 + 翻折高光角） -->
+                <rect x="134" y="68" width="88" height="42" rx="6" fill="#dbeafe" stroke="#2543f5" stroke-width="1" stroke-dasharray="3 2" />
+                <path d="M134 74a6 6 0 0 1 6-6h76a6 6 0 0 1 6 6v18l-18 18h-64a6 6 0 0 1-6-6V74Z" fill="#ffffff" stroke="#2543f5" stroke-width="1.25" />
+                <path d="M204 110v-12a6 6 0 0 1 6-6h12l-18 18Z" fill="#bfd1ff" stroke="#2543f5" stroke-width="1" />
+                <!-- 标签文字排印骨架 -->
+                <g fill="#111319">
+                  <rect x="50" y="31" width="44" height="5.5" rx="2.5" opacity="0.82" />
+                  <rect x="50" y="42" width="28" height="3.5" rx="1.5" opacity="0.25" />
+                  <rect x="146" y="31" width="48" height="5.5" rx="2.5" opacity="0.82" />
+                  <rect x="146" y="42" width="30" height="3.5" rx="1.5" opacity="0.25" />
+                  <rect x="50" y="81" width="40" height="5.5" rx="2.5" opacity="0.82" />
+                  <rect x="50" y="92" width="26" height="3.5" rx="1.5" opacity="0.25" />
+                </g>
+                <rect x="146" y="81" width="42" height="5.5" rx="2.5" fill="#2543f5" />
+                <rect x="146" y="92" width="26" height="3.5" rx="1.5" fill="#2543f5" opacity="0.35" />
+              </svg>
             </div>
-            <p class="mt-2.5 text-sm leading-6 text-pretty text-slate-600">
-              {{
-                t('市面常见的 {n} 种不干胶版型全部收录：选型号即锁定行列、边距与间距，每种版型配专用模板，竖放横放都能排。打印后撕下即贴，不用裁剪。').replace(
-                  '{n}',
-                  String(PAPER_COUNT),
-                )
-              }}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              <span
-                v-for="chip in [t('版型自动对版'), t('专用模板'), t('横竖双排版'), t('同款纸型可购')]"
-                :key="chip"
-                class="rounded-md bg-brand-50/90 px-2 py-0.5 text-[11px] font-medium text-brand-700"
+            <div class="flex flex-1 flex-col p-6">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-base font-bold tracking-tight text-[#111319]">
+                  {{ t('A4 不干胶纸 · 即打即贴') }}
+                </h3>
+                <span
+                  class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700"
+                >
+                  {{ t('撕下即贴 · 免裁剪') }}
+                </span>
+              </div>
+              <p class="mt-2.5 text-sm leading-6 text-pretty text-slate-600">
+                {{
+                  t('市面常见的 {n} 种不干胶版型全部收录：选型号即锁定行列、边距与间距，每种版型配专用模板，竖放横放都能排。打印后撕下即贴，不用裁剪。').replace(
+                    '{n}',
+                    String(PAPER_COUNT),
+                  )
+                }}
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span
+                  v-for="chip in [t('版型自动对版'), t('专用模板'), t('横竖双排版'), t('同款纸型可购')]"
+                  :key="chip"
+                  class="rounded-md bg-brand-50/90 px-2.5 py-0.5 text-[11px] font-medium text-brand-700"
+                >
+                  {{ chip }}
+                </span>
+              </div>
+              <RouterLink
+                :to="localePath('/papers')"
+                class="group/link mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-brand-600 hover:text-brand-700"
               >
-                {{ chip }}
-              </span>
+                {{ t('浏览纸型库') }}
+                <svg class="size-4 transition-transform group-hover/link:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10m-4-4 4 4-4 4" /></svg>
+              </RouterLink>
             </div>
-            <RouterLink
-              :to="localePath('/papers')"
-              class="group mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand-600 hover:text-brand-700"
-            >
-              {{ t('浏览纸型库') }}
-              <svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10m-4-4 4 4-4 4" /></svg>
-            </RouterLink>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 特性（Bento 网格：2 项核心护城河 + 4 项精雕细节） -->
-    <section id="features" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-white">
-      <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-        <div v-reveal class="text-center">
+    <!-- 特性（非对称明暗对比 Bento：曜墨隐私主卡 + 精密对版白卡 + 4 项工程细节） -->
+    <section id="features" class="scroll-mt-16 bg-white">
+      <div class="mx-auto w-full max-w-6xl px-4 py-14 sm:py-20">
+        <div v-reveal class="max-w-2xl">
           <p class="section-eyebrow">Features</p>
           <h2 class="section-heading">{{ t('为批量制签和打印交付打磨的细节') }}</h2>
-          <p class="section-sub">
+          <p class="mt-3 text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7">
             {{ t('名单解析、字段映射、裁切线与出血、批量导出——按考场与会场实际打印需求逐项打磨') }}
           </p>
         </div>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
           <div
             v-for="(feature, i) in FEATURES"
             :key="feature.title"
             v-reveal="(i % 3) * 70"
-            class="group flex flex-col rounded-2xl border transition-all duration-200 hover:shadow-card-hover"
+            class="group relative flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 hover:shadow-card-hover"
             :class="[
-              feature.featured ? 'p-6 lg:col-span-6' : 'p-5 lg:col-span-3',
+              feature.featured ? 'p-6 sm:p-7 lg:col-span-6' : 'p-5 lg:col-span-3',
               feature.tone === 'emerald'
-                ? 'border-emerald-200/70 bg-gradient-to-br from-emerald-50/55 via-white to-white hover:border-emerald-300/80'
+                ? 'obsidian-stage border-white/10 text-white'
                 : feature.tone === 'brand'
-                  ? 'border-brand-200/70 bg-gradient-to-br from-brand-50/55 via-white to-white hover:border-brand-300/80'
-                  : 'border-slate-900/[0.07] bg-stage/55 hover:border-slate-900/[0.14] hover:bg-white',
+                  ? 'border-slate-900/[0.09] bg-paper hover:border-slate-900/20'
+                  : 'border-slate-900/[0.07] bg-white hover:border-slate-900/[0.15]',
             ]"
           >
-            <span
-              class="flex size-10 items-center justify-center rounded-xl bg-white shadow-card ring-1 ring-slate-900/[0.06]"
-              :class="feature.tone === 'emerald' ? 'text-emerald-600' : 'text-brand-600'"
-            >
-              <svg
-                class="size-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="flex size-10 items-center justify-center rounded-xl"
+                :class="
+                  feature.tone === 'emerald'
+                    ? 'bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/30'
+                    : feature.tone === 'brand'
+                      ? 'bg-[#111319] text-white'
+                      : 'bg-paper text-[#111319] ring-1 ring-slate-900/[0.06]'
+                "
               >
-                <path :d="feature.icon" />
-              </svg>
-            </span>
+                <svg
+                  class="size-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path :d="feature.icon" />
+                </svg>
+              </span>
+              <span
+                v-if="feature.tone === 'emerald'"
+                class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300"
+              >
+                <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                0 B UPLOADED
+              </span>
+              <span
+                v-else-if="feature.tone === 'brand'"
+                class="rounded-full border border-slate-900/[0.09] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-600"
+              >
+                ≤0.35 mm
+              </span>
+            </div>
             <h3
-              class="mt-3.5 font-bold text-slate-900"
-              :class="feature.featured ? 'text-base' : 'text-sm'"
+              class="mt-4 font-bold tracking-tight"
+              :class="[
+                feature.featured ? 'text-[17px]' : 'text-sm',
+                feature.tone === 'emerald' ? 'text-white' : 'text-[#111319]',
+              ]"
             >
               {{ feature.title }}
             </h3>
             <p
-              class="mt-1.5 text-pretty text-slate-600"
-              :class="feature.featured ? 'text-sm leading-6' : 'text-xs leading-5'"
+              class="mt-2 text-pretty"
+              :class="[
+                feature.featured ? 'text-sm leading-6' : 'text-xs leading-5',
+                feature.tone === 'emerald' ? 'text-slate-300' : 'text-slate-600',
+              ]"
             >
               {{ feature.desc }}
             </p>
@@ -977,24 +1079,66 @@ const FAQS = computed(() => [
       </div>
     </section>
 
-    <!-- 隐私实测对比 -->
-    <section id="privacy" class="scroll-mt-16 border-b border-slate-900/[0.06] bg-[#fafbfc]">
-      <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
-        <div v-reveal class="text-center">
-          <p class="section-eyebrow">Privacy Proof</p>
-          <h2 class="section-heading">{{ t('实测网络面板：名单零上传') }}</h2>
-          <p class="section-sub">
+    <!-- 隐私实测对比：全幅曜墨深色专场 + 模拟 F12 Network 面板（纯 div 行，严格保持 #privacy ul li === 6） -->
+    <section id="privacy" class="obsidian-stage scroll-mt-16 border-y border-white/10 text-white">
+      <div class="mx-auto w-full max-w-6xl px-4 py-14 sm:py-20">
+        <div v-reveal class="mx-auto max-w-2xl text-center">
+          <p class="text-[11px] font-semibold tracking-[0.18em] text-emerald-400 uppercase">Privacy Proof</p>
+          <h2 class="mt-2.5 text-[1.625rem] leading-[1.16] font-bold tracking-[-0.03em] text-white sm:text-[2.125rem] lg:text-[2.375rem]">
+            {{ t('实测网络面板：名单零上传') }}
+          </h2>
+          <p class="mx-auto mt-3.5 max-w-2xl text-sm leading-6 text-pretty text-slate-400 sm:text-[15px] sm:leading-7">
             {{ t('在电脑上打开浏览器开发者工具（F12 → Network）就能自己验证：在 SeatMark 上传 Excel、生成、导出全程，没有任何一个携带名单数据的网络请求') }}
           </p>
         </div>
-        <div class="mt-8 grid gap-5 md:grid-cols-2">
+
+        <!-- 模拟 F12 Network 监控面板：将「本地零上传」视觉化呈现 -->
+        <div
+          v-reveal
+          aria-hidden="true"
+          class="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-[#141720]/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="flex items-center gap-1.5">
+                <span class="size-2.5 rounded-full bg-white/20"></span>
+                <span class="size-2.5 rounded-full bg-white/20"></span>
+                <span class="size-2.5 rounded-full bg-white/20"></span>
+              </span>
+              <span class="ml-1 font-mono font-medium text-slate-300">DevTools · Network · Fetch/XHR</span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-emerald-300 ring-1 ring-emerald-400/25">
+              <span class="size-1.5 rounded-full bg-emerald-400"></span>
+              {{ locale === 'en' ? '0 requests · 0 B uploaded' : '0 次出网请求 · 0 B 上传' }}
+            </span>
+          </div>
+          <div class="divide-y divide-white/[0.06] font-mono text-xs">
+            <div class="grid grid-cols-[1.4fr_1fr_auto] gap-3 px-4 py-2 text-[10px] tracking-wider text-slate-500 uppercase">
+              <span>{{ locale === 'en' ? 'Operation' : '操作环节' }}</span>
+              <span>{{ locale === 'en' ? 'Runtime' : '执行位置' }}</span>
+              <span class="text-right">{{ locale === 'en' ? 'Network' : '网络传输' }}</span>
+            </div>
+            <div class="grid grid-cols-[1.4fr_1fr_auto] items-center gap-3 px-4 py-2.5 text-slate-200">
+              <span class="truncate">roster-2026.xlsx</span>
+              <span class="truncate text-slate-400">Local JS · Memory</span>
+              <span class="text-right font-semibold text-emerald-400">0 B</span>
+            </div>
+            <div class="grid grid-cols-[1.4fr_1fr_auto] items-center gap-3 px-4 py-2.5 text-slate-200">
+              <span class="truncate">seatmark-a4-batch.pdf</span>
+              <span class="truncate text-slate-400">Browser Canvas · Blob</span>
+              <span class="text-right font-semibold text-emerald-400">0 B</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
           <div
             v-reveal
-            class="rounded-2xl border border-emerald-200/90 bg-white p-6 shadow-card ring-1 ring-emerald-500/10"
+            class="rounded-2xl border border-emerald-400/30 bg-white/[0.04] p-6 backdrop-blur-sm"
           >
             <div class="flex items-center gap-2.5">
               <span
-                class="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
+                class="flex size-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/25"
               >
                 <svg
                   class="size-4.5"
@@ -1009,33 +1153,33 @@ const FAQS = computed(() => [
                   <path d="m9 12 2 2 4-4" />
                 </svg>
               </span>
-              <h3 class="text-sm font-bold text-slate-900">{{ t('SeatMark：名单只在你的浏览器里') }}</h3>
+              <h3 class="text-sm font-bold text-white">{{ t('SeatMark：名单只在你的浏览器里') }}</h3>
             </div>
-            <ul class="mt-4 space-y-2.5 text-xs leading-5 text-slate-600">
+            <ul class="mt-4 space-y-2.5 text-xs leading-5 text-slate-300">
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
                 <span class="min-w-0">
-                  <template v-if="locale === 'en'">Uploading a spreadsheet adds <strong>zero network requests</strong>: parsing runs in local JS</template>
-                  <template v-else>上传 Excel 后网络面板<strong>零新增请求</strong>：解析由本地 JS 完成</template>
+                  <template v-if="locale === 'en'">Uploading a spreadsheet adds <strong class="text-white">zero network requests</strong>: parsing runs in local JS</template>
+                  <template v-else>上传 Excel 后网络面板<strong class="text-white">零新增请求</strong>：解析由本地 JS 完成</template>
                 </span>
               </li>
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
                 <span class="min-w-0">
-                  <template v-if="locale === 'en'">Photos and PDF rendering also stay in local memory — <strong>an already-open page keeps exporting if you go offline</strong></template>
-                  <template v-else>照片、PDF 渲染同样在本地内存中进行，<strong>已打开的页面断网后仍可继续导出</strong></template>
+                  <template v-if="locale === 'en'">Photos and PDF rendering also stay in local memory — <strong class="text-white">an already-open page keeps exporting if you go offline</strong></template>
+                  <template v-else>照片、PDF 渲染同样在本地内存中进行，<strong class="text-white">已打开的页面断网后仍可继续导出</strong></template>
                 </span>
               </li>
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7" /></svg>
                 <span class="min-w-0">{{ t('名单只暂存在本标签页，关闭即清除；座位表草稿留在本机浏览器，可在隐私页随时清除') }}</span>
               </li>
             </ul>
           </div>
-          <div v-reveal="120" class="rounded-2xl border border-slate-900/[0.07] bg-white p-6 shadow-card">
+          <div v-reveal="120" class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
             <div class="flex items-center gap-2.5">
               <span
-                class="flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600"
+                class="flex size-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/25"
               >
                 <svg
                   class="size-4.5"
@@ -1050,32 +1194,32 @@ const FAQS = computed(() => [
                   <path d="M12 11v4M12 17.5h.01" />
                 </svg>
               </span>
-              <h3 class="text-sm font-bold text-slate-900">{{ t('云端设计类工具：名单需先上云') }}</h3>
+              <h3 class="text-sm font-bold text-white">{{ t('云端设计类工具：名单需先上云') }}</h3>
             </div>
-            <ul class="mt-4 space-y-2.5 text-xs leading-5 text-slate-600">
+            <ul class="mt-4 space-y-2.5 text-xs leading-5 text-slate-400">
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 <span class="min-w-0">
-                  <template v-if="locale === 'en'">Bulk merge requires uploading your list — the network panel shows the <strong>whole sheet POSTed out</strong></template>
-                  <template v-else>批量套数据需把名单上传到服务器，网络面板可见<strong>整表 POST 出网</strong></template>
+                  <template v-if="locale === 'en'">Bulk merge requires uploading your list — the network panel shows the <strong class="text-slate-200">whole sheet POSTed out</strong></template>
+                  <template v-else>批量套数据需把名单上传到服务器，网络面板可见<strong class="text-slate-200">整表 POST 出网</strong></template>
                 </span>
               </li>
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 <span class="min-w-0">{{ t('名单在对方服务器的留存时长、访问范围，用户无法自行验证') }}</span>
               </li>
               <li class="flex gap-2">
-                <svg class="mt-0.5 size-3.5 flex-none text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <svg class="mt-0.5 size-3.5 flex-none text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 <span class="min-w-0">{{ t('含身份证号 / 照片的考生名单出网，可能触碰学校与单位的合规红线') }}</span>
               </li>
             </ul>
           </div>
         </div>
-        <p v-reveal class="mt-5 text-center text-xs text-slate-600">
+        <p v-reveal class="mt-7 text-center text-xs text-slate-400">
           {{ t('完整验证步骤见教程') }}
           <RouterLink
             to="/guides/roster-privacy-network-test"
-            class="font-semibold text-brand-600 hover:underline"
+            class="font-semibold text-brand-300 underline-offset-4 hover:text-white hover:underline"
           >
             {{ t('《实测网络面板：为什么名单类工具必须零上传》') }}
           </RouterLink>
@@ -1083,86 +1227,89 @@ const FAQS = computed(() => [
       </div>
     </section>
 
-    <!-- FAQ：干净可折叠手风琴，全文保留在 HTML 中利于 SEO 抓取 -->
-    <section id="faq" class="mx-auto w-full max-w-6xl scroll-mt-16 px-4 py-12 sm:py-16">
-      <div v-reveal class="text-center">
-        <p class="section-eyebrow">{{ locale === 'en' ? 'Help' : 'FAQ' }}</p>
-        <h2 class="section-heading">{{ t('常见问题') }}</h2>
-        <p class="section-sub">
-          <template v-if="locale === 'en'">
-            More how-tos in the
-            <RouterLink :to="localePath('/guides')" class="font-semibold text-brand-600 hover:underline">guides</RouterLink>;
-            commercial-use and free-plan details on the
-            <RouterLink :to="localePath('/pricing')" class="font-semibold text-brand-600 hover:underline">pricing page</RouterLink>
-          </template>
-          <template v-else>
-            更多制作与打印实战技巧见
-            <RouterLink to="/guides" class="font-semibold text-brand-600 hover:underline">教程中心</RouterLink>，
-            商用与免费说明见
-            <RouterLink to="/pricing" class="font-semibold text-brand-600 hover:underline">定价页</RouterLink>
-          </template>
-        </p>
-      </div>
-      <div class="mx-auto mt-8 max-w-3xl divide-y divide-slate-900/[0.07] overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card">
-        <details
-          v-for="(faq, i) in FAQS"
-          :key="faq.q"
-          :open="i < 2"
-          class="group"
-        >
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50/80 [&::-webkit-details-marker]:hidden">
-            <span>{{ faq.q }}</span>
-            <svg
-              class="size-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m4 6 4 4 4-4" />
-            </svg>
-          </summary>
-          <p class="px-5 pb-4 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
-        </details>
+    <!-- FAQ：桌面端双栏编辑排版（左粘性导语 + 右极简细线手风琴），全文保留在 HTML 中利于 SEO 抓取 -->
+    <section id="faq" class="bg-paper">
+      <div class="mx-auto grid w-full max-w-6xl scroll-mt-16 gap-8 px-4 py-14 sm:py-20 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
+        <div v-reveal class="lg:sticky lg:top-24 lg:self-start">
+          <p class="section-eyebrow">{{ locale === 'en' ? 'Help' : 'FAQ' }}</p>
+          <h2 class="section-heading">{{ t('常见问题') }}</h2>
+          <p class="mt-3 text-sm leading-6 text-pretty text-slate-500 sm:text-[15px] sm:leading-7">
+            <template v-if="locale === 'en'">
+              More how-tos in the
+              <RouterLink :to="localePath('/guides')" class="font-semibold text-brand-600 hover:underline">guides</RouterLink>;
+              commercial-use and free-plan details on the
+              <RouterLink :to="localePath('/pricing')" class="font-semibold text-brand-600 hover:underline">pricing page</RouterLink>
+            </template>
+            <template v-else>
+              更多制作与打印实战技巧见
+              <RouterLink to="/guides" class="font-semibold text-brand-600 hover:underline">教程中心</RouterLink>，
+              商用与免费说明见
+              <RouterLink to="/pricing" class="font-semibold text-brand-600 hover:underline">定价页</RouterLink>
+            </template>
+          </p>
+        </div>
+        <div class="divide-y divide-slate-900/[0.08] overflow-hidden rounded-2xl border border-slate-900/[0.08] bg-white shadow-card">
+          <details
+            v-for="(faq, i) in FAQS"
+            :key="faq.q"
+            :open="i < 2"
+            class="group"
+          >
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4.5 text-[15px] font-semibold text-[#111319] transition-colors hover:bg-paper/70 [&::-webkit-details-marker]:hidden">
+              <span>{{ faq.q }}</span>
+              <svg
+                class="size-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </summary>
+            <p class="px-6 pb-5 text-sm leading-6 text-slate-600">{{ faq.a }}</p>
+          </details>
+        </div>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="mx-auto w-full max-w-6xl px-4 pb-12 sm:pb-16">
-      <div
-        v-reveal
-        class="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl bg-slate-900 px-6 py-10 text-center shadow-float sm:flex-row sm:px-10 sm:py-12 sm:text-left"
-      >
+    <!-- 底部收口 CTA：带毫米刻度的曜墨建筑风行动卡片 -->
+    <section class="bg-paper pb-14 sm:pb-20">
+      <div class="mx-auto w-full max-w-6xl px-4">
         <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_280px_at_85%_-20%,rgba(59,130,246,0.35),transparent)]"
-        ></div>
-        <div class="relative">
-          <h2 class="text-xl font-bold tracking-tight text-white sm:text-2xl">{{ t('开始生成你的标签') }}</h2>
-          <p class="mt-1.5 text-sm text-slate-300">
-            {{ t('选好纸、挑模板、传名单——普通 A4 自裁或不干胶即打即贴。不用注册，免费开始。') }}
-          </p>
-        </div>
-        <RouterLink
-          :to="localePath('/studio')"
-          class="group btn btn-lg relative w-full shrink-0 bg-white text-slate-900 hover:bg-slate-100 sm:w-auto"
+          v-reveal
+          class="obsidian-stage relative overflow-hidden rounded-[22px] border border-white/10 shadow-[0_24px_60px_-24px_rgba(14,16,21,0.5)]"
         >
-          {{ t('进入标签工坊') }}
-          <svg
-            class="size-4 transition-transform duration-200 group-hover:translate-x-1"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M5 12h14m-6-6 6 6-6 6" />
-          </svg>
-        </RouterLink>
+          <div aria-hidden="true" class="atelier-ruler-dark h-4 border-b border-white/[0.07] opacity-80"></div>
+          <div class="relative flex flex-col items-center justify-between gap-6 px-6 py-10 text-center sm:flex-row sm:px-11 sm:py-12 sm:text-left">
+            <div>
+              <h2 class="text-2xl font-bold tracking-[-0.03em] text-white sm:text-[1.75rem]">{{ t('开始生成你的标签') }}</h2>
+              <p class="mt-2 max-w-xl text-sm leading-6 text-slate-300">
+                {{ t('选好纸、挑模板、传名单——普通 A4 自裁或不干胶即打即贴。不用注册，免费开始。') }}
+              </p>
+            </div>
+            <RouterLink
+              :to="localePath('/studio')"
+              class="group btn btn-light btn-lg relative w-full shrink-0 rounded-full sm:w-auto sm:px-7"
+            >
+              {{ t('进入标签工坊') }}
+              <svg
+                class="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </RouterLink>
+          </div>
+        </div>
       </div>
     </section>
   </div>

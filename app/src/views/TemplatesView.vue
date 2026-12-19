@@ -36,6 +36,17 @@ const items = templateDetails
   }))
   .filter((item) => !!item.template)
 
+/** 顶部精选质感展区：优先呈现矢量装帧系列代表作，直达工坊开用（不占 /templates/ 分批列表计数） */
+const CURATED_DELUXE_IDS = [
+  'deluxeConfAurora',
+  'deluxeWedFoil',
+  'deluxeConfLines',
+  'deluxeKidsPastel',
+]
+const curatedDeluxe = CURATED_DELUXE_IDS.map((id) =>
+  defaultTemplates.find((tpl) => tpl.id === id),
+).filter((tpl): tpl is NonNullable<typeof tpl> => !!tpl)
+
 type CategoryFilter = TemplateCategory | 'all'
 
 // 分类筛选同步到 route.query：浏览器返回时分类与滚动位置一并恢复。
@@ -252,17 +263,17 @@ const recommendedItems = computed(() => {
   <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-12">
     <div class="text-center">
       <p class="section-eyebrow">Templates</p>
-      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      <h1 class="mt-2 text-2xl font-bold tracking-[-0.03em] text-[#111319] sm:text-4xl">
         {{ t('标签模板库') }}
       </h1>
-      <p class="mx-auto mt-2 line-clamp-2 max-w-2xl text-xs leading-6 text-slate-500 sm:mt-3 sm:line-clamp-none sm:text-sm sm:leading-7">
+      <p class="mx-auto mt-2.5 line-clamp-2 max-w-2xl text-xs leading-6 text-slate-500 sm:mt-3.5 sm:line-clamp-none sm:text-sm sm:leading-7">
         {{ fill('{n} 款免费内置模板覆盖考场座签、考号贴、课桌姓名贴、会议桌牌、出入证、学生证、工作证等场景，含按不干胶版型设计的专用模板，全部以毫米为单位精确排版，点击任意模板查看详情，或直接开始生成。', { n: items.length }) }}
       </p>
       <ZhOnlyNotice variant="templates" />
     </div>
 
     <div
-      class="sticky-below-header sticky top-14 z-20 -mx-4 mt-5 flex flex-col items-center gap-3 border-b border-slate-900/[0.06] bg-white px-4 py-3 backdrop-blur-md sm:mt-8 min-[769px]:mx-0 min-[769px]:bg-white/95 min-[769px]:px-0 min-[769px]:py-3"
+      class="sticky-below-header sticky top-14 z-20 -mx-4 mt-5 flex flex-col items-center gap-3 border-b border-slate-900/[0.08] bg-white px-4 py-3 backdrop-blur-xl sm:mt-8 min-[769px]:mx-0 min-[769px]:rounded-2xl min-[769px]:border min-[769px]:bg-white/92 min-[769px]:px-4 min-[769px]:py-3.5 min-[769px]:shadow-card"
       :class="isNarrow ? 'py-2' : ''"
       data-testid="templates-filter-bar"
     >
@@ -516,15 +527,56 @@ const recommendedItems = computed(() => {
       </div>
     </div>
 
+    <!-- 精选矢量装帧展区：默认「全部」视图顶部呈现质感系列代表作，一屏即见排印上限 -->
+    <section
+      v-if="activeCategory === 'all' && !searchActive && curatedDeluxe.length"
+      class="obsidian-stage mt-6 overflow-hidden rounded-2xl border border-white/10 p-4 shadow-[0_20px_50px_-24px_rgba(14,16,21,0.45)] sm:mt-8 sm:p-6"
+      :aria-label="locale === 'en' ? 'Featured vector designs' : '精选矢量装帧系列'"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="font-mono text-[10px] font-semibold tracking-[0.18em] text-brand-300 uppercase">
+            CURATED COLLECTION
+          </p>
+          <h2 class="mt-0.5 text-base font-bold tracking-tight text-white sm:text-lg">
+            {{ locale === 'en' ? 'Featured vector designs' : '精选矢量装帧系列' }}
+          </h2>
+        </div>
+        <span class="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+          {{ locale === 'en' ? 'Print-ready · Offline SVG' : '纯矢量无外链 · 高清直印' }}
+        </span>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <RouterLink
+          v-for="tpl in curatedDeluxe"
+          :key="tpl.id"
+          :to="localePath(`/studio?template=${tpl.id}`)"
+          class="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-white/[0.05] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.09]"
+        >
+          <div class="flex aspect-[16/10] items-center justify-center bg-[#f2f1ec] px-3.5 py-3">
+            <div class="w-full max-w-[11rem] rounded-[2px] bg-white shadow-paper">
+              <TemplateThumb :template="tpl" />
+            </div>
+          </div>
+          <div class="flex flex-1 flex-col px-3 py-2.5">
+            <span class="truncate text-xs font-semibold text-white">{{ t(tpl.name) }}</span>
+            <span class="mt-0.5 truncate font-mono text-[10px] tabular-nums text-slate-400">
+              {{ tpl.label.width }} × {{ tpl.label.height }} mm
+            </span>
+          </div>
+        </RouterLink>
+      </div>
+    </section>
+
     <div class="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
       <RouterLink
         v-for="(item, index) in visibleItems"
         :key="item.detail.slug"
         :to="`/templates/${item.detail.slug}`"
-        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-900/[0.14] hover:shadow-card-hover"
+        class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-slate-900/[0.16] hover:shadow-card-hover"
       >
         <div class="relative flex aspect-[16/10] items-center justify-center bg-stage px-6 py-5 sm:px-7 sm:py-6">
-          <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.02]">
+          <div class="w-full max-w-[14.5rem] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.025]">
             <div class="rounded-[3px] bg-white shadow-paper">
               <TemplateThumb
                 :template="item.template!"
@@ -542,15 +594,21 @@ const recommendedItems = computed(() => {
               data-testid="lang-badge-zh"
             >Chinese</span>
           </div>
+          <span
+            v-else
+            class="pointer-events-none absolute top-3 right-3 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-slate-500 ring-1 ring-slate-900/[0.06] backdrop-blur-sm"
+          >
+            {{ item.template!.label.width }}×{{ item.template!.label.height }}mm
+          </span>
         </div>
         <div class="flex flex-1 flex-col px-4.5 pt-3.5 pb-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-brand-600">
+            <h2 class="truncate text-sm font-bold tracking-tight text-[#111319] transition-colors group-hover:text-brand-600">
               {{ t(item.template!.name) }}
             </h2>
             <span
               v-if="cardText(item.template!.scenario)"
-              class="shrink-0 text-[11px] font-medium text-slate-500"
+              class="shrink-0 rounded bg-paper px-1.5 py-0.5 text-[10px] font-medium text-slate-600"
             >
               {{ cardText(item.template!.scenario) }}
             </span>
@@ -595,17 +653,17 @@ const recommendedItems = computed(() => {
 
     <!-- CTA -->
     <div
-      class="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-900/[0.07] bg-stage/70 px-6 py-6 text-center sm:flex-row sm:text-left"
+      class="obsidian-stage mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 px-6 py-7 text-center shadow-float sm:flex-row sm:px-8 sm:text-left"
     >
       <div>
-        <h2 class="text-base font-bold text-slate-900">{{ t('没有完全合适的？') }}</h2>
-        <p class="mt-1 text-sm text-slate-600">
+        <h2 class="text-base font-bold tracking-tight text-white">{{ t('没有完全合适的？') }}</h2>
+        <p class="mt-1 text-sm text-slate-300">
           {{ t('任何模板都可以在可视化设计器中继续调整，也可以从空白开始完全自定义。') }}
         </p>
       </div>
       <RouterLink
         :to="localePath('/studio?design=new')"
-        class="btn btn-primary btn-md w-full shrink-0 sm:w-auto"
+        class="btn btn-light btn-md w-full shrink-0 rounded-full sm:w-auto sm:px-6"
       >
         {{ t('从空白新建模板') }}
       </RouterLink>

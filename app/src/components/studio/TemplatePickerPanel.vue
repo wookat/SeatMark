@@ -364,7 +364,7 @@ function confirmDelete() {
         v-for="chip in SCENE_CHIPS"
         :key="chip.id"
         type="button"
-        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-stage/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-brand-300 hover:bg-brand-50/70 hover:text-brand-600"
+        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-900/[0.08] bg-paper px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-150 hover:border-[#111319] hover:bg-[#111319] hover:text-white"
         :data-scene="chip.id"
         @click="openScene(chip.id)"
       >
@@ -379,14 +379,14 @@ function confirmDelete() {
         class="relative cursor-pointer rounded-xl border p-3 transition-all duration-150"
         :class="
           workspace.selectedTemplateId === t.id
-            ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500/40 shadow-card'
-            : 'border-slate-900/[0.08] bg-white hover:border-slate-900/[0.16] hover:shadow-card'
+            ? 'border-brand-500 bg-brand-50/35 ring-1 ring-brand-500/30 shadow-card'
+            : 'border-slate-900/[0.08] bg-white hover:border-slate-900/[0.18] hover:shadow-card'
         "
         @click="workspace.selectTemplate(t)"
       >
         <span
           v-if="workspace.selectedTemplateId === t.id"
-          class="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-brand-600 text-white shadow"
+          class="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-[#111319] text-white shadow"
         >
           <svg
             class="size-3"
@@ -401,7 +401,7 @@ function confirmDelete() {
           </svg>
         </span>
         <div class="flex gap-3">
-          <div class="w-28 shrink-0 self-start">
+          <div class="w-28 shrink-0 self-start rounded-lg bg-stage p-1.5">
             <TemplateThumb :template="t" defer />
           </div>
           <div class="min-w-0 flex-1">

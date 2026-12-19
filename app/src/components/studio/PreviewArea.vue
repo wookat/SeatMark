@@ -1148,7 +1148,7 @@ const hintKey = ref<HintKey | null>(null)
         </span>
         <span
           v-if="workspace.isDemoData"
-          class="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 md:max-lg:hidden"
+          class="inline-flex shrink-0 items-center gap-1 rounded-md bg-stage px-2 py-0.5 text-[11px] font-medium text-[#111319] md:max-lg:hidden"
           data-testid="studio-demo-pill"
         >
           <span>{{ t('演示数据') }}</span>
@@ -1313,10 +1313,10 @@ const hintKey = ref<HintKey | null>(null)
           <span class="2xl:hidden">PNG</span>
         </button>
 
-        <!-- 唯一实心主 CTA：导出图片版 PDF（推荐） -->
+        <!-- 唯一实心主 CTA：导出图片版 PDF（精密钴蓝高亮，在单色曜墨工坊壳中形成清晰唯一视觉焦点） -->
         <button
           type="button"
-          class="btn btn-primary btn-sm ml-1 whitespace-nowrap max-lg:px-2.5"
+          class="btn btn-primary btn-accent btn-sm ml-1 rounded-full px-3.5 whitespace-nowrap max-lg:px-3"
           data-testid="export-pdf-button"
           :aria-label="`${t('图片版 PDF')}${t('（推荐）')}`"
           :title="t('发给别人打印的 PDF（保留排版，文件较大）：逐页渲染为高清图片后合成，任何设备打开都一致；文字不可选中，如需矢量文字请用「打印 / 矢量 PDF」')"
@@ -1513,10 +1513,10 @@ const hintKey = ref<HintKey | null>(null)
       </div>
     </div>
 
-    <!-- 桌面端画布底部居中悬浮控制条（Figma/Canva 范式：翻页 + 缩放，彻底解放顶部工具栏） -->
+    <!-- 桌面端画布底部居中悬浮控制条（Figma/Canva 范式：翻页 + 缩放，磨砂玻璃胶囊） -->
     <div
       v-if="workspace.excel.rows.length"
-      class="no-print pointer-events-auto absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/92 px-2 py-1 shadow-float backdrop-blur-md md:flex"
+      class="no-print pointer-events-auto absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-slate-900/12 bg-white/94 px-2 py-1 shadow-float backdrop-blur-xl md:flex"
       data-testid="canvas-floating-bar"
     >
       <template v-if="workspace.totalPages > 0">

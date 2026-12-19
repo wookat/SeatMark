@@ -14,7 +14,7 @@ const policeUrl = POLICE_BEIAN_CODE
       :href="ICP_BEIAN_URL"
       target="_blank"
       rel="noopener noreferrer"
-      class="transition-colors hover:text-slate-600"
+      class="transition-opacity hover:opacity-100 opacity-85"
       lang="zh"
     >
       {{ ICP_BEIAN }}
@@ -24,7 +24,7 @@ const policeUrl = POLICE_BEIAN_CODE
       :href="policeUrl"
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-1 transition-colors hover:text-slate-600"
+      class="inline-flex items-center gap-1 transition-opacity hover:opacity-100 opacity-85"
       lang="zh"
     >
       <img :src="gonganIcon" alt="" class="size-3.5" aria-hidden="true" />

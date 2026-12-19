@@ -151,7 +151,7 @@ async function startPay(plan: string) {
   <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-12">
     <div class="text-center">
       <p class="section-eyebrow">Pricing</p>
-      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      <h1 class="mt-2 text-2xl font-bold tracking-[-0.03em] text-[#111319] sm:text-4xl">
         {{ t('定价方案') }}
       </h1>
       <p class="mx-auto mt-2.5 max-w-2xl text-xs leading-6 text-slate-600 sm:mt-4 sm:text-sm sm:leading-7">
@@ -171,34 +171,53 @@ async function startPay(plan: string) {
       </p>
     </div>
 
-    <div class="mt-8 grid gap-5 sm:mt-10 md:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-8 grid gap-5 sm:mt-11 md:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="(plan, planIndex) in PLANS"
         :key="plan.name"
         data-testid="pricing-plan-card"
-        class="relative flex flex-col rounded-2xl border bg-white p-5 pt-7 shadow-card transition-shadow hover:shadow-card-hover sm:p-6 sm:pt-7"
+        class="relative flex flex-col rounded-2xl border p-5 pt-7 transition-all duration-200 sm:p-6 sm:pt-7"
         :class="[
-          plan.highlight ? 'border-brand-500/70 ring-2 ring-brand-500/15 shadow-card-hover' : 'border-slate-900/[0.08]',
+          plan.highlight
+            ? 'obsidian-stage border-white/15 text-white shadow-[0_24px_60px_-20px_rgba(14,16,21,0.45)] lg:-translate-y-1'
+            : 'border-slate-900/[0.08] bg-white shadow-card hover:shadow-card-hover',
           planIndex === 2 ? 'md:col-span-2 md:mx-auto md:w-[calc(50%-0.625rem)] lg:col-span-1 lg:mx-0 lg:w-auto' : '',
         ]"
       >
         <span
           v-if="plan.badge"
-          class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-card ring-4 ring-white"
-          :class="plan.highlight ? 'bg-brand-600 text-white' : 'bg-slate-800 text-white'"
+          class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-card ring-4 ring-[#f8f7f4]"
+          :class="plan.highlight ? 'bg-brand-600 text-white' : 'bg-[#111319] text-white'"
         >
           {{ plan.badge }}
         </span>
-        <h2 class="text-base font-bold text-slate-900">{{ plan.name }}</h2>
-        <p class="mt-0.5 text-xs leading-4 text-slate-500 md:min-h-8">{{ plan.tagline }}</p>
+        <h2
+          class="text-base font-bold tracking-tight"
+          :class="plan.highlight ? 'text-white' : 'text-[#111319]'"
+        >
+          {{ plan.name }}
+        </h2>
+        <p
+          class="mt-0.5 text-xs leading-4 md:min-h-8"
+          :class="plan.highlight ? 'text-slate-400' : 'text-slate-500'"
+        >
+          {{ plan.tagline }}
+        </p>
 
         <div class="mt-3.5 flex items-end gap-1.5 tabular-nums sm:mt-4" data-testid="plan-price">
-          <span class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">{{ plan.price }}</span>
-          <span class="pb-1 text-sm font-medium text-slate-500">{{ plan.priceUnit }}</span>
+          <span
+            class="text-3xl font-bold tracking-[-0.03em] sm:text-4xl"
+            :class="plan.highlight ? 'text-white' : 'text-[#111319]'"
+          >{{ plan.price }}</span>
+          <span
+            class="pb-1 text-sm font-medium"
+            :class="plan.highlight ? 'text-slate-400' : 'text-slate-500'"
+          >{{ plan.priceUnit }}</span>
         </div>
         <!-- 原价独立一行；免费版无原价时保留同高占位，三卡价格区对齐 -->
         <p
-          class="mt-1 min-h-4 text-xs leading-4 tabular-nums text-slate-500"
+          class="mt-1 min-h-4 text-xs leading-4 tabular-nums"
+          :class="plan.highlight ? 'text-slate-400' : 'text-slate-500'"
           data-testid="plan-original-price"
           :aria-hidden="plan.originalPrice ? undefined : 'true'"
         >
@@ -209,10 +228,14 @@ async function startPay(plan: string) {
           </template>
         </p>
 
-        <ul class="mt-4 flex flex-1 flex-col gap-2 text-sm text-slate-600 sm:mt-5 sm:gap-2.5">
+        <ul
+          class="mt-4 flex flex-1 flex-col gap-2 text-sm sm:mt-5 sm:gap-2.5"
+          :class="plan.highlight ? 'text-slate-200' : 'text-slate-600'"
+        >
           <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-2">
             <svg
-              class="mt-0.5 size-4 shrink-0 text-emerald-500"
+              class="mt-0.5 size-4 shrink-0"
+              :class="plan.highlight ? 'text-emerald-400' : 'text-emerald-600'"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -227,7 +250,8 @@ async function startPay(plan: string) {
         </ul>
         <p
           v-if="plan.payPlan === 'pro-30' && auth.serviceUnavailable"
-          class="mt-3 text-xs leading-5 text-slate-500"
+          class="mt-3 text-xs leading-5"
+          :class="plan.highlight ? 'text-slate-400' : 'text-slate-500'"
           data-testid="pricing-maintenance-hint"
         >
           {{ t('注册领取试用暂不可用，见页顶说明') }}
@@ -236,15 +260,15 @@ async function startPay(plan: string) {
         <RouterLink
           v-if="plan.cta === 'signup'"
           :to="localePath(auth.user || auth.serviceUnavailable ? '/studio' : '/account')"
-          class="btn btn-secondary btn-md mt-5 w-full sm:mt-6"
+          class="btn btn-secondary btn-md mt-5 w-full rounded-full sm:mt-6"
         >
           {{ t('免费开始使用') }}
         </RouterLink>
         <template v-else-if="plan.cta === 'pay' && !auth.serviceUnavailable && auth.user">
           <button
             type="button"
-            class="btn btn-md mt-5 w-full sm:mt-6"
-            :class="plan.highlight ? 'btn-primary' : 'btn-secondary'"
+            class="btn btn-md mt-5 w-full rounded-full sm:mt-6"
+            :class="plan.highlight ? 'btn-light' : 'btn-secondary'"
             :data-testid="plan.payPlan === 'pro-30' ? 'pricing-pro-cta' : 'pricing-team-cta'"
             :disabled="paying"
             @click="startPay(plan.payPlan!)"
@@ -254,7 +278,7 @@ async function startPay(plan: string) {
           <RouterLink
             v-if="plan.payPlan === 'pro-30'"
             :to="localePath('/account#redeem')"
-            class="mt-2 block text-center text-xs text-slate-500 underline-offset-2 hover:text-brand-600 hover:underline"
+            class="mt-2 block text-center text-xs text-slate-400 underline-offset-2 hover:text-white hover:underline"
           >
             {{ t('使用兑换码开通 / 延长') }}
           </RouterLink>
@@ -262,8 +286,8 @@ async function startPay(plan: string) {
         <RouterLink
           v-else-if="plan.cta === 'pay' && !auth.serviceUnavailable"
           :to="localePath('/account')"
-          class="btn btn-md mt-5 w-full sm:mt-6"
-          :class="plan.highlight ? 'btn-primary' : 'btn-secondary'"
+          class="btn btn-md mt-5 w-full rounded-full sm:mt-6"
+          :class="plan.highlight ? 'btn-light' : 'btn-secondary'"
           :data-testid="plan.payPlan === 'pro-30' ? 'pricing-pro-cta' : 'pricing-team-cta'"
         >
           {{ plan.payPlan === 'pro-30' ? t('注册领 7 天试用') : t('登录后开通') }}
@@ -271,8 +295,8 @@ async function startPay(plan: string) {
         <RouterLink
           v-else-if="plan.cta === 'pay'"
           :to="localePath('/studio')"
-          class="btn btn-md mt-5 w-full sm:mt-6"
-          :class="plan.highlight ? 'btn-primary' : 'btn-secondary'"
+          class="btn btn-md mt-5 w-full rounded-full sm:mt-6"
+          :class="plan.highlight ? 'btn-light' : 'btn-secondary'"
           :data-testid="plan.payPlan === 'pro-30' ? 'pricing-pro-cta-degraded' : 'pricing-team-cta-degraded'"
         >
           {{ t('先用带水印导出') }}
@@ -404,10 +428,10 @@ async function startPay(plan: string) {
 
     <!-- CTA -->
     <div class="mt-12 text-center">
-      <RouterLink
-        :to="localePath(auth.user || auth.serviceUnavailable ? '/studio' : '/account')"
-        class="btn btn-primary btn-lg"
-      >
+        <RouterLink
+          :to="localePath(auth.user || auth.serviceUnavailable ? '/studio' : '/account')"
+          class="btn btn-primary btn-lg rounded-full px-7"
+        >
         {{ auth.user || auth.serviceUnavailable ? t('进入标签工坊') : t('开始免费试用') }}
         <svg
           class="size-4"
