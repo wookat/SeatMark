@@ -17,13 +17,22 @@ export interface ChangelogDay {
   entries: ChangelogEntry[]
 }
 
-export const CHANGELOG_GENERATED_AT = '2026-11-16'
-export const CHANGELOG_ENTRY_COUNT = 65
+export const CHANGELOG_GENERATED_AT = '2026-12-19'
+export const CHANGELOG_ENTRY_COUNT = 69
 
 export const changelogDays: ChangelogDay[] = [
   {
+    date: '2026-12-19',
+    entries: [
+      { hash: '66bbf62', kind: 'feature', text: "模板设计器坐标与尺寸微调精度细化至 0.1mm" },
+      { hash: '79089a9', kind: 'feature', text: "重塑多端画廊视觉、100dvh 沉浸式工坊与微信按需导出底单" },
+      { hash: '21d0843', kind: 'feature', text: "全站 SEO/GEO 规范化、百度 sitemap 与 HTML 体积瘦身" },
+    ],
+  },
+  {
     date: '2026-11-16',
     entries: [
+      { hash: '0dcdbe8', kind: 'feature', text: "备案号用官方公安图标，页脚四栏重组，移动端双列" },
       { hash: '38f966a', kind: 'feature', text: "页脚展示公安联网备案号湘公网安备43042102000165号" },
     ],
   },
